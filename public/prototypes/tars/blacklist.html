@@ -384,8 +384,8 @@ html[data-theme="dark"] .Tabs { --tab-line: #6a6a6a; }
   .Head h1 { align-self: center; }
   .Crumbs { margin-bottom: 14px; }
   .Head__Actions { gap: 8px; }
-  .Head__Actions .Btn:not(.Btn--keep) { width: 36px; padding: 0; }
-  .Head__Actions .Btn:not(.Btn--keep) .t { display: none; }
+  .Head__Actions .Btn { width: 36px; padding: 0; } /* mobile: botões do header sempre só com ícone */
+  .Head__Actions .Btn .t { display: none; }
   .Body { padding: 16px; }
   /* Figma mobile: busca + ícones numa caixa; De e Até em dois campos iguais abaixo */
   .Filters { grid-template-columns: 1fr 40px 40px; border: 0; background: transparent; row-gap: 8px; }
@@ -415,9 +415,9 @@ html[data-theme="dark"] .Tabs { --tab-line: #6a6a6a; }
   .A4__Head { gap: 8px; }
   .A4__Bar { font-size: 9px; padding: 8px; }
   .A4__Body { padding-bottom: 24px; }
-  .Scrim { padding: 0; align-items: end; }
-  .Modal { max-height: 92vh; width: 100%; }
-  .Modal--sm { width: calc(100% - 32px); margin: 0 auto 16px; }
+  .Scrim { padding: 16px; place-items: center; } /* modal centralizado, 16px nas laterais */
+  .Modal { max-height: calc(100vh - 32px); width: 100%; }
+  .Modal--sm { width: 100%; margin: 0; }
 }
 
 /* ════════ Orçamentos ════════ */
@@ -626,7 +626,7 @@ textarea.Inp { height: 80px; padding: 10px 12px; resize: vertical; }
   .PSearch { grid-template-columns: minmax(0, 1fr) 40px; border: 0; background: transparent; row-gap: 8px; }
   .PSearch > :not(.pair) { border: 1px solid var(--border); background: var(--bg); }
   .PSearch > .ic { border-left: 0; }
-  .PSearch .pair { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .PSearch .pair { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0; border-left: 0; height: auto; }
   .PSearch .pair > div { display: grid; grid-template-columns: 1fr 44px; border: 1px solid var(--border); background: var(--bg); height: 40px; }
   .PSearch .pair > div > * { display: flex; align-items: center; padding: 0 12px; min-width: 0; }
   .PSearch .pair .u { justify-content: center; padding: 0; background: #f6f6f6; color: var(--title); border-left: 1px solid var(--border); }
@@ -636,7 +636,7 @@ textarea.Inp { height: 80px; padding: 10px 12px; resize: vertical; }
   .KV { gap: 16px; }
   .PInfo, .Imgs, .DGrid { grid-template-columns: 1fr; }
   .ApSt { grid-template-columns: 1fr; }
-  .CTable .fix { width: 220px; min-width: 220px; }
+  .CTable .fix { width: 220px; min-width: 220px; position: static; box-shadow: inset -1px 0 0 var(--border); } /* mobile: sem coluna fixa, a tabela rola inteira */
   .PCell { gap: 0 14px; }
   .Modal--wide { width: 100%; }
   .Pop { max-height: 300px; }
