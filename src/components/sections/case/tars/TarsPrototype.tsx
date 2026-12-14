@@ -130,6 +130,7 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
           )}
 
           <div className={styles.Device__Screen}>
+            {device === 'mobile' && <StatusBar theme={theme} />}
             {src ? (
               <ScaledFrame
                 key={`${moduleId}-${device}`}
@@ -149,6 +150,32 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
 }
 
 /** Largura dos frames do Figma — o protótipo é renderizado nela e reduzido para caber na moldura */
+/** Barra de status de celular (hora, sinal, Wi-Fi, bateria), só decorativa */
+const StatusBar: FC<{ theme: PrototypeTheme }> = ({ theme }) => (
+  <div className={`${styles.StatusBar} ${theme === 'dark' ? styles['StatusBar--dark'] : ''}`} aria-hidden="true">
+    <span className={styles.StatusBar__Time}>9:41</span>
+    <span className={styles.StatusBar__Island} />
+    <span className={styles.StatusBar__Icons}>
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
+        <rect x="0" y="7" width="3" height="4" rx="0.8" />
+        <rect x="4.5" y="5" width="3" height="6" rx="0.8" />
+        <rect x="9" y="2.5" width="3" height="8.5" rx="0.8" />
+        <rect x="13.5" y="0" width="3" height="11" rx="0.8" />
+      </svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor">
+        <path d="M7.5 2.3c2.1 0 4 .8 5.5 2.1l1.1-1.1A9.4 9.4 0 0 0 7.5.7 9.4 9.4 0 0 0 .9 3.3L2 4.4a7.8 7.8 0 0 1 5.5-2.1Z" />
+        <path d="M7.5 5.4c1.2 0 2.3.4 3.2 1.2l1.1-1.1a6.3 6.3 0 0 0-8.6 0l1.1 1.1c.9-.8 2-1.2 3.2-1.2Z" />
+        <path d="M7.5 8.4c.4 0 .8.2 1 .4L7.5 10.6 6.5 8.8c.2-.2.6-.4 1-.4Z" />
+      </svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+        <rect x="0.5" y="0.5" width="21" height="11" rx="3.2" stroke="currentColor" opacity="0.4" />
+        <rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor" />
+        <path d="M23 4v4c.8-.3 1.3-1.1 1.3-2S23.8 4.3 23 4Z" fill="currentColor" opacity="0.4" />
+      </svg>
+    </span>
+  </div>
+)
+
 const BASE_WIDTH: Record<PrototypeDevice, number> = { desktop: 1440, tablet: 744, mobile: 390 }
 
 const ScaledFrame: FC<{ src: string; baseWidth: number; title: string; theme: PrototypeTheme }> = ({
