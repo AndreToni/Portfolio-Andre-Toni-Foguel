@@ -163,6 +163,32 @@
   margin-left: auto;
 }
 
+/* Aviso de acesso pelo desktop — faixa laranja fina, só no mobile */
+.Proto__Notice {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .Proto__Notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-secondary);
+    color: var(--color-text-on-light);
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .Proto__NoticeIcon {
+    flex: none;
+    margin-top: 1px;
+  }
+}
+
 /* Palco: dispositivo centralizado */
 .Proto__Stage {
   flex: 1;

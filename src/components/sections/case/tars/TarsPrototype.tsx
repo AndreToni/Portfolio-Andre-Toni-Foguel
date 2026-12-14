@@ -112,6 +112,14 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
         </div>
       </figcaption>
 
+      {/* Aviso só no mobile (via CSS): a interface foi desenhada para desktop */}
+      <p className={styles.Proto__Notice} role="note">
+        <Monitor size={16} aria-hidden="true" className={styles.Proto__NoticeIcon} />
+        <span>
+          A interface foi pensada para desktop. Aqui você vê a versão mobile; para ver desktop e tablet, acesse pelo computador.
+        </span>
+      </p>
+
       <div className={styles.Proto__Stage}>
         <div className={`${styles.Device} ${styles[`Device--${device}`]}`}>
           {device === 'desktop' && (
