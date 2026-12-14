@@ -28,7 +28,6 @@ import {
 } from '@/components/sections/case/CaseRichSection/CaseRichSection'
 import { CaseQuote } from '@/components/sections/case/CaseQuote/CaseQuote'
 import { CaseExplore } from '@/components/sections/case/CaseExplore/CaseExplore'
-import { TarsRequirementsMap } from '@/components/sections/case/tars/TarsRequirementsMap'
 import { TarsProcessFlow } from '@/components/sections/case/tars/TarsProcessFlow'
 import { TarsPrototype } from '@/components/sections/case/tars/TarsPrototype'
 import { CaseNav } from '@/components/ui/CaseNav/CaseNav'
@@ -130,18 +129,15 @@ export default function TarsCasePage() {
         title="Escopo de atuação"
         heading="Diferentes domínios de negócio, uma única plataforma."
         wide={
-          <>
-            <RichCards
-              items={TARS_SCOPE.map((s, i) => ({
-                icon: SCOPE_ICONS[i],
-                title: s.label,
-                text: s.text.charAt(0).toUpperCase() + s.text.slice(1),
-                highlight: true,
-              }))}
-            />
-            <div style={{ height: 'var(--space-12)' }} />
-            <TarsRequirementsMap />
-          </>
+          /* Mapa "Domínios e módulos do TARS" (TarsRequirementsMap) oculto por enquanto */
+          <RichCards
+            items={TARS_SCOPE.map((s, i) => ({
+              icon: SCOPE_ICONS[i],
+              title: s.label,
+              text: s.text.charAt(0).toUpperCase() + s.text.slice(1),
+              highlight: true,
+            }))}
+          />
         }
       >
         <RichP>
