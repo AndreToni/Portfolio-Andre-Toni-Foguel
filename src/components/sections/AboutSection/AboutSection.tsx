@@ -32,7 +32,7 @@ export const AboutSection: FC = () => {
         <div className={styles.AboutSection__PhotoCol}>
           <div className={styles.AboutSection__PhotoWrap}>
             <Image
-              src="/about-photo.jpg"
+              src="/about-photo.webp"
               alt="Toni Foguel"
               fill
               sizes="(max-width: 860px) 100vw, 40vw"
