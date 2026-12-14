@@ -15,7 +15,7 @@ export const TARS_HERO: CaseHeroData = {
   category: 'ERP · SELF STORAGE',
   kpiLabel: 'Resultado esperado',
   kpi: 'Desenvolver uma plataforma de back-office integrada para gestão operacional do setor de Self Storage, centralizando processos e criando uma estrutura tecnológica preparada para sustentar a expansão do negócio.',
-  company: 'GoodStorage',
+  company: 'Levva',
   segment: 'Self Storage',
   platform: 'Web · Tablet · Mobile',
   year: '2026',
