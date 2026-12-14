@@ -169,6 +169,13 @@
 }
 
 @media (max-width: 767px) {
+  /* Selects de Módulo e Tema ocupam a largura toda */
+  .Proto__Controls,
+  .Select,
+  .Select__Trigger {
+    width: 100%;
+  }
+
   .Proto__Notice {
     display: flex;
     align-items: flex-start;
