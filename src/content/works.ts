@@ -3,7 +3,7 @@ import type { Work } from '@/types'
 export const WORKS: Work[] = [
   {
     id: 'goodstorage-tars',
-    title: 'Desenvolvimento de um sistema de back-office para Self Storage com Design potencializado por IA',
+    title: 'Design com IA para Self Storage',
     description:
       'V1 de um ERP para centralizar os processos de back-office, com wireframes e IA no centro da validação das regras de negócio.',
     category: 'ERP · SELF STORAGE',
