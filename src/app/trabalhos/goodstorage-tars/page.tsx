@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SHARE_IMAGE } from '@/content/share'
 import {
   CalendarClock,
   Calculator,
@@ -50,7 +51,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${TARS_HERO.title} | Toni Foguel`,
     description: TARS_HERO.subtitle,
-    images: [{ url: '/works/work-05.webp' }],
+    // Sempre o banner do portfólio (src/app/opengraph-image.tsx), nunca a imagem do cliente
+    images: [SHARE_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${TARS_HERO.title} | Toni Foguel`,
+    description: TARS_HERO.subtitle,
+    images: [SHARE_IMAGE],
   },
 }
 

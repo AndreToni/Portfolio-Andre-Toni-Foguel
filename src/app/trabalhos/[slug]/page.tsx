@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SHARE_IMAGE } from '@/content/share'
 import { notFound } from 'next/navigation'
 import { CASES, getCaseBySlug } from '@/content/cases'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
@@ -30,7 +31,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: `${data.title} | Toni Foguel`,
       description: data.subtitle,
-      images: [{ url: data.coverImage }],
+      // Sempre o banner do portfólio (src/app/opengraph-image.tsx), nunca a imagem do cliente
+      images: [SHARE_IMAGE],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${data.title} | Toni Foguel`,
+      description: data.subtitle,
+      images: [SHARE_IMAGE],
     },
   }
 }
