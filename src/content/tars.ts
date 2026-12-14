@@ -149,18 +149,18 @@ export const TARS_FLOW_NODES: FlowNode[] = [
 export const TARS_ANGLE_PROBLEMS = [
   {
     title: 'Conhecimento desatualizado e ausência de Discovery contínuo',
-    text: 'A base inicial estava desatualizada e os Key Users tinham pouca disponibilidade para Discovery, então muitas histórias partiam de premissas revisadas no desenvolvimento. Os wireframes passaram a ser o meio de investigar e consolidar as regras de negócio antes das interfaces finais.',
+    text: 'Sem acesso aos Key Users, as histórias partiam das bases desatualizadas do início do projeto. Por isso, os wireframes viraram o meio de investigar e consolidar as regras de negócio antes das interfaces finais.',
   },
   {
     title: 'Transição de Product Owner',
-    text: 'A nova Product Owner não conhecia as convenções de Design nem o histórico das decisões. Nos quatro meses finais, passei a construir e refinar as histórias com ela diariamente, incorporando às especificações os padrões já consolidados.',
+    text: 'A nova Product Owner chegou com o projeto em andamento e ainda sem visibilidade do histórico das decisões. Nos quatro meses finais, construímos e refinamos as histórias lado a lado, no dia a dia, incorporando às especificações os padrões de Design já consolidados.',
   },
 ]
 
 /** Resposta de Design aos problemas — exibida como destaque */
 export const TARS_ANGLE_HIGHLIGHT = {
   title: 'Contexto compartilhado e integração entre disciplinas',
-  text: 'Virei referência do produto para Desenvolvimento e QA, resolvendo dúvidas pelo histórico e acionando o Product Owner só quando era preciso escalar.',
+  text: 'Virei referência do produto para Desenvolvimento e QA, resolvendo dúvidas pelo histórico e acionando a Product Owner só quando era preciso escalar.',
 }
 
 /* ─── Impacto ─── */

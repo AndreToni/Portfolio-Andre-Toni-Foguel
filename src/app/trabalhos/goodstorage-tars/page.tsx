@@ -109,14 +109,9 @@ export default function TarsCasePage() {
         </RichP>
         <RichP>
           O projeto apresentava desafios importantes: regras de negócio complexas, uma base de
-          conhecimento fornecida pelo cliente que apresentava desatualizações, baixa disponibilidade
-          dos usuários para Discovery e um prazo inicialmente estabelecido de nove meses para
+          conhecimento fornecida pelo cliente que apresentava desatualizações, Key Users inacessíveis
+          para Discovery e um prazo inicialmente estabelecido de nove meses para
           desenvolvimento da primeira versão.
-        </RichP>
-        <RichP>
-          Grande parte das decisões precisava ser construída a partir dos insumos iniciais do
-          cliente, mesmo quando essas informações já não representavam completamente a realidade
-          operacional.
         </RichP>
       </CaseRichSection>
 
