@@ -140,6 +140,9 @@
 
 .WorkCard--featured .WorkCard__Description {
   -webkit-line-clamp: 3;
+  /* Linhas mais curtas e equilibradas: evita palavra viúva na última linha */
+  max-width: 52ch;
+  text-wrap: pretty;
 }
 
 .WorkCard--featured .WorkCard__Title {

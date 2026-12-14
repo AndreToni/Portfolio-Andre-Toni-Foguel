@@ -1,18 +1,19 @@
 import type { Work } from '@/types'
+import { TARS_HERO } from '@/content/tars'
 
 export const WORKS: Work[] = [
   {
     id: 'goodstorage-tars',
     title: 'Design com IA para Self Storage',
-    description:
-      'V1 de um ERP para centralizar os processos de back-office, com wireframes e IA no centro da validação das regras de negócio.',
+    // Mesmo texto do subtítulo da página do case
+    description: TARS_HERO.subtitle,
     category: 'ERP · SELF STORAGE',
     image: '/works/work-05.webp',
     href: '/trabalhos/goodstorage-tars',
     featured: {
       label: 'Case em destaque',
       metrics: [
-        { value: '75%', label: 'menos tempo por alteração de regra' },
+        { value: '75%', label: 'menos tempo por alteração' },
         { value: '67%', label: 'menos rodadas de validação' },
         { value: '90%', label: 'menos dúvidas de alinhamento' },
       ],

@@ -68,7 +68,7 @@ export const WorkCard: FC<WorkCardProps> = ({
       <div className={styles.WorkCard__Body}>
         <Tag label={category} theme="light" />
         <h3 className={styles.WorkCard__Title}>{keepHyphenated(title)}</h3>
-        <p className={styles.WorkCard__Description}>{description}</p>
+        <p className={styles.WorkCard__Description}>{keepHyphenated(description)}</p>
 
         {featured && (
           <dl className={styles.WorkCard__Metrics}>
