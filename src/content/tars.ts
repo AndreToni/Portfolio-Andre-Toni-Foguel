@@ -166,7 +166,7 @@ export const TARS_ANGLE_HIGHLIGHT = {
 /* ─── Impacto ─── */
 export const TARS_METRICS = [
   { value: '75%', label: 'Menos tempo por alteração', detail: 'De ~4h de ajuste em alta fidelidade para menos de 1h nos wireframes com apoio de IA.' },
-  { value: '67%', label: 'Menos rodadas de validação', detail: 'De 5 ou 6 rodadas de aprovação em alta fidelidade para cerca de 2 em wireframe, com as regras de negócio discutidas antes.' },
+  { value: '67%', label: 'Menos rodadas de validação', detail: 'De 5 a 6 rodadas de aprovação em alta fidelidade para cerca de 2, com as regras de negócio discutidas antes.' },
   { value: '90%', label: 'Menos dúvidas de alinhamento', detail: 'Entre histórias e especificações visuais, no desenvolvimento e na homologação.' },
   { value: '~1 sem.', label: 'Início antecipado', detail: 'A Engenharia começava pelo wireframe aprovado, sem esperar toda a alta fidelidade.' },
 ]
