@@ -1,4 +1,6 @@
 import { Children, Fragment, isValidElement, type FC, type ReactNode } from 'react'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { SectionReveal } from '@/components/ui/SectionReveal/SectionReveal'
 import styles from './CaseRichSection.module.css'
 
@@ -80,6 +82,19 @@ export const RichP: FC<{ children: ReactNode; strong?: boolean }> = ({ children,
   </p>
 )
 
+/** Nota de rodapé — tipografia menor, para fonte ou método de um dado */
+export const RichNote: FC<{ children: ReactNode }> = ({ children }) => (
+  <p className={styles.CaseRichSection__Note}>{children}</p>
+)
+
+/** Link de texto com seta — leva a outro case ou seção */
+export const RichLink: FC<{ href: string; children: ReactNode }> = ({ href, children }) => (
+  <Link href={href} className={styles.CaseRichSection__Link}>
+    {children}
+    <ArrowRight size={16} aria-hidden="true" />
+  </Link>
+)
+
 export const RichSub: FC<{ children: ReactNode }> = ({ children }) => (
   <h4 className={styles.CaseRichSection__Sub}>{children}</h4>
 )
@@ -129,6 +144,8 @@ export interface RichCardItem {
   icon?: ReactNode
   /** Etiqueta no canto superior direito (ex.: "Antes" / "Depois") */
   tag?: string
+  /** Etiquetas abaixo do texto (ex.: áreas envolvidas) */
+  chips?: string[]
 }
 
 export const RichCards: FC<{
@@ -172,6 +189,13 @@ export const RichCards: FC<{
           {c.value && <span className={styles.CaseRichSection__CardValue}>{c.value}</span>}
           {c.title && <span className={styles.CaseRichSection__CardTitle}>{c.title}</span>}
           <span className={styles.CaseRichSection__CardText}>{c.text}</span>
+          {c.chips && (
+            <span className={styles.CaseRichSection__CardChips}>
+              {c.chips.map((chip) => (
+                <span key={chip} className={styles.CaseRichSection__CardChip}>{chip}</span>
+              ))}
+            </span>
+          )}
         </li>
       )
     })}

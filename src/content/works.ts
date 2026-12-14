@@ -1,12 +1,12 @@
 import type { Work } from '@/types'
-import { TARS_HERO } from '@/content/tars'
+import { TARS_V2_HERO } from '@/content/tarsV2'
 
 export const WORKS: Work[] = [
   {
     id: 'goodstorage-tars',
-    title: 'Design com IA para Self Storage',
-    // Mesmo texto do subtítulo da página do case
-    description: TARS_HERO.subtitle,
+    // Mesmo título e subtítulo da página do case
+    title: TARS_V2_HERO.title,
+    description: TARS_V2_HERO.subtitle,
     category: 'ERP · SELF STORAGE',
     image: '/works/work-05.webp',
     href: '/trabalhos/goodstorage-tars',

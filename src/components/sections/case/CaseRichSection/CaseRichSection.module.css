@@ -543,3 +543,60 @@
     transition: none;
   }
 }
+
+/* ── Link de texto com seta ── */
+.CaseRichSection__Link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  font-family: var(--font-body);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--rich-title);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--rich-line);
+  transition: text-decoration-color 0.2s ease;
+}
+
+.CaseRichSection__Link svg {
+  transition: transform 0.2s ease;
+}
+
+.CaseRichSection__Link:hover {
+  text-decoration-color: currentColor;
+}
+
+.CaseRichSection__Link:hover svg {
+  transform: translateX(3px);
+}
+
+/* ── Etiquetas dentro do card ── */
+.CaseRichSection__CardChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.CaseRichSection__CardChip {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  color: var(--rich-title);
+  padding: 6px 10px;
+  border: 1px solid var(--rich-line);
+  border-radius: 999px;
+}
+
+/* ── Nota de rodapé ── */
+.CaseRichSection__Note {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+  color: var(--rich-text);
+  margin: 0;
+  opacity: 0.8;
+}

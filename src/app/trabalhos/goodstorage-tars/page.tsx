@@ -1,412 +1,228 @@
 import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/content/share'
-import {
-  CalendarClock,
-  Calculator,
-  Compass,
-  CircleCheck,
-  Database,
-  FileClock,
-  FileText,
-  LayoutTemplate,
-  Network,
-  PenTool,
-  ShieldCheck,
-  Target,
-  Truck,
-  UserRound,
-  UsersRound,
-} from 'lucide-react'
+import { CalendarClock, CircleCheck, Compass, Handshake, Lightbulb, RotateCcw, UserX } from 'lucide-react'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import {
   CaseRichSection,
   RichCards,
-  RichAccordion,
-  RichP,
   RichBanner,
-  RichGroupTitle,
+  RichLink,
+  RichNote,
+  RichP,
 } from '@/components/sections/case/CaseRichSection/CaseRichSection'
-import { CaseQuote } from '@/components/sections/case/CaseQuote/CaseQuote'
 import { CaseExplore } from '@/components/sections/case/CaseExplore/CaseExplore'
-import { TarsProcessFlow } from '@/components/sections/case/tars/TarsProcessFlow'
 import { TarsPrototype } from '@/components/sections/case/tars/TarsPrototype'
 import { CaseNav } from '@/components/ui/CaseNav/CaseNav'
 import { BannerSection } from '@/components/sections/BannerSection/BannerSection'
+import { TARS_LEGACY_HREF, TARS_SLUG } from '@/content/tars'
 import {
-  TARS_ANGLE_HIGHLIGHT,
-  TARS_ANGLE_PROBLEMS,
-  TARS_HERO,
-  TARS_LEARNINGS,
-  TARS_METRICS,
-  TARS_NAV,
-  TARS_SCOPE,
-  TARS_SLUG,
-  TARS_STRATEGY,
-} from '@/content/tars'
+  TARS_V2_FINDINGS,
+  TARS_V2_HERO,
+  TARS_V2_LEARNINGS,
+  TARS_V2_METRICS,
+  TARS_V2_NAV,
+  TARS_V2_PEOPLE,
+  TARS_V2_TIMELINE,
+} from '@/content/tarsV2'
 
 export const metadata: Metadata = {
-  title: TARS_HERO.title,
-  description: TARS_HERO.subtitle,
+  title: TARS_V2_HERO.title,
+  description: TARS_V2_HERO.subtitle,
   openGraph: {
-    title: `${TARS_HERO.title} | Toni Foguel`,
-    description: TARS_HERO.subtitle,
-    // Sempre o banner do portfólio (src/app/opengraph-image.tsx), nunca a imagem do cliente
+    title: `${TARS_V2_HERO.title} | Toni Foguel`,
+    description: TARS_V2_HERO.subtitle,
     images: [SHARE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${TARS_HERO.title} | Toni Foguel`,
-    description: TARS_HERO.subtitle,
+    title: `${TARS_V2_HERO.title} | Toni Foguel`,
+    description: TARS_V2_HERO.subtitle,
     images: [SHARE_IMAGE],
   },
 }
 
-const SCOPE_ICONS = [
-  <FileText key="contratos" size={20} />,
-  <Truck key="operacao" size={20} />,
-  <Database key="dados" size={20} />,
-  <Calculator key="comercial" size={20} />,
-  <UserRound key="locatario" size={20} />,
-  <ShieldCheck key="governanca" size={20} />,
-]
-
-const toMetricCard = (m: (typeof TARS_METRICS)[number]) => ({
-  value: m.value,
-  title: m.label,
-  text: m.detail,
-  highlight: true,
-})
-
-const ANGLE_ICONS = [
-  <FileClock key="conhecimento" size={20} />,
-  <UsersRound key="po" size={20} />,
-]
+const PROTOTYPE_SCREENS = Object.fromEntries(
+  ['workflows', 'contratos', 'orcamentos', 'locatarios', 'blacklist', 'parametros'].map((file) => {
+    const id = file === 'orcamentos' ? 'orcamento' : file === 'locatarios' ? 'locatario' : file
+    const url = `/prototypes/tars/${file}.html`
+    return [id, { desktop: url, tablet: url, mobile: url }]
+  })
+)
 
 /**
- * Case TARS (GoodStorage) — página própria.
- * Reaproveita os componentes dos cases (Hero, Nav, Explore, Banner),
- * mas com estrutura de seções e diagramas específica deste case.
- * Ordem das seções segue o índice do TARS_NAV (par = dark, ímpar = light).
+ * Case TARS — versão atual, enxuta, com menos seções e copy mais direto.
+ * Mesmos componentes da página legado; o protótipo navegável é o mesmo.
  */
 export default function TarsCasePage() {
   return (
     <>
-      <CaseNav items={TARS_NAV} />
+      <CaseNav items={TARS_V2_NAV} />
 
-      <CaseHero data={TARS_HERO} />
+      <CaseHero data={TARS_V2_HERO} />
 
-      {/* Imersão */}
       <CaseRichSection
-        id="imersao"
+        id="contexto"
         index={0}
-        title="Imersão"
-        heading="Um ERP legado já não acompanhava a evolução do negócio."
+        title="Contexto"
+        heading="Um back-office que não acompanhava o crescimento"
         wide={
           <RichBanner
             icon={<Compass size={20} />}
             label="O desafio"
-            title="Mais do que construir um novo ERP"
-            text="Estabelecer um processo de Design capaz de lidar com incertezas, reduzir retrabalho e sustentar a evolução de um produto complexo em um prazo curto."
+            title="Trocar de sistema sem que a operação sentisse"
+            text="Fazer a transição de forma que todos os times envolvidos sentissem o mínimo possível a troca no dia a dia, inclusive áreas com baixa receptividade à mudança."
           />
         }
       >
         <RichP>
-          A GoodStorage precisava substituir seu ERP legado por uma solução proprietária capaz de
-          acompanhar a expansão da operação.
+          Uma empresa de self-storage em expansão precisava de um back-office que acompanhasse o
+          ritmo do negócio. O ERP de mercado que ela usava era difícil de operar e exigia
+          onboarding para qualquer pessoa nova.
         </RichP>
         <RichP>
-          O projeto apresentava desafios importantes: regras de negócio complexas, uma base de
-          conhecimento fornecida pelo cliente que apresentava desatualizações, Key Users inacessíveis
-          para Discovery e um prazo inicialmente estabelecido de nove meses para
-          desenvolvimento da primeira versão.
+          Ele também já não permitia as personalizações necessárias para escalar. Até mudanças
+          simples de cadastro precisavam ser feitas pelo TI direto no banco de dados.
+        </RichP>
+        <RichP>
+          A decisão foi construir um ERP próprio. O desafio ia além de construir.
         </RichP>
       </CaseRichSection>
 
-      {/* Escopo de atuação */}
       <CaseRichSection
-        id="escopo"
+        id="problema"
         index={1}
-        title="Escopo de atuação"
-        heading="Diferentes domínios de negócio, uma única plataforma."
+        title="Problema"
+        heading="Um briefing que não contava toda a história"
         wide={
-          /* Mapa "Domínios e módulos do TARS" (TarsRequirementsMap) oculto por enquanto */
           <RichCards
-            items={TARS_SCOPE.map((s, i) => ({
-              icon: SCOPE_ICONS[i],
-              title: s.label,
-              text: s.text.charAt(0).toUpperCase() + s.text.slice(1),
+            columns={2}
+            items={TARS_V2_PEOPLE.map((p, i) => ({
+              ...p,
+              icon: i === 0 ? <Handshake size={20} /> : <UserX size={20} />,
+              highlight: i === 1,
+            }))}
+          />
+        }
+      >
+        <RichP>
+          Os módulos começaram a ser construídos a partir do briefing entregue no início do
+          projeto, e esse material se provou insuficiente.
+        </RichP>
+        <RichP>
+          Sem quem opera o sistema na mesa, regras de negócio e fluxos só eram discutidos com a
+          tela já em alta fidelidade: cerca de 4 horas por ajuste e até seis rodadas de aprovação.
+        </RichP>
+      </CaseRichSection>
+
+      <CaseRichSection
+        id="abordagem"
+        index={2}
+        title="Abordagem"
+        heading="Discutir regras no wireframe, não no Figma"
+      >
+        <RichP>
+          Sem acesso a quem opera, era preciso dar ao cliente algo que ele pudesse testar cedo.
+          Transformei o wireframe em instrumento de investigação: telas funcionais geradas com IA a
+          partir das histórias e dos componentes do Design System, publicadas em uma URL para o
+          cliente navegar e validar.
+        </RichP>
+        <RichP>
+          O Figma deixou de ser o lugar de decidir regras e passou a cuidar do refinamento visual e
+          da documentação.
+        </RichP>
+        {/* Destino provisório até o Case 2 existir: seção de IA da página legado */}
+        <RichLink href={`${TARS_LEGACY_HREF}#ia`}>Como esse processo com IA funciona</RichLink>
+      </CaseRichSection>
+
+      <CaseRichSection
+        id="solucao"
+        index={3}
+        title="Solução"
+        heading="O que o wireframe revelou"
+        wide={
+          <>
+            <RichCards
+              columns={2}
+              items={TARS_V2_FINDINGS.map((f) => ({ ...f, highlight: true }))}
+            />
+            <TarsPrototype screens={PROTOTYPE_SCREENS} />
+          </>
+        }
+      >
+        <RichP>
+          Navegando pelas telas, o cliente passou a validar o fluxo real, e não a descrição dele.
+          Em dois módulos, o wireframe mostrou que a história escondia um produto maior do que o
+          previsto.
+        </RichP>
+      </CaseRichSection>
+
+      <CaseRichSection
+        id="resultado"
+        index={4}
+        title="Resultado"
+        heading="Menos retrabalho, decisões mais cedo"
+        wide={
+          <>
+            <RichCards
+              columns={2}
+              items={TARS_V2_METRICS.map((m) => ({ ...m, highlight: true }))}
+            />
+            <RichNote>
+              Observado ao longo do projeto, comparando o processo antes e depois da mudança.
+            </RichNote>
+          </>
+        }
+      >
+        <RichP>
+          Levar as regras de negócio para o wireframe mudou onde o esforço acontecia: os ajustes
+          ficaram mais baratos, as aprovações mais rápidas e a Engenharia ganhou uma referência
+          funcional mais cedo.
+        </RichP>
+      </CaseRichSection>
+
+      <CaseRichSection
+        id="evolucao"
+        index={5}
+        title="Evolução do projeto"
+        heading="O que os números ainda não mostram"
+        wide={
+          <RichCards
+            columns={2}
+            items={TARS_V2_TIMELINE.map((t, i) => ({
+              ...t,
+              icon: i === 0 ? <CalendarClock size={20} /> : <CircleCheck size={20} />,
+            }))}
+          />
+        }
+      >
+        <RichP>
+          Os ganhos de processo vieram junto com um projeto que cresceu além do planejado e que
+          segue em construção.
+        </RichP>
+      </CaseRichSection>
+
+      <CaseRichSection
+        id="aprendizados"
+        index={6}
+        title="Aprendizados"
+        heading="O que eu levo"
+        wide={
+          <RichCards
+            columns={2}
+            items={TARS_V2_LEARNINGS.map((l, i) => ({
+              ...l,
+              icon: i === 0 ? <Lightbulb size={20} /> : <RotateCcw size={20} />,
               highlight: true,
             }))}
           />
         }
       >
         <RichP>
-          Durante os nove meses de atuação, participei da concepção de diferentes módulos do TARS,
-          abrangendo processos administrativos, comerciais, contratuais e operacionais.
-        </RichP>
-        <RichP>
-          A diversidade dos módulos exigiu compreender diferentes regras de negócio, dependências
-          entre funcionalidades e níveis de autorização, mantendo a consistência da experiência em
-          toda a plataforma.
+          Mais do que acelerar entregas, o projeto mudou o papel do wireframe no meu processo: de
+          etapa intermediária a ferramenta de investigação, principalmente quando o acesso a quem
+          usa o sistema é limitado.
         </RichP>
       </CaseRichSection>
-
-      {/* Estratégia */}
-      <CaseRichSection
-        id="estrategia"
-        index={2}
-        title="Estratégia"
-        heading="Adaptando o processo de Design à complexidade do projeto."
-        wide={<RichCards items={TARS_STRATEGY.map((s) => ({ ...s, highlight: true }))} />}
-      >
-        <RichP>
-          Diante das restrições, adaptei a atuação de Design para priorizar três frentes: validação
-          antecipada, eficiência operacional e integração entre as áreas.
-        </RichP>
-        <RichP>
-          Essa abordagem exigiu uma mudança na distribuição das responsabilidades entre Produto e
-          Design, evitando redundâncias na documentação e concentrando os esforços de cada área nas
-          informações necessárias para o desenvolvimento.
-        </RichP>
-      </CaseRichSection>
-
-      {/* Ângulo de entrada */}
-      <CaseRichSection
-        id="angulo"
-        index={3}
-        title="Ângulo de entrada"
-        heading="Conectando conhecimento, decisões e execução ao longo do desenvolvimento."
-        wide={
-          <>
-            <RichCards
-              columns={2}
-              items={TARS_ANGLE_PROBLEMS.map((p, i) => ({
-                icon: ANGLE_ICONS[i],
-                title: p.title,
-                text: p.text,
-                highlight: true,
-              }))}
-            />
-            <RichBanner
-              icon={<Network size={20} />}
-              label="Como respondi"
-              title={TARS_ANGLE_HIGHLIGHT.title}
-              text={TARS_ANGLE_HIGHLIGHT.text}
-            />
-          </>
-        }
-      >
-        <RichP>
-          Dois fatores exigiram uma atuação mais próxima entre Design, Produto, Engenharia e QA: a
-          inconsistência da base de conhecimento fornecida pelo cliente e a transição de Product
-          Owner.
-        </RichP>
-      </CaseRichSection>
-
-      {/* Citação — largura total */}
-      <CaseQuote>
-        Mais do que projetar a experiência, meu papel passou a ser conectar o produto às decisões
-        de todas as áreas.
-      </CaseQuote>
-
-      {/* Solução */}
-      <CaseRichSection
-        id="solucao"
-        index={4}
-        title="Solução"
-        heading="O wireframe como centro da construção e validação do produto."
-        wide={
-          <>
-            {/* Antes × depois — cards espelhados: mesmos termos, mesma estrutura */}
-            <RichCards
-              columns={2}
-              items={[
-                {
-                  tag: 'Antes',
-                  title: 'Consequências de decisões na alta fidelidade',
-                  value: '~4h',
-                  unit: 'de ajuste por alteração de regra, no layout de alta fidelidade',
-                  text: 'As regras de negócio eram discutidas na alta fidelidade, e cada ajuste exigia revisar fluxos e layouts em todas as telas de detalhe.',
-                },
-                {
-                  tag: 'Depois',
-                  title: 'Consequências de decisões no wireframe',
-                  value: '<1h',
-                  unit: 'de ajuste por alteração de regra, no layout e fluxo do wireframe',
-                  text: 'As regras de negócio passaram a ser validadas no wireframe, criado com IA e os componentes do Design System. Cada alteração era feita por linguagem natural, inclusive por áudio.',
-                  highlight: true,
-                },
-              ]}
-            />
-
-            {/* Protótipo navegável da solução (Figma a conectar) */}
-            <TarsPrototype
-              screens={{
-                workflows: {
-                  desktop: '/prototypes/tars/workflows.html',
-                  tablet: '/prototypes/tars/workflows.html',
-                  mobile: '/prototypes/tars/workflows.html',
-                },
-                contratos: {
-                  desktop: '/prototypes/tars/contratos.html',
-                  tablet: '/prototypes/tars/contratos.html',
-                  mobile: '/prototypes/tars/contratos.html',
-                },
-                orcamento: {
-                  desktop: '/prototypes/tars/orcamentos.html',
-                  tablet: '/prototypes/tars/orcamentos.html',
-                  mobile: '/prototypes/tars/orcamentos.html',
-                },
-                locatario: {
-                  desktop: '/prototypes/tars/locatarios.html',
-                  tablet: '/prototypes/tars/locatarios.html',
-                  mobile: '/prototypes/tars/locatarios.html',
-                },
-                blacklist: {
-                  desktop: '/prototypes/tars/blacklist.html',
-                  tablet: '/prototypes/tars/blacklist.html',
-                  mobile: '/prototypes/tars/blacklist.html',
-                },
-                parametros: {
-                  desktop: '/prototypes/tars/parametros.html',
-                  tablet: '/prototypes/tars/parametros.html',
-                  mobile: '/prototypes/tars/parametros.html',
-                },
-              }}
-            />
-
-            {/* Papel de cada ferramenta */}
-            <RichGroupTitle
-              title="Uma nova dinâmica entre Design e Engenharia"
-              text="A mudança também redistribuiu o papel de cada ferramenta ao longo do desenvolvimento."
-            />
-            <RichCards
-              columns={2}
-              items={[
-                {
-                  icon: <LayoutTemplate size={20} />,
-                  title: 'Wireframe · referência funcional',
-                  text: 'Construído com componentes do Design System e referências alinhadas ao Front-end. A Engenharia passou a iniciar o desenvolvimento a partir dos wireframes aprovados.',
-                  highlight: true,
-                },
-                {
-                  icon: <PenTool size={20} />,
-                  title: 'Figma · documentação visual',
-                  text: 'Deixou de ser o principal ambiente de ideação e passou a concentrar a documentação visual, a especificação de componentes e o suporte a QA e implementação.',
-                  highlight: true,
-                },
-              ]}
-            />
-            <RichBanner
-              icon={<Target size={20} />}
-              label="Resultado"
-              title="Decisões funcionais antecipadas"
-              text="As discussões funcionais passaram a acontecer nos wireframes, e a alta fidelidade ficou concentrada no refinamento visual, com menos esforço em alterações."
-            />
-          </>
-        }
-      >
-        <RichP>
-          A principal mudança foi transformar os wireframes no ambiente central de ideação,
-          experimentação e validação das regras de negócio.
-        </RichP>
-        <RichP>
-          Antes, muitas decisões de negócio só eram discutidas na alta fidelidade. Com a nova
-          abordagem, elas passaram a ser antecipadas para os wireframes, construídos com apoio de IA
-          e componentes alinhados ao Design System.
-        </RichP>
-      </CaseRichSection>
-
-      {/* Experimentação com IA */}
-      <CaseRichSection
-        id="ia"
-        index={5}
-        title="Experimentação com IA"
-        heading="Da utilização de IA à estruturação de um processo de Design aumentado."
-        wide={<TarsProcessFlow />}
-      >
-        <RichP>
-          O TARS se tornou um laboratório para entender como LLMs podem contribuir ao longo das
-          etapas do Double Diamond. Com a Gestão de Operações e Produto, construí métodos e
-          automações para um processo mais enxuto.
-        </RichP>
-        <RichP>
-          Com a metodologia BMAD para centralizar o conhecimento do projeto, a IA passou a acessar
-          as referências do Design System, as histórias no Azure e os componentes adotados pelo
-          Front-end na geração de wireframes, aproximando o que era definido em Design do que seria
-          implementado.
-        </RichP>
-        <RichP>
-          O processo foi documentado e evoluído continuamente: fluxos testados, resultados
-          observados, instruções refinadas e aprendizados incorporados. O objetivo era integrar IA
-          ao Design sem comprometer o pensamento crítico e o papel estratégico do designer.
-        </RichP>
-      </CaseRichSection>
-
-      {/* Impacto */}
-      <CaseRichSection
-        id="impacto"
-        index={6}
-        title="Impacto"
-        heading="Menos retrabalho, decisões antecipadas e maior eficiência entre Design e Engenharia."
-        wide={
-          <>
-            {/* Ganhos de eficiência: 3 percentuais + 2 ganhos operacionais, grade sem vazios */}
-            <RichCards columns={4} items={TARS_METRICS.map(toMetricCard)} />
-
-          </>
-        }
-      >
-        <RichP>
-          A mudança no processo trouxe ganhos importantes na velocidade e na consistência das
-          entregas, da construção dos wireframes até o início da implementação.
-        </RichP>
-      </CaseRichSection>
-
-      {/* Evolução do planejamento */}
-      <CaseRichSection
-        id="planejamento"
-        index={7}
-        title="Evolução do planejamento"
-        heading="Um projeto que seguiu evoluindo além do previsto."
-        wide={
-          <RichCards
-            columns={2}
-            items={[
-              {
-                icon: <CalendarClock size={20} />,
-                title: 'Prazo e equipe revisados',
-                text: 'O projeto ultrapassou o prazo inicial de nove meses. A equipe foi ampliada e o planejamento revisado para comportar a complexidade real da solução.',
-              },
-              {
-                icon: <CircleCheck size={20} />,
-                title: 'Validação nas homologações',
-                text: 'Com o produto ainda em desenvolvimento, os indicadores de negócio não estão disponíveis. As homologações com QA e cliente trouxeram retornos positivos sobre o uso das funcionalidades.',
-              },
-            ]}
-          />
-        }
-      >
-        <RichP>
-          Os ganhos de processo aconteceram em paralelo a um replanejamento do projeto, necessário
-          para acompanhar a complexidade real da solução.
-        </RichP>
-      </CaseRichSection>
-
-      {/* Aprendizados */}
-      <CaseRichSection
-        id="aprendizados"
-        index={8}
-        title="Aprendizados"
-        heading="Eficiência em Design não significa apenas produzir mais rápido."
-      >
-        <RichAccordion items={TARS_LEARNINGS} />
-      </CaseRichSection>
-
-      <CaseQuote>
-        Melhorar a eficiência de Design é transformar a maneira como as decisões são construídas,
-        validadas e compartilhadas entre as áreas.
-      </CaseQuote>
 
       <CaseExplore currentSlug={TARS_SLUG} />
 

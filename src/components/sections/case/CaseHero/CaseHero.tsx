@@ -8,8 +8,10 @@ import styles from './CaseHero.module.css'
 
 export type CaseHeroData = Pick<
   CaseData,
-  'title' | 'subtitle' | 'category' | 'kpi' | 'company' | 'segment' | 'platform' | 'year' | 'role' | 'duration'
+  'title' | 'subtitle' | 'category' | 'company' | 'segment' | 'platform' | 'year' | 'role' | 'duration'
 > & {
+  /** Texto do card de KPI — sem ele, o card não aparece */
+  kpi?: string
   /** Imagem de capa full-width — opcional */
   coverImage?: string
   /** Rótulo do card de KPI — padrão "Resultado" */
@@ -53,10 +55,12 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
               <p className={styles.CaseHero__Subtitle}>{keepHyphenated(data.subtitle)}</p>
 
               {/* KPI Goal Card */}
-              <div className={styles.CaseHero__KpiCard}>
-                <span className={styles.CaseHero__KpiLabel}>{data.kpiLabel ?? 'Resultado'}</span>
-                <p className={styles.CaseHero__KpiText}>{keepHyphenated(data.kpi)}</p>
-              </div>
+              {data.kpi && (
+                <div className={styles.CaseHero__KpiCard}>
+                  <span className={styles.CaseHero__KpiLabel}>{data.kpiLabel ?? 'Resultado'}</span>
+                  <p className={styles.CaseHero__KpiText}>{keepHyphenated(data.kpi)}</p>
+                </div>
+              )}
             </div>
 
             {/* Grid de meta */}

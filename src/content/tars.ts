@@ -1,12 +1,15 @@
 /**
- * tars.ts — conteúdo do case TARS (GoodStorage).
- * Este case tem estrutura própria (seções e diagramas diferentes dos demais),
- * por isso vive fora de cases.ts e é renderizado por /trabalhos/goodstorage-tars.
+ * tars.ts — conteúdo da versão legado do case TARS (GoodStorage).
+ * Renderizado por /trabalhos/goodstorage-tars-legado (fora dos buscadores).
+ * A versão atual do case vive em tarsV2.ts e responde por /trabalhos/goodstorage-tars.
  */
 
 import type { CaseHeroData } from '@/components/sections/case/CaseHero/CaseHero'
 
 export const TARS_SLUG = 'goodstorage-tars'
+
+/** Página legado: versão longa do case, mantida para consulta (seção de IA em #ia) */
+export const TARS_LEGACY_HREF = '/trabalhos/goodstorage-tars-legado'
 
 export const TARS_HERO: CaseHeroData = {
   title: 'Design com IA para Self Storage',
