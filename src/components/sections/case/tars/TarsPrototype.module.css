@@ -301,34 +301,6 @@
   border-radius: 30px;
 }
 
-/* Site visto no celular: a moldura ocupa a largura toda do bloco
-   (tela maior para navegar), com bezel mais fino e altura da janela */
-@media (max-width: 767px) {
-  /* O bloco sai do respiro lateral da página e vai de borda a borda */
-  .Proto {
-    width: 100vw;
-    margin-inline: calc(50% - 50vw);
-    border-inline: 0;
-  }
-
-  .Proto__Stage {
-    padding: var(--space-3) var(--space-2);
-  }
-
-  .Device--mobile {
-    width: 100%;
-    height: calc(100svh - 112px);
-    max-height: none;
-    aspect-ratio: auto;
-    padding: 6px;
-    border-radius: 32px;
-  }
-
-  .Device--mobile .Device__Screen {
-    border-radius: 26px;
-  }
-}
-
 /* ─── Placeholder (até o protótipo do Figma) ─── */
 .Mock {
   position: absolute;
