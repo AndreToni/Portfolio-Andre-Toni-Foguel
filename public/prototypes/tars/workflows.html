@@ -1649,5 +1649,70 @@ document.addEventListener('keydown', (e) => {
 if (/[?&]area=ap\b/.test(location.search)) S.area = 'ap'
 render()
 </script>
+<!-- Barra de rolagem horizontal das listagens fixa no rodapé da área visível -->
+<style id="hbar-css">
+.HBox { position: relative; }
+.HBox > .is-hbar { scrollbar-width: none; }
+.HBox > .is-hbar::-webkit-scrollbar { display: none; }
+.HBar { position: sticky; bottom: 0; z-index: 6; padding: 5px 8px; background: var(--bg); border: 1px solid var(--border); border-top: 0; touch-action: none; cursor: pointer; }
+.HBar[hidden] { display: none; }
+.HBar__T { position: relative; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .07); }
+.HBar__Th { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; background: rgba(0, 0, 0, .34); cursor: grab; }
+.HBar.is-drag .HBar__Th { background: rgba(0, 0, 0, .5); cursor: grabbing; }
+html[data-theme="dark"] .HBar__T { background: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .HBar__Th { background: rgba(255, 255, 255, .38); }
+html[data-theme="dark"] .HBar.is-drag .HBar__Th { background: rgba(255, 255, 255, .55); }
+</style>
+<script id="hbar-js">
+(function () {
+  var SEL = '.TableWrap, .CWrap'
+  function sync(w, bar) {
+    var tr = bar.firstChild, th = tr.firstChild
+    var max = w.scrollWidth - w.clientWidth, over = max > 1
+    bar.hidden = !over
+    w.classList.toggle('is-hbar', over)
+    if (!over) return
+    var tw = tr.clientWidth, thw = Math.max(32, tw * w.clientWidth / w.scrollWidth)
+    th.style.width = thw + 'px'
+    th.style.transform = 'translateX(' + (tw - thw) * (w.scrollLeft / max) + 'px)'
+  }
+  function attach(w) {
+    if (w.parentElement && w.parentElement.classList.contains('HBox')) return
+    var sl = w.scrollLeft
+    var box = document.createElement('div'); box.className = 'HBox'
+    w.parentNode.insertBefore(box, w); box.appendChild(w)
+    w.scrollLeft = sl
+    var bar = document.createElement('div'); bar.className = 'HBar'; bar.setAttribute('aria-hidden', 'true')
+    bar.innerHTML = '<div class="HBar__T"><div class="HBar__Th"></div></div>'
+    box.appendChild(bar)
+    var up = function () { sync(w, bar) }
+    w.addEventListener('scroll', up, { passive: true })
+    if (window.ResizeObserver) { var ro = new ResizeObserver(up); ro.observe(w); if (w.firstElementChild) ro.observe(w.firstElementChild) }
+    var drag = null
+    bar.addEventListener('pointerdown', function (e) {
+      var tr = bar.firstChild, th = tr.firstChild
+      var r = tr.getBoundingClientRect(), tw = th.getBoundingClientRect().width
+      var max = w.scrollWidth - w.clientWidth, range = r.width - tw
+      if (range <= 0) return
+      if (e.target !== th) w.scrollLeft = Math.max(0, Math.min(range, e.clientX - r.left - tw / 2)) / range * max
+      drag = { x: e.clientX, sl: w.scrollLeft, range: range, max: max }
+      bar.classList.add('is-drag')
+      try { bar.setPointerCapture(e.pointerId) } catch (err) {}
+      e.preventDefault()
+    })
+    bar.addEventListener('pointermove', function (e) {
+      if (drag) w.scrollLeft = drag.sl + (e.clientX - drag.x) / drag.range * drag.max
+    })
+    var end = function () { drag = null; bar.classList.remove('is-drag') }
+    bar.addEventListener('pointerup', end)
+    bar.addEventListener('pointercancel', end)
+    up()
+  }
+  function scan() { document.querySelectorAll(SEL).forEach(attach) }
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true })
+  window.addEventListener('resize', function () { document.querySelectorAll('.HBox').forEach(function (b) { var w = b.firstElementChild; if (w) w.dispatchEvent(new Event('scroll')) }) })
+  scan()
+})()
+</script>
 </body>
 </html>

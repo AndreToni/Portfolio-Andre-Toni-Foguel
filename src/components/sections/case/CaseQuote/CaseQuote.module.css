@@ -24,6 +24,7 @@
   line-height: var(--line-height-quote);
   letter-spacing: -0.01em;
   text-transform: uppercase;
+  text-align: center;
   text-wrap: balance;
   color: var(--color-text-on-red);
 }

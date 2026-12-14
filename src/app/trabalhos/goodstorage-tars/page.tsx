@@ -206,8 +206,8 @@ export default function TarsCasePage() {
 
       {/* Citação — largura total */}
       <CaseQuote>
-        Mais do que projetar a experiência, meu papel passou a ser conectar o conhecimento do
-        produto às decisões e à execução de todas as áreas envolvidas.
+        Mais do que projetar a experiência, meu papel passou a ser conectar o produto às decisões
+        de todas as áreas.
       </CaseQuote>
 
       {/* Solução */}
@@ -404,8 +404,8 @@ export default function TarsCasePage() {
       </CaseRichSection>
 
       <CaseQuote>
-        Melhorar a eficiência de Design não é acelerar a produção de interfaces, mas transformar a
-        maneira como as decisões são construídas, validadas e compartilhadas entre as áreas.
+        Melhorar a eficiência de Design é transformar a maneira como as decisões são construídas,
+        validadas e compartilhadas entre as áreas.
       </CaseQuote>
 
       <CaseExplore currentSlug={TARS_SLUG} />
