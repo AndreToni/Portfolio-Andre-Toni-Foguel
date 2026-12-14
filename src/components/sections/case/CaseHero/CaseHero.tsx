@@ -55,7 +55,7 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
               {/* KPI Goal Card */}
               <div className={styles.CaseHero__KpiCard}>
                 <span className={styles.CaseHero__KpiLabel}>{data.kpiLabel ?? 'Resultado'}</span>
-                <p className={styles.CaseHero__KpiText}>{data.kpi}</p>
+                <p className={styles.CaseHero__KpiText}>{keepHyphenated(data.kpi)}</p>
               </div>
             </div>
 
