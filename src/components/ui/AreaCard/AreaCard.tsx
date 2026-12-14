@@ -2,19 +2,19 @@
 
 import { type FC } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Bot, Building2, Factory, Landmark, Layers, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Factory, Landmark, Layers, ShieldCheck, Sparkles, Warehouse, type LucideIcon } from 'lucide-react'
 import type { Area } from '@/types'
 import { useCardCursor } from '@/hooks/useCardCursor'
 import { CardCursor } from '@/components/ui/CardCursor/CardCursor'
 import styles from './AreaCard.module.css'
 
 const ICON_MAP: Record<string, LucideIcon> = {
-  Bot,
-  Building2,
   Factory,
   Landmark,
   Layers,
   ShieldCheck,
+  Sparkles,
+  Warehouse,
 }
 
 interface AreaCardProps extends Area {

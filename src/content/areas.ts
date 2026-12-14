@@ -3,14 +3,22 @@ import type { Area } from '@/types'
 export const AREAS: Area[] = [
   {
     id: '01',
-    icon: 'Building2',
-    title: 'Produtos B2B e SaaS',
+    icon: 'Warehouse',
+    title: 'Self Storage',
     description:
-      'Desenvolvimento de experiências para plataformas corporativas focadas em eficiência operacional.',
-    href: '/trabalhos/automacao-patio',
+      'Sistemas para a operação de self storage, do orçamento ao contrato e à gestão de locatários.',
+    href: '/trabalhos/goodstorage-tars',
   },
   {
     id: '02',
+    icon: 'Sparkles',
+    title: 'IA no processo de Design',
+    description:
+      'Estratégias para integrar IA ao Design, antecipando regras de negócio e reduzindo retrabalho.',
+    href: '/trabalhos/goodstorage-tars#ia',
+  },
+  {
+    id: '03',
     icon: 'ShieldCheck',
     title: 'Sistemas regulados',
     description:
@@ -18,7 +26,7 @@ export const AREAS: Area[] = [
     href: '/trabalhos/planosfunerarios-mobile',
   },
   {
-    id: '03',
+    id: '04',
     icon: 'Factory',
     title: 'Contextos industriais',
     description:
@@ -26,20 +34,12 @@ export const AREAS: Area[] = [
     href: '/trabalhos/automacao-patio',
   },
   {
-    id: '04',
+    id: '05',
     icon: 'Landmark',
     title: 'Ambientes institucionais',
     description:
       'Soluções digitais para comunicação institucional e relacionamento com stakeholders.',
     href: '/trabalhos/sistemas-institucionais-campo',
-  },
-  {
-    id: '05',
-    icon: 'Bot',
-    title: 'Produtos de IA e automação',
-    description:
-      'Experiências centradas em automação, machine learning e tomada de decisão assistida.',
-    href: '#',
   },
   {
     id: '06',
