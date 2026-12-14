@@ -9,7 +9,7 @@ import type { CaseHeroData } from '@/components/sections/case/CaseHero/CaseHero'
 export const TARS_SLUG = 'goodstorage-tars'
 
 export const TARS_HERO: CaseHeroData = {
-  title: 'TARS, o ERP de back-office da GoodStorage',
+  title: 'Desenvolvimento de um sistema de back-office para Self Storage com Design potencializado por IA',
   subtitle:
     'A primeira versão de um sistema que centraliza o back-office e prepara a operação para crescer, equilibrando velocidade, qualidade e decisões de Design.',
   category: 'ERP · SELF STORAGE',

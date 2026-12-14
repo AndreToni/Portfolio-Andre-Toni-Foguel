@@ -3,6 +3,7 @@ import Image from 'next/image'
 import type { CaseData } from '@/content/cases'
 import { Breadcrumb } from '@/components/ui/Breadcrumb/Breadcrumb'
 import { ImageLightbox } from '@/components/ui/ImageLightbox/ImageLightbox'
+import { keepHyphenated } from '@/utils/keepHyphenated'
 import styles from './CaseHero.module.css'
 
 export type CaseHeroData = Pick<
@@ -47,7 +48,7 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
             <div className={styles.CaseHero__TitleGroup}>
               <span className={styles.CaseHero__Category}>{data.category}</span>
 
-              <h1 className={styles.CaseHero__Title}>{data.title}</h1>
+              <h1 className={styles.CaseHero__Title}>{keepHyphenated(data.title)}</h1>
 
               <p className={styles.CaseHero__Subtitle}>{data.subtitle}</p>
 

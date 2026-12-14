@@ -8,6 +8,7 @@ import type { Work } from '@/types'
 import { useCardCursor } from '@/hooks/useCardCursor'
 import { CardCursor } from '@/components/ui/CardCursor/CardCursor'
 import { Tag } from '@/components/ui/Tag/Tag'
+import { keepHyphenated } from '@/utils/keepHyphenated'
 import styles from './WorkCard.module.css'
 
 interface WorkCardProps extends Work {
@@ -66,7 +67,7 @@ export const WorkCard: FC<WorkCardProps> = ({
       {/* Meta */}
       <div className={styles.WorkCard__Body}>
         <Tag label={category} theme="light" />
-        <h3 className={styles.WorkCard__Title}>{title}</h3>
+        <h3 className={styles.WorkCard__Title}>{keepHyphenated(title)}</h3>
         <p className={styles.WorkCard__Description}>{description}</p>
 
         {featured && (

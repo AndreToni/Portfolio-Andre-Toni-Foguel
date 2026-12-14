@@ -68,6 +68,7 @@
   text-transform: uppercase;
   color: var(--color-text-on-red);
   letter-spacing: -0.01em;
+  text-wrap: balance; /* evita palavra órfã na última linha */
   margin: 0;
 }
 
