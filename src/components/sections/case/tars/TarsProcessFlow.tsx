@@ -24,7 +24,8 @@ const PHASE_PAD = 32
 
 /* ─── Versão vertical (mobile) — fases em sequência, conexões como rótulos ─── */
 interface VStep { id: string; label?: string; review?: boolean }
-interface VPhase { phase: string; steps: VStep[]; loops?: string[] }
+/** `enter`: rótulo da seta que chega nesta fase, vindo da fase anterior */
+interface VPhase { phase: string; steps: VStep[]; loops?: string[]; enter?: string }
 
 const VERTICAL: VPhase[] = [
   { phase: 'p1', steps: [{ id: 'fontes' }, { id: 'pesq' }] },
@@ -53,7 +54,7 @@ const VERTICAL: VPhase[] = [
       'Alteração na história → versionar e publicar ajustes (volta ao Deploy)',
     ],
   },
-  { phase: 'p7', steps: [{ id: 'entrega', label: 'Aprovado' }] },
+  { phase: 'p7', enter: 'Aprovado', steps: [{ id: 'entrega' }] },
   { phase: 'p8', steps: [{ id: 'acomp' }] },
 ]
 
@@ -422,7 +423,11 @@ export const TarsProcessFlow: FC = () => {
         {VERTICAL.map((vp, pi) => {
           const ph = TARS_FLOW_PHASES.find((p) => p.id === vp.phase)!
           return (
-            <li key={vp.phase} className={styles.VFlow__Phase} style={{ '--c': ph.color } as CSSProperties}>
+            <li
+              key={vp.phase}
+              className={`${styles.VFlow__Phase} ${vp.enter ? styles['VFlow__Phase--enter'] : ''}`}
+              style={{ '--c': ph.color } as CSSProperties}
+            >
               <span className={styles.VFlow__PhaseLabel}>{ph.label}</span>
               <ol className={styles.VFlow__Steps}>
                 {vp.steps.map((st, si) => (
@@ -445,7 +450,14 @@ export const TarsProcessFlow: FC = () => {
                   ))}
                 </ul>
               )}
-              {pi < VERTICAL.length - 1 && <span className={styles.VFlow__Next} aria-hidden="true" />}
+              {pi < VERTICAL.length - 1 && (() => {
+                const label = VERTICAL[pi + 1].enter
+                return (
+                  <span className={`${styles.VFlow__Next} ${label ? styles['VFlow__Next--label'] : ''}`} aria-hidden={!label}>
+                    {label && <span className={styles.VFlow__NextLabel}>{label}</span>}
+                  </span>
+                )
+              })()}
             </li>
           )
         })}

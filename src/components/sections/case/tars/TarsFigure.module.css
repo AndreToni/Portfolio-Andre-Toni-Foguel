@@ -554,6 +554,31 @@
   margin-top: 40px;
 }
 
+/* Seta entre fases com rótulo (ex.: Validação → "Aprovado" → Entrega de valor) */
+.VFlow__Next--label {
+  height: 76px;
+}
+
+.VFlow__Phase + .VFlow__Phase--enter {
+  margin-top: 76px;
+}
+
+.VFlow__NextLabel {
+  position: absolute;
+  z-index: 1;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-on-dark);
+  background: var(--color-neutral-800);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 2px 10px;
+}
+
 /* ── Mapa do processo: extrapola o grid de texto no desktop (é um mapa horizontal) ── */
 @media (min-width: 1200px) {
   .Figure--bleed {
@@ -664,7 +689,8 @@
 }
 
 .Figure--light .Flow__Label,
-.Figure--light .VFlow__ConnectorLabel {
+.Figure--light .VFlow__ConnectorLabel,
+.Figure--light .VFlow__NextLabel {
   color: var(--color-text-on-light);
   background: var(--color-neutral-white);
   border-color: rgba(10, 10, 10, 0.25);
