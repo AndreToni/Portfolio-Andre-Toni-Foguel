@@ -261,14 +261,16 @@ interface SelectOption {
   icon?: ReactNode
 }
 
-const Select: FC<{
+export const Select: FC<{
   label: string
   icon?: ReactNode
   value: string
   options: SelectOption[]
   onChange: (id: string) => void
   align?: 'start' | 'end'
-}> = ({ label, icon, value, options, onChange, align = 'start' }) => {
+  /** Versão para superfícies claras */
+  light?: boolean
+}> = ({ label, icon, value, options, onChange, align = 'start', light = false }) => {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -306,7 +308,7 @@ const Select: FC<{
   }
 
   return (
-    <div ref={rootRef} className={styles.Select}>
+    <div ref={rootRef} className={`${styles.Select} ${light ? styles['Select--light'] : ''}`}>
       <button
         type="button"
         className={styles.Select__Trigger}

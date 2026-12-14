@@ -159,6 +159,34 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Variante clara (ex.: seletor de visualização do fluxo de Design com IA) */
+.Select--light .Select__Trigger {
+  border-color: rgba(10, 10, 10, 0.25);
+  color: var(--color-text-on-light);
+}
+
+.Select--light .Select__Label {
+  color: var(--color-muted-on-light);
+}
+
+.Select--light .Select__List {
+  background: var(--color-neutral-white);
+  border-color: rgba(10, 10, 10, 0.12);
+  box-shadow: 0 12px 32px rgba(10, 10, 10, 0.12);
+}
+
+.Select--light .Select__Option {
+  color: var(--color-text-on-light);
+}
+
+.Select--light .Select__Option:hover {
+  background: rgba(10, 10, 10, 0.05);
+}
+
+.Select--light .Select__Option[aria-selected='true'] {
+  color: var(--color-secondary-700);
+}
+
 .Select__Check {
   margin-left: auto;
 }

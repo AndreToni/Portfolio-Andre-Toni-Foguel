@@ -127,6 +127,18 @@ export const TARS_FLOW_PHASES: FlowPhase[] = [
   { id: 'p8', label: 'Acompanhamento', x: 2934, w: 300, color: '#E5E5E5' },
 ]
 
+/** Visão macro do processo: uma linha por fase, com o que teve IA sob supervisão */
+export const TARS_FLOW_MACRO: { phase: string; text: string; ai: boolean }[] = [
+  { phase: 'p1', text: 'Fontes do cliente e pesquisa reunidas em um contexto central do módulo.', ai: true },
+  { phase: 'p2', text: 'Sitemap com as telas, os agrupadores e os caminhos da solução.', ai: true },
+  { phase: 'p3', text: 'Benchmark de componentes e referência a módulos existentes, quando preciso.', ai: true },
+  { phase: 'p4', text: 'Wireframe funcional a partir da história no Azure e do Design System.', ai: true },
+  { phase: 'p5', text: 'Versão no GitHub e URL de teste para validação remota com o cliente.', ai: true },
+  { phase: 'p6', text: 'Cliente valida as regras; os ajustes voltam para a história e o wireframe.', ai: true },
+  { phase: 'p7', text: 'Wireframe e história aprovados viram o arquivo final no Figma.', ai: true },
+  { phase: 'p8', text: 'Acompanhamento de front-end e QA, preservando o contexto da entrega.', ai: false },
+]
+
 export const TARS_FLOW_NODES: FlowNode[] = [
   { id: 'fontes', phase: 'p1', x: 36, y: 64, w: 250, tag: 'Entrada', title: 'Fontes de conhecimento', text: 'Transcrições, briefing e legado reúnem o contexto do módulo antes de começar e alimentam as próximas etapas.', chips: ['Transcrições', 'Briefing PDF', 'Legado'], note: 'Design System TARS + Claude Code: pasta do módulo vinculada ao DS, com componentes, documentação e contexto acessíveis durante todo o projeto.' },
   { id: 'pesq', phase: 'p1', x: 306, y: 64, w: 250, tag: 'Descoberta', title: 'Pesquisa secundária', text: 'Assimilar e organizar as fontes em um contexto central, antes de explorar soluções.', note: 'BMAD: metodologia que centraliza informações do projeto e mantém o contexto contínuo no Claude Code.' },

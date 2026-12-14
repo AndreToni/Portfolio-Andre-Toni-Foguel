@@ -1,8 +1,9 @@
 'use client'
 
 import { type FC, type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
-import { TARS_FLOW_NODES, TARS_FLOW_PHASES, type FlowNode } from '@/content/tars'
+import { ArrowLeft, ArrowRight, Eye, Maximize2, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { TARS_FLOW_MACRO, TARS_FLOW_NODES, TARS_FLOW_PHASES, type FlowNode } from '@/content/tars'
+import { Select } from './TarsPrototype'
 import styles from './TarsFigure.module.css'
 
 type Pt = { x: number; y: number }
@@ -21,44 +22,6 @@ const ZOOM_MIN = 0.25
 const ZOOM_MAX = 1.5
 const ZOOM_STEP = 0.25
 const PHASE_PAD = 32
-
-/* ─── Versão vertical (mobile) — fases em sequência, conexões como rótulos ─── */
-interface VStep { id: string; label?: string; review?: boolean }
-/** `enter`: rótulo da seta que chega nesta fase, vindo da fase anterior */
-interface VPhase { phase: string; steps: VStep[]; loops?: string[]; enter?: string }
-
-const VERTICAL: VPhase[] = [
-  { phase: 'p1', steps: [{ id: 'fontes' }, { id: 'pesq' }] },
-  { phase: 'p2', steps: [{ id: 'sitemap' }] },
-  {
-    phase: 'p3',
-    steps: [
-      { id: 'ponto' },
-      { id: 'bench', label: 'Rota opcional · componente fora do DS' },
-      { id: 'ref', label: 'Rota opcional · módulo existente' },
-    ],
-    loops: ['Referência a módulo existente → Benchmark, se precisar de componente novo'],
-  },
-  { phase: 'p4', steps: [{ id: 'wire' }] },
-  { phase: 'p5', steps: [{ id: 'deploy' }] },
-  {
-    phase: 'p6',
-    steps: [
-      { id: 'v1' },
-      { id: 'v2', label: 'Com alterações' },
-      { id: 'v3', label: 'Impacto na história' },
-      { id: 'v4', label: 'Impacto no wireframe' },
-    ],
-    loops: [
-      'Alteração de wireframe → gera ajustes na história',
-      'Alteração na história → versionar e publicar ajustes (volta ao Deploy)',
-    ],
-  },
-  { phase: 'p7', enter: 'Aprovado', steps: [{ id: 'entrega' }] },
-  { phase: 'p8', steps: [{ id: 'acomp' }] },
-]
-
-const nodeById = (id: string) => TARS_FLOW_NODES.find((n) => n.id === id)!
 
 /** Conteúdo de um nó — compartilhado entre as versões horizontal e vertical */
 const NodeBody: FC<{ n: FlowNode }> = ({ n }) => (
@@ -101,6 +64,8 @@ export const TarsProcessFlow: FC = () => {
   const [layout, setLayout] = useState<Layout | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(1)
+  /* Macro: fases resumidas. Micro: cada etapa destrinchada (só a partir do tablet) */
+  const [view, setView] = useState<'macro' | 'micro'>('micro')
   /* Centro visível (0–1) antes de mudar o zoom, para manter o foco no mesmo ponto */
   const zoomAnchor = useRef<number | null>(null)
 
@@ -292,18 +257,34 @@ export const TarsProcessFlow: FC = () => {
     return () => mq.removeEventListener('change', compute)
   }, [compute])
 
+  /* O micro fica oculto na visão macro; mede de novo quando volta */
+  useEffect(() => {
+    if (view === 'micro') compute()
+  }, [view, compute])
+
   return (
-    <figure className={`${styles.Figure} ${styles['Figure--bleed']} ${styles['Figure--light']}`}>
+    <figure className={`${styles.Figure} ${styles['Figure--bleed']} ${styles['Figure--light']}`} data-view={view}>
       <figcaption className={styles.Figure__Header}>
         <span className={styles.Figure__Title}>Design Process com IA</span>
-        <span className={`${styles.Figure__Caption} ${styles['Flow--h']}`}>
+        <span className={`${styles.Figure__Caption} ${styles['Flow--h']} ${styles.OnlyMicro}`}>
           Do conhecimento do cliente à entrega de valor. Use o zoom e as setas, ou arraste o diagrama, para percorrer as etapas.
         </span>
-        <span className={`${styles.Figure__Caption} ${styles['Flow--v']}`}>
-          Do conhecimento do cliente à entrega de valor, etapa por etapa.
+        <span className={`${styles.Figure__Caption} ${styles.OnlyMacro}`}>
+          Do conhecimento do cliente à entrega de valor, em oito etapas. A tag indica onde a IA atuou com supervisão.
         </span>
         <span className={`${styles.Flow__Toolbar} ${styles['Flow--h']}`}>
-          <span className={styles.Flow__Nav} role="group" aria-label="Zoom do diagrama">
+          <Select
+            light
+            label="Visualização"
+            icon={<Eye size={16} aria-hidden="true" />}
+            value={view}
+            options={[
+              { id: 'macro', label: 'Macro' },
+              { id: 'micro', label: 'Micro' },
+            ]}
+            onChange={(id) => setView(id as 'macro' | 'micro')}
+          />
+          <span className={`${styles.Flow__Nav} ${styles.OnlyMicro}`} role="group" aria-label="Zoom do diagrama">
             <button type="button" className={styles.Flow__NavButton} onClick={zoomOut} disabled={zoom <= ZOOM_MIN} aria-label="Diminuir zoom">
               <ZoomOut size={18} aria-hidden="true" />
             </button>
@@ -323,7 +304,7 @@ export const TarsProcessFlow: FC = () => {
               <Maximize2 size={16} aria-hidden="true" />
             </button>
           </span>
-          <span className={styles.Flow__Nav} role="group" aria-label="Navegar entre etapas">
+          <span className={`${styles.Flow__Nav} ${styles.OnlyMicro}`} role="group" aria-label="Navegar entre etapas">
             <button type="button" className={styles.Flow__NavButton} onClick={() => step(-1)} disabled={!edges.left} aria-label="Etapa anterior">
               <ArrowLeft size={18} aria-hidden="true" />
             </button>
@@ -335,7 +316,7 @@ export const TarsProcessFlow: FC = () => {
       </figcaption>
 
       <div
-        className={`${styles.Flow__Viewport} ${styles['Flow--h']}`}
+        className={`${styles.Flow__Viewport} ${styles['Flow--h']} ${styles.OnlyMicro}`}
         data-fade-left={edges.left}
         data-fade-right={edges.right}
       >
@@ -418,52 +399,35 @@ export const TarsProcessFlow: FC = () => {
       </div>
       </div>
 
-      {/* Versão vertical — telas estreitas */}
-      <ol className={`${styles.VFlow} ${styles['Flow--v']}`} aria-label="Fluxo do processo de Design com IA">
-        {VERTICAL.map((vp, pi) => {
-          const ph = TARS_FLOW_PHASES.find((p) => p.id === vp.phase)!
+      {/* Visão macro — fases resumidas; é a única no mobile */}
+      <ol className={`${styles.MFlow} ${styles.OnlyMacro}`} aria-label="Etapas do processo de Design com IA">
+        {TARS_FLOW_MACRO.map((m, i) => {
+          const ph = TARS_FLOW_PHASES.find((p) => p.id === m.phase)!
           return (
-            <li
-              key={vp.phase}
-              className={`${styles.VFlow__Phase} ${vp.enter ? styles['VFlow__Phase--enter'] : ''}`}
-              style={{ '--c': ph.color } as CSSProperties}
-            >
-              <span className={styles.VFlow__PhaseLabel}>{ph.label}</span>
-              <ol className={styles.VFlow__Steps}>
-                {vp.steps.map((st, si) => (
-                  <li key={st.id} className={styles.VFlow__Step}>
-                    {(si > 0 || st.label) && (
-                      <span className={styles.VFlow__Connector} aria-hidden={!st.label}>
-                        {st.label && <span className={styles.VFlow__ConnectorLabel}>{st.label}</span>}
-                      </span>
-                    )}
-                    <div className={`${styles.Flow__Node} ${styles.VFlow__Node}`}>
-                      <NodeBody n={nodeById(st.id)} />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              {vp.loops && (
-                <ul className={styles.VFlow__Loops}>
-                  {vp.loops.map((l) => (
-                    <li key={l}><i className={`${styles.Flow__KeyLine} ${styles['Flow__KeyLine--review']}`} />{l}</li>
-                  ))}
-                </ul>
+            <li key={m.phase} className={styles.MFlow__Step} style={{ '--c': ph.color } as CSSProperties}>
+              <span className={styles.MFlow__Num}>{String(i + 1).padStart(2, '0')}</span>
+              <b className={styles.MFlow__Title}>{ph.label}</b>
+              <p className={styles.MFlow__Text}>{m.text}</p>
+              {m.ai && (
+                <span className={styles.MFlow__Tag}>
+                  <Sparkles size={12} aria-hidden="true" />
+                  Supervisionado com IA
+                </span>
               )}
-              {pi < VERTICAL.length - 1 && (() => {
-                const label = VERTICAL[pi + 1].enter
-                return (
-                  <span className={`${styles.VFlow__Next} ${label ? styles['VFlow__Next--label'] : ''}`} aria-hidden={!label}>
-                    {label && <span className={styles.VFlow__NextLabel}>{label}</span>}
-                  </span>
-                )
-              })()}
+              {/* Fim da primeira linha: seta em cotovelo até o início da segunda */}
+              {i === 3 && (
+                <span className={styles.MFlow__Turn} aria-hidden="true">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="M100 0 V50 H0 V100" />
+                  </svg>
+                </span>
+              )}
             </li>
           )
         })}
       </ol>
 
-      <p className={styles.Flow__Key}>
+      <p className={`${styles.Flow__Key} ${styles.OnlyMicro}`}>
         <span><i className={styles.Flow__KeyLine} />Fluxo principal</span>
         <span><i className={`${styles.Flow__KeyLine} ${styles['Flow__KeyLine--review']}`} />Ciclo de revisão e retorno</span>
       </p>
