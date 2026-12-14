@@ -24,7 +24,7 @@ export const CaseExplore: FC<CaseExploreProps> = ({ currentSlug }) => {
 
         <div className={styles.CaseExplore__Grid}>
           {others.map((work, i) => (
-            <WorkCard key={work.id} {...work} index={i} />
+            <WorkCard key={work.id} {...work} featured={undefined} index={i} />
           ))}
         </div>
       </div>

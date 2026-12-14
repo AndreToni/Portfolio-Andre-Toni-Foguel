@@ -1,0 +1,178 @@
+/* ─── ImageLightbox — imagem clicável que abre em modal com zoom ─── */
+
+/* Gatilho: a própria imagem da página */
+.Trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.Trigger:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -4px;
+}
+
+.Trigger__Hint {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background: rgba(10, 10, 10, 0.72);
+  color: var(--color-text-on-dark);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: var(--font-weight-medium);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--transition-base), transform var(--transition-base);
+  pointer-events: none;
+}
+
+.Trigger:hover .Trigger__Hint,
+.Trigger:focus-visible .Trigger__Hint {
+  opacity: 1;
+  transform: none;
+}
+
+/* No touch não há hover: a dica fica sempre visível */
+@media (hover: none) {
+  .Trigger__Hint { opacity: 1; transform: none; }
+}
+
+/* ─── Modal ─── */
+.Overlay {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) - 1);
+  background: rgba(0, 0, 0, 0.88);
+  animation: fadeIn var(--transition-base) forwards;
+}
+
+.Content {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  outline: none;
+  animation: fadeIn var(--transition-base) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.Stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-16) var(--space-8) 96px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: zoom-in;
+}
+
+.Stage--zoomed { cursor: grab; }
+.Stage--zoomed:active { cursor: grabbing; }
+
+.Img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  transform-origin: center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Barra de zoom */
+.Bar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: rgba(30, 30, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-text-on-dark);
+}
+
+.Bar button,
+.Close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background var(--transition-base);
+}
+
+.Bar button:hover:not(:disabled),
+.Close:hover { background: rgba(255, 255, 255, 0.12); }
+
+.Bar button:disabled { opacity: 0.35; cursor: default; }
+
+.Bar button:focus-visible,
+.Close:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.Bar__Value {
+  min-width: 52px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.Bar__Sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.Close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 48px;
+  height: 48px;
+  background: rgba(30, 30, 30, 0.92);
+  color: var(--color-text-on-dark);
+}
+
+.SrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .Stage { padding: 72px var(--space-4) 88px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Overlay, .Content { animation: none; }
+  .Trigger__Hint { transition: none; }
+}

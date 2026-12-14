@@ -2,10 +2,21 @@ import { type FC } from 'react'
 import Image from 'next/image'
 import type { CaseData } from '@/content/cases'
 import { Breadcrumb } from '@/components/ui/Breadcrumb/Breadcrumb'
+import { ImageLightbox } from '@/components/ui/ImageLightbox/ImageLightbox'
 import styles from './CaseHero.module.css'
 
+export type CaseHeroData = Pick<
+  CaseData,
+  'title' | 'subtitle' | 'category' | 'kpi' | 'company' | 'segment' | 'platform' | 'year' | 'role' | 'duration'
+> & {
+  /** Imagem de capa full-width — opcional */
+  coverImage?: string
+  /** Rótulo do card de KPI — padrão "Resultado" */
+  kpiLabel?: string
+}
+
 interface CaseHeroProps {
-  data: CaseData
+  data: CaseHeroData
 }
 
 /**
@@ -22,7 +33,7 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
 
   return (
     <section
-      className={styles.CaseHero}
+      className={`${styles.CaseHero} ${data.coverImage ? '' : styles['CaseHero--noCover']}`}
       data-header-theme="red"
       aria-label={`Case: ${data.title}`}
     >
@@ -42,7 +53,7 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
 
               {/* KPI Goal Card */}
               <div className={styles.CaseHero__KpiCard}>
-                <span className={styles.CaseHero__KpiLabel}>Resultado</span>
+                <span className={styles.CaseHero__KpiLabel}>{data.kpiLabel ?? 'Resultado'}</span>
                 <p className={styles.CaseHero__KpiText}>{data.kpi}</p>
               </div>
             </div>
@@ -86,7 +97,8 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
       </div>
 
       {/* Imagem de capa — full-width, altura natural da imagem, focal center */}
-      <div className={styles.CaseHero__Cover}>
+      {data.coverImage && (
+      <ImageLightbox src={data.coverImage} alt={`Capa do case ${data.title}`} className={styles.CaseHero__Cover}>
         <Image
           src={data.coverImage}
           alt={`Capa do case ${data.title}`}
@@ -96,7 +108,8 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
           className={styles.CaseHero__CoverImg}
           priority
         />
-      </div>
+      </ImageLightbox>
+      )}
     </section>
   )
 }

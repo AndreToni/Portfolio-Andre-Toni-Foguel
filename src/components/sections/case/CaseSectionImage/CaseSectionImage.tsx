@@ -1,5 +1,6 @@
 import { type FC } from 'react'
 import Image from 'next/image'
+import { ImageLightbox } from '@/components/ui/ImageLightbox/ImageLightbox'
 import styles from './CaseSectionImage.module.css'
 
 interface CaseSectionImageProps {
@@ -10,10 +11,11 @@ interface CaseSectionImageProps {
 /**
  * CaseSectionImage — imagem full-bleed (100vw × altura natural da imagem).
  * Renderizada fora de qualquer seção, sem limite de max-width.
+ * Clique abre a imagem em modal com zoom (ImageLightbox).
  */
 export const CaseSectionImage: FC<CaseSectionImageProps> = ({ src, alt }) => {
   return (
-    <div className={styles.CaseSectionImage}>
+    <ImageLightbox src={src} alt={alt} className={styles.CaseSectionImage}>
       <Image
         src={src}
         alt={alt}
@@ -23,6 +25,6 @@ export const CaseSectionImage: FC<CaseSectionImageProps> = ({ src, alt }) => {
         className={styles.CaseSectionImage__Img}
         priority={false}
       />
-    </div>
+    </ImageLightbox>
   )
 }

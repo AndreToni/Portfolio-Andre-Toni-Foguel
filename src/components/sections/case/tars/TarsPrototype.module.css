@@ -1,0 +1,395 @@
+/* ─── Protótipo navegável — ocupa 100% da altura da tela ─── */
+
+.Proto {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-neutral-900);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-text-on-dark);
+}
+
+.Proto__Header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.Proto__HeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.Proto__Label {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.Proto__Title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+
+/* ─── Seletores (módulo e dispositivo) ─── */
+.Proto__Controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.Select {
+  position: relative;
+}
+
+.Select__Trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 180px;
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--color-text-on-dark);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-base);
+}
+
+.Select__Trigger:hover,
+.Select__Trigger[aria-expanded='true'] {
+  border-color: var(--color-secondary);
+}
+
+.Select__Trigger:focus-visible,
+.Select__Option:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.Select__Text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.Select__Label {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted-on-dark);
+}
+
+.Select__Value {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.Select__Chevron {
+  flex: none;
+  transition: rotate var(--transition-base);
+}
+
+.Select__Trigger[aria-expanded='true'] .Select__Chevron {
+  rotate: 180deg;
+}
+
+.Select__List {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 5;
+  min-width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  background: var(--color-neutral-800);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.Select__List--end {
+  left: auto;
+  right: 0;
+}
+
+.Select__Option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-on-dark);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.Select__Option:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.Select__Option[aria-selected='true'] {
+  color: var(--color-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.Select__Check {
+  margin-left: auto;
+}
+
+/* Palco: dispositivo centralizado */
+.Proto__Stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  min-height: 0;
+}
+
+/* ─── Molduras ─── */
+.Device {
+  display: flex;
+  flex-direction: column;
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: width var(--transition-base), height var(--transition-base);
+}
+
+.Device__Screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-section-light);
+}
+
+.Device__Fit {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Renderizado na largura do Figma e reduzido para a moldura */
+.Device__Frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+/* Desktop: janela de navegador 16:10 */
+.Device--desktop {
+  width: 100%;
+  max-width: calc((100svh - 220px) * 1.6);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.Device--desktop .Device__Screen {
+  flex: none;
+  aspect-ratio: 16 / 10;
+}
+
+.Device__Bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.Device__Bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.Device__Url {
+  flex: 1;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  color: var(--color-muted-on-dark);
+  text-align: center;
+}
+
+/* Tablet: retrato 3:4 */
+.Device--tablet {
+  height: calc(100svh - 200px);
+  max-height: 900px;
+  aspect-ratio: 3 / 4;
+  max-width: 100%;
+  padding: 18px;
+  border-radius: 28px;
+}
+
+.Device--tablet .Device__Screen {
+  border-radius: 10px;
+}
+
+/* Mobile: retrato ~9:19.5 */
+.Device--mobile {
+  height: calc(100svh - 200px);
+  max-height: 760px;
+  aspect-ratio: 9 / 19.5;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 40px;
+}
+
+.Device--mobile .Device__Screen {
+  border-radius: 30px;
+}
+
+/* ─── Placeholder (até o protótipo do Figma) ─── */
+.Mock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  color: var(--color-text-on-light);
+}
+
+.Mock__Side {
+  width: 18%;
+  max-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 12px;
+  background: var(--color-neutral-900);
+}
+
+.Mock__Side b {
+  height: 16px;
+  width: 60%;
+  margin-bottom: 10px;
+  background: var(--color-secondary);
+}
+
+.Mock__Side i {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.Mock__Main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.Mock__Top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.Mock__Module {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  color: var(--color-text-on-light);
+}
+
+.Mock__Top i {
+  height: 26px;
+  width: 22%;
+  background: var(--color-secondary);
+}
+
+.Mock__Cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 10px;
+}
+
+.Mock__Cards i {
+  height: 60px;
+  background: var(--color-neutral-white);
+  border-left: 3px solid var(--color-secondary);
+}
+
+.Mock__Table {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: rgba(10, 10, 10, 0.08);
+}
+
+.Mock__Table i {
+  height: 28px;
+  background: var(--color-neutral-white);
+}
+
+.Mock__Note {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-neutral-900);
+  color: var(--color-text-on-dark);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.Mock--mobile .Mock__Main {
+  padding-top: 36px;
+}
+
+.Mock--mobile .Mock__Note {
+  white-space: normal;
+  text-align: center;
+  width: 80%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Device,
+  .Select__Trigger,
+  .Select__Chevron {
+    transition: none;
+  }
+}

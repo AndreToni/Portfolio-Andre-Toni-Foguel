@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>TARS — Orçamentos (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ─── Tokens (variáveis do Figma: Design — TARS — V2) ─── */
+:root {
+  --primary: #ff8400;
+  --primary-soft: #ffc48a;
+  --secondary: #c3d600;
+  --tertiary: #6c6cff;
+  --danger: #e5352b;
+  --success: #3e9b4f;
+  --title: #1a1a1a;
+  --text: #313131;
+  --muted: #8a8a8a;
+  --faint: #b5b5b5;
+  --bg: #ffffff;
+  --bg-aux: #fafafa;
+  --bg-hover: #f4f4f4;
+  --neutral: #d9d9d9;
+  --border: #ececec;
+  --border-strong: #e2e2e2;
+  --shadow-btn: 0 0 4px 2px rgba(49, 49, 49, .08);
+  --font: 'Halvar Mittelschrift', 'Barlow', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+svg.i--sm { width: 14px; height: 14px; }
+svg.i--lg { width: 22px; height: 22px; }
+
+/* ─── Shell ─── */
+.App { display: flex; gap: 16px; padding: 16px; min-height: 100%; }
+.Side {
+  position: sticky; top: 16px; align-self: flex-start;
+  width: 262px; flex: none; height: calc(100vh - 32px);
+  display: flex; flex-direction: column;
+  background: var(--bg-aux); border: 1px solid var(--border);
+}
+.Side__Head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.Side__Logo { height: 28px; display: block; }
+.Side__Nav { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.Nav__Group { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0; text-align: left; font-size: 15px; color: var(--title); }
+.Nav__Group span { flex: 1; }
+.Nav__Group.is-open { font-weight: 600; }
+.Nav__Sub { display: flex; flex-direction: column; gap: 2px; padding: 6px 0 8px; }
+.Nav__Item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px; text-align: left; font-size: 15px; color: var(--title); }
+.Nav__Item:hover { background: #efefef; }
+.Nav__Item.is-active { background: #d9d9d9; }
+.Side__User { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--border); font-size: 11px; }
+.Avatar { width: 30px; height: 30px; display: grid; place-items: center; background: var(--tertiary); color: #fff; font-size: 11px; }
+.Side__User b { display: block; font-size: 11px; color: var(--title); }
+
+.Main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-aux); border: 1px solid var(--border); }
+.Head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 20px 32px 16px; border-bottom: 1px solid var(--border); }
+.Head__Burger { display: none; }
+.Crumbs { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--title); margin-bottom: 14px; }
+.Crumbs a { color: var(--faint); text-decoration: none; cursor: pointer; }
+.Crumbs svg { width: 12px; height: 12px; color: var(--faint); }
+.Head h1 { font-size: 24px; line-height: 28px; font-weight: 700; color: var(--title); }
+.Head__Actions { display: flex; gap: 16px; }
+.Body { flex: 1; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 16px; }
+.Foot { display: grid; place-items: center; padding: 14px; border-top: 1px solid var(--border); }
+.Foot img { height: 16px; }
+
+/* ─── Buttons ─── */
+.Btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 36px; padding: 0 16px; font-size: 15px; white-space: nowrap; background: var(--bg); color: var(--title); box-shadow: var(--shadow-btn); transition: background .15s, opacity .15s; }
+.Btn:hover { background: var(--bg-hover); }
+.Btn--primary { background: var(--primary); color: #fff; box-shadow: none; }
+.Btn--primary:hover { background: #f07a00; }
+.Btn--primary:disabled { background: var(--primary-soft); cursor: not-allowed; }
+.Btn--ghost { box-shadow: none; background: transparent; }
+.Btn--icon { width: 36px; padding: 0; }
+.Btn--block { width: 100%; }
+
+/* ─── Cards / Panels ─── */
+.Panel { background: var(--bg); border: 1px solid var(--border); padding: 16px; }
+.Panel__Head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; min-height: 36px; }
+.Panel__Title { font-size: 18px; line-height: 22px; font-weight: 500; color: var(--title); }
+.Sub { border: 1px solid var(--border); padding: 16px 12px; }
+.Sub + .Sub { margin-top: 16px; }
+.Sub__Title { font-size: 14px; font-weight: 600; color: var(--title); margin-bottom: 16px; }
+.Kicker { font-size: 11px; font-weight: 600; color: var(--tertiary); margin: 4px 0 12px; }
+.Divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+.Grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 16px; }
+.Grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.Field__L { display: block; font-size: 11px; color: var(--text); margin-bottom: 6px; }
+.Field__V { font-size: 14px; color: var(--title); }
+.Field__V--b { font-weight: 700; }
+
+/* ─── Badges ─── */
+.Tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; font-size: 11px; white-space: nowrap; color: #fff; }
+.Tag--lime { background: var(--secondary); }
+.Tag--orange { background: var(--primary); }
+.Tag--orange-soft { background: var(--primary-soft); }
+.Tag--lime-soft { background: #e3ec8f; }
+.Tag--red { background: var(--danger); }
+.Tag--outline { color: var(--text); border: 1px solid var(--border-strong); background: var(--bg); }
+
+/* ─── Inputs ─── */
+.Input { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 15px; color: var(--title); width: 100%; }
+.Input--muted { background: #f6f6f6; }
+.Input--disabled { background: #f6f6f6; color: var(--faint); }
+.Input input { border: 0; outline: 0; background: transparent; flex: 1; min-width: 0; }
+.Input input::placeholder, .Input .ph { color: var(--faint); }
+.Input .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.Req { color: var(--danger); margin-left: 2px; }
+.Hint { font-size: 11px; color: var(--text); margin-top: 8px; }
+.Dropdown { position: relative; }
+.Dropdown__Menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; background: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.12); border: 1px solid var(--border); }
+.Dropdown__Opt { display: block; width: 100%; text-align: left; padding: 10px 12px; font-size: 14px; color: var(--title); }
+.Dropdown__Opt small { display: block; font-size: 11px; color: var(--muted); }
+.Dropdown__Opt:hover { background: var(--bg-hover); }
+
+/* ─── Filter bar ─── */
+.Filters { display: grid; grid-template-columns: 1fr 40px 164px 164px 40px; border: 1px solid var(--border); background: var(--bg); }
+.Filters .f-dates { display: contents; }
+.Filters > *, .Filters .f-date { height: 40px; display: flex; align-items: center; padding: 0 12px; border-left: 1px solid var(--border); color: var(--faint); font-size: 15px; justify-content: space-between; }
+.Filters > *:first-child { border-left: 0; }
+.Filters .f-date { background: transparent; text-align: left; }
+.Filters .f-date .i { color: var(--title); }
+.Filters input { border: 0; outline: 0; width: 100%; background: transparent; }
+.Filters .ic { justify-content: center; padding: 0; color: var(--title); }
+
+/* ─── Tables ─── */
+.TableWrap { overflow-x: auto; background: var(--bg); border: 1px solid var(--border); }
+/* Toda listagem tem contorno — inclusive as que ficam dentro de painéis */
+.TableWrap--bare { border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 400; font-size: 15px; color: var(--title); padding: 12px 12px; background: var(--bg-aux); border-bottom: 1px solid var(--border); white-space: nowrap; }
+th .sort { display: inline-flex; align-items: center; gap: 6px; }
+td { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--title); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+.T--sm th { font-size: 11px; background: var(--bg-aux); }
+tr.is-click { cursor: pointer; }
+tr.is-click:hover td { background: #fbfbfb; }
+tr.is-off td { color: var(--faint); }
+tr.is-off .Tag { opacity: .6; }
+.Radio { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--border-strong); display: inline-grid; place-items: center; }
+.Radio.is-on { border: 5px solid var(--primary); }
+.Kebab { width: 32px; height: 32px; display: grid; place-items: center; }
+.Menu { position: absolute; right: 8px; top: 40px; z-index: 10; background: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+.Menu button { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 15px; white-space: nowrap; }
+.Menu button:hover { background: var(--bg-hover); }
+.Link { color: var(--tertiary); font-size: 11px; display: block; margin-top: 2px; }
+
+/* ─── Pagination ─── */
+.Pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; }
+.Pager__Size { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--title); }
+.Pager__Size .Input { width: 72px; justify-content: space-between; }
+.Pager__Pages { display: flex; align-items: center; gap: 4px; }
+.Pager__Pages button { min-width: 36px; height: 36px; display: grid; place-items: center; font-size: 15px; color: var(--title); }
+.Pager__Pages button.is-on { background: var(--bg); box-shadow: var(--shadow-btn); }
+.Pager__Pages button.is-dim { color: var(--faint); }
+
+/* ─── Stepper ─── */
+.Steps { display: flex; align-items: center; gap: 8px; padding: 8px 16px 0; }
+.Step { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.Step__N { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border-strong); background: var(--bg); color: var(--title); font-size: 11px; }
+.Step.is-current { color: var(--title); font-weight: 700; }
+.Step.is-current .Step__N { background: var(--primary); border-color: var(--primary); color: #fff; }
+.Step.is-done { color: var(--success); }
+.Step.is-done .Step__N { background: #eaf6ec; border-color: var(--success); color: var(--success); }
+.Steps__Line { flex: 1; height: 1px; background: var(--neutral); min-width: 16px; }
+
+/* ─── Empty state ─── */
+.Empty { display: grid; place-items: center; text-align: center; gap: 14px; padding: 120px 24px; color: var(--title); font-size: 15px; }
+.Empty__Ic { width: 40px; height: 40px; display: grid; place-items: center; background: var(--bg-hover); }
+.Empty--dash { border: 1px dashed var(--border-strong); padding: 80px 24px; }
+.Empty b { font-size: 16px; }
+
+/* ─── Contract summary (Exibição) ─── */
+.Summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; padding: 18px 16px; background: var(--bg); border-left: 3px solid var(--primary); }
+/* Tabs: fio cinza contínuo na base; o destaque da tab ativa fica por cima do fio */
+.Tabs { --tab-line: #d0d0d0; display: flex; gap: 0; box-shadow: inset 0 -1px 0 var(--tab-line); overflow-x: auto; scrollbar-width: none; }
+html[data-theme="dark"] .Tabs { --tab-line: #6a6a6a; }
+.Tabs::-webkit-scrollbar { display: none; }
+.Tab { padding: 12px 16px; font-size: 15px; color: var(--title); border-bottom: 3px solid transparent; white-space: nowrap; }
+.Tab.is-on { font-weight: 600; border-bottom-color: var(--primary); }
+.Tabs--inner .Tab { padding: 10px 16px; }
+.Party { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.Party .Sub + .Sub { margin-top: 0; }
+.Coupon { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 6px; }
+
+/* ─── 12-month cost ─── */
+.Months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 4px; }
+.Month { border: 1px solid var(--border-strong); padding: 10px 8px; font-size: 11px; }
+.Month b { display: block; margin-bottom: 4px; }
+.Total { display: flex; justify-content: space-between; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); font-size: 15px; color: var(--title); }
+
+/* ─── Minuta document ─── */
+.Doc { background: #ececec; padding: 32px 16px; display: grid; gap: 24px; justify-items: center; }
+.Sheet { width: 100%; max-width: 720px; background: #fff; padding: 40px 48px 28px; box-shadow: 0 2px 10px rgba(0,0,0,.08); font-size: 11px; line-height: 1.55; }
+.Sheet__Bar { background: #313131; color: #fff; text-align: center; font-size: 10px; font-weight: 700; padding: 8px; letter-spacing: .02em; }
+.Sheet__Sub { display: table; margin: 14px auto 20px; padding: 6px 12px; border: 1px solid #d5d5d5; font-size: 10px; }
+.Sheet h3 { color: var(--primary); font-size: 12px; margin: 18px 0 8px; }
+.Sheet .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; background: #f7f7f7; padding: 8px 10px; }
+.Sheet p { margin-bottom: 6px; }
+.Sheet__Foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 10px; border-top: 1px solid #eee; font-weight: 700; color: var(--primary); font-size: 10px; }
+.Gap { display: inline-block; min-width: 36px; height: 13px; background: #ffe7cc; vertical-align: middle; }
+.Clause { border: 1px solid var(--border); background: var(--bg); padding: 14px 16px; }
+.Clause + .Clause { margin-top: 10px; }
+.Clause h4 { font-size: 14px; color: var(--title); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.Clause p { font-size: 13px; }
+
+/* ─── Filter panel ─── */
+.FilterWrap { position: relative; }
+.Filters .ic.is-on { color: var(--primary); }
+.Filters .ic { position: relative; }
+.Filters .ic .dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+.FPanel { position: absolute; z-index: 15; right: 0; top: calc(100% + 4px); width: 224px; background: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+.FPanel__G { border-bottom: 1px solid var(--border); }
+.FPanel__L { display: block; padding: 10px 12px; font-size: 11px; font-weight: 700; color: var(--title); border-bottom: 1px solid var(--border); }
+.FPanel__S { padding: 12px; position: relative; }
+.FPanel__S .Input { height: 36px; }
+/* Lista do select: sobrepõe o painel (não empurra os outros filtros) */
+.FPanel__Opts { position: absolute; z-index: 30; left: 12px; right: 12px; top: calc(100% - 12px); background: var(--bg); border: 1px solid var(--border); border-top: 0; box-shadow: 0 6px 16px rgba(0,0,0,.14); max-height: 180px; overflow-y: auto; }
+.FPanel__Opts button { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 8px 12px; font-size: 13px; color: var(--title); }
+.FPanel__Opts button:hover { background: var(--bg-hover); }
+.FPanel__Clear { display: block; width: calc(100% - 24px); margin: 12px; height: 24px; font-size: 11px; color: var(--title); border: 1px solid var(--border-strong); }
+.FPanel__Clear:hover { background: var(--bg-hover); }
+.Count { font-size: 13px; color: var(--muted); }
+.EmptyRow td { text-align: center; color: var(--muted); padding: 32px; }
+
+/* ─── Nova minuta · construção ─── */
+.Info { display: flex; gap: 10px; padding: 16px; background: #eaf1fd; color: #2563eb; font-size: 14px; line-height: 1.6; }
+.Info svg { margin-top: 3px; }
+.ActBar { display: flex; flex-wrap: wrap; gap: 8px; }
+.ActBar button { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; font-size: 15px; color: var(--title); }
+.ActBar button:hover { background: var(--bg-hover); }
+.Block { background: var(--bg); border: 1px solid var(--border); }
+.Block__Head { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 16px 8px; font-size: 18px; color: var(--title); text-align: left; }
+.Block__Body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 8px 16px 24px; align-items: start; }
+.Block.is-closed .Block__Body { display: none; }
+.Block.is-closed .Block__Head { padding-bottom: 14px; }
+.MForm { display: grid; gap: 18px 16px; grid-template-columns: 1fr 1fr; }
+.MForm > .full { grid-column: 1 / -1; }
+.MForm--city { grid-template-columns: 1fr 118px; }
+.MLabel { display: block; font-size: 11px; color: var(--title); margin-bottom: 12px; }
+.MInput { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg); font-size: 15px; color: var(--title); outline: 0; }
+.MInput::placeholder { color: #c4c4c4; }
+.MInput:focus, .MText:focus { border-color: var(--primary); }
+.MText { width: 100%; min-height: 96px; padding: 8px 12px; border: 1px solid var(--border); background: var(--bg); font-size: 16px; line-height: 1.5; color: var(--title); resize: vertical; outline: 0; }
+.MHint { font-size: 11px; color: var(--title); margin-top: 10px; }
+.Appl { background: var(--bg-aux); border: 1px solid var(--border); padding: 16px; }
+.Appl h5 { font-size: 15px; color: var(--title); margin-bottom: 12px; }
+.Appl__Check { display: grid; grid-template-columns: 18px 1fr; gap: 4px 10px; align-items: center; background: var(--bg); padding: 8px 0; margin-bottom: 16px; text-align: left; width: 100%; }
+.Appl__Check b { font-weight: 600; color: var(--title); font-size: 15px; }
+.Appl__Check span:last-child { grid-column: 2; font-size: 15px; color: var(--title); }
+.Box { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border-strong); display: grid; place-items: center; background: var(--bg); }
+.Box.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.Box svg { width: 12px; height: 12px; stroke-width: 3; }
+.Prev { border: 1px solid var(--border); padding: 16px; }
+.Prev__T { font-size: 15px; font-weight: 600; color: var(--title); margin-bottom: 10px; }
+.Prev__H { font-size: 11px; color: var(--title); margin-bottom: 18px; }
+.Sec { display: flex; gap: 28px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--primary); color: var(--primary); font-size: 15px; font-weight: 600; }
+.Lines { background: #f2f2f2; padding: 8px; font-size: 11px; line-height: 1.6; color: var(--title); display: grid; gap: 4px; }
+.Lines b { font-weight: 700; }
+.Lines .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.Lines .r3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; }
+.Lines--bold { font-weight: 700; }
+.Gap2 { display: inline-block; width: 36px; height: 14px; border: 1px dashed #3b82f6; vertical-align: middle; }
+.Var { padding: 0 3px; background: #e6efff; border: 1px dashed #93b4f5; cursor: grab; }
+.Prev__Note { font-size: 11px; color: var(--title); margin-top: 12px; line-height: 1.6; }
+
+/* ─── Nova minuta · exibição (folhas A4) ─── */
+.DocMeta { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; color: var(--title); }
+.DocMeta b.warn { color: var(--primary); }
+.Sheets { background: #f2f2f2; padding: 24px 16px; display: grid; gap: 24px; justify-items: center; }
+.A4 { width: 100%; max-width: 794px; min-height: 1123px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 49px 73px 33px; display: flex; flex-direction: column; font-size: 11px; line-height: 1.4; color: var(--title); }
+.A4__Head { display: flex; align-items: center; gap: 16px; }
+.A4__Head .arr { width: 10px; height: 36px; color: var(--primary); }
+.A4__Bar { flex: 1; background: #313131; color: #fff; border-radius: 4px; text-align: center; font-size: 11px; font-weight: 700; padding: 10px; }
+.A4__Stack { width: 17px; height: 36px; background: repeating-linear-gradient(#f5b77a 0 1px, transparent 1px 4px); }
+.A4__Body { flex: 1; padding-top: 24px; }
+.A4__Sub { display: table; margin: 0 auto 6px; padding: 6px 32px; border: 1px solid #d5d5d5; border-radius: 3px; font-size: 11px; }
+.A4 .Sec { margin: 20px 0 6px; font-size: 15px; }
+.A4 .Lines { gap: 4px; padding: 6px 4px; }
+.A4 p.par { margin: 12px 0 0; }
+.A4__Foot { display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 11px; }
+.A4__Foot .logo { font-weight: 800; letter-spacing: .02em; color: var(--title); font-size: 12px; }
+.A4__Foot .logo i { font-style: normal; color: var(--primary); }
+.A4__Foot .ln { flex: 1; height: 1px; background: var(--primary); }
+
+/* ─── Confirm modal ─── */
+.Confirm { text-align: center; padding: 20px 16px 24px; }
+.Confirm__Ic { color: #2563eb; display: inline-grid; margin-bottom: 12px; }
+.Confirm__Ic svg { width: 30px; height: 30px; }
+.Confirm b { display: block; font-size: 16px; color: var(--title); margin-bottom: 12px; }
+.Confirm p { font-size: 14px; line-height: 1.6; }
+.Modal__Foot--line { border-top: 1px solid var(--border); padding-top: 16px; }
+.Modal__Foot--end { justify-content: flex-end; }
+.Modal__Foot--end .Btn { flex: none; }
+.MSec { border: 1px solid var(--border); padding: 12px; }
+.MSec + .MSec { margin-top: 12px; }
+.MSec h4 { font-size: 15px; font-weight: 600; color: var(--title); margin-bottom: 16px; }
+.MGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.MGrid .s2 { grid-column: span 2; }
+.Add { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; font-size: 15px; color: var(--title); }
+
+/* ─── Product detail list ─── */
+.Detail h4 { color: var(--primary); font-weight: 500; font-size: 15px; margin-bottom: 10px; }
+.Detail section { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.Detail section:last-child { border-bottom: 0; }
+.Row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; color: var(--title); padding: 4px 0; }
+.Row em { font-style: normal; color: var(--secondary); font-weight: 600; margin-right: 6px; }
+.Row small { display: block; text-align: right; font-size: 11px; color: var(--text); }
+
+/* ─── Modal / drawer / toast ─── */
+.Scrim { position: fixed; inset: 0; z-index: 50; background: rgba(20, 20, 20, .45); display: grid; place-items: center; padding: 24px; animation: fade .18s ease; }
+.Modal { width: min(820px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; background: var(--bg); animation: rise .22s ease; }
+.Modal--sm { width: min(357px, 100%); }
+.Modal__Head { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px; border-bottom: 1px solid var(--border); background: var(--bg-aux); font-size: 18px; font-weight: 700; color: var(--title); }
+.Modal__Body { padding: 16px; }
+.Modal__Foot { display: flex; gap: 12px; padding: 0 16px 16px; }
+.Modal__Foot .Btn { flex: 1; }
+.Drawer { position: fixed; inset: 0; z-index: 40; background: rgba(20,20,20,.4); animation: fade .18s ease; }
+.Drawer .Side { position: absolute; top: 0; left: 0; height: 100%; animation: slide .22s ease; }
+.Toast { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--title); color: #fff; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.2); animation: rise .22s ease; white-space: nowrap; }
+.Toast svg { color: var(--secondary); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.Toast { animation-name: toast; }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes slide { from { transform: translateX(-100%); } }
+
+/* ─── Collapsed sidebar (desktop «) ─── */
+.App.is-slim .Side { width: 64px; }
+.App.is-slim .Side__Logo, .App.is-slim .Nav__Group span, .App.is-slim .Nav__Group .chev, .App.is-slim .Nav__Sub, .App.is-slim .Side__User div { display: none; }
+.App.is-slim .Side__Head { justify-content: center; }
+.App.is-slim .Side__Head .collapse { transform: rotate(180deg); }
+/* Recolhido: o ícone do módulo em uso fica preenchido de cinza (mesmo tom do item ativo) */
+.App.is-slim .Side__Nav { padding: 12px 10px; align-items: center; }
+.App.is-slim .Nav__Group { width: 40px; height: 40px; padding: 0; justify-content: center; }
+.App.is-slim .Nav__Group:hover { background: #efefef; }
+.App.is-slim .Nav__Group.is-current { background: #d9d9d9; }
+
+/* ─── Tablet (frame 744) ─── */
+@media (max-width: 1100px) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  .App { padding: 16px; }
+  .App > .Side { display: none; }
+  .Head { flex-wrap: wrap; align-items: flex-end; padding: 20px 16px 16px; }
+  .Head__Burger { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 16px; }
+  .Crumbs { margin-bottom: 14px; }
+  .Body { padding: 16px; }
+  .Filters { grid-template-columns: 1fr 40px 164px 164px 40px; }
+  .Summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .Grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .Party { grid-template-columns: 1fr; }
+  .Months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .Step__T--long { display: none; }
+  .Block__Body { grid-template-columns: 1fr; }
+  .A4 { padding: 40px 40px 28px; }
+}
+
+/* ─── Mobile (frame 390) ─── */
+@media (max-width: 600px) {
+  .App { padding: 0; }
+  .Main { border: 0; }
+  .Head { padding: 20px 16px 16px; display: grid; grid-template-columns: 1fr auto; align-items: end; position: sticky; top: 0; z-index: 25; background: var(--bg-aux); }
+  .Head__Top { display: contents; }
+  .Head__Top > div { grid-column: 1 / -1; flex-direction: column; align-items: flex-start !important; }
+  .Head__Burger { display: grid; margin-bottom: 18px; }
+  .Head h1 { align-self: center; }
+  .Crumbs { margin-bottom: 14px; }
+  .Head__Actions { gap: 8px; }
+  .Head__Actions .Btn:not(.Btn--keep) { width: 36px; padding: 0; }
+  .Head__Actions .Btn:not(.Btn--keep) .t { display: none; }
+  .Body { padding: 16px; }
+  /* Figma mobile: busca + ícones numa caixa; De e Até em dois campos iguais abaixo */
+  .Filters { grid-template-columns: 1fr 40px 40px; border: 0; background: transparent; row-gap: 8px; }
+  .Filters > *:not(.f-dates) { background: var(--bg); border: 1px solid var(--border); border-left-width: 0; }
+  .Filters > *:first-child { border-left-width: 1px; }
+  .Filters .f-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; grid-row: 2; grid-column: 1 / -1; padding: 0; height: auto; border: 0; }
+  .Filters .f-date { background: var(--bg); border: 1px solid var(--border); min-width: 0; }
+  .Pager { justify-content: center; }
+  .Pager__Size, .Pager__Pages .edge { display: none; }
+  .Summary, .Grid, .Grid--2 { grid-template-columns: 1fr; }
+  .Summary { grid-template-columns: 1fr 1fr; }
+  .Steps { padding: 4px 0 0; }
+  .Step__T { display: none; }
+  .Panel { padding: 12px 8px; }
+  .Panel__Head .Btn .t { display: none; }
+  .Panel__Head .Btn { width: 36px; padding: 0; }
+  .Months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .FPanel { left: 0; width: auto; }
+  .MForm, .MForm--city, .MGrid { grid-template-columns: 1fr; }
+  .MGrid .s2 { grid-column: auto; }
+  .Block__Body { padding: 8px 8px 16px; }
+  .Lines .r2, .Lines .r3 { grid-template-columns: 1fr; }
+  .Sec { gap: 14px; }
+  .DocMeta { flex-direction: column; gap: 6px; }
+  .Sheets { padding: 12px 0; }
+  .A4 { min-height: 0; padding: 24px 16px 20px; }
+  .A4__Head { gap: 8px; }
+  .A4__Bar { font-size: 9px; padding: 8px; }
+  .A4__Body { padding-bottom: 24px; }
+  .Scrim { padding: 0; align-items: end; }
+  .Modal { max-height: 92vh; width: 100%; }
+  .Modal--sm { width: calc(100% - 32px); margin: 0 auto 16px; }
+}
+
+/* ════════ Orçamentos ════════ */
+.Panel__Title--sm { font-size: 18px; font-weight: 500; }
+.Count b { font-weight: 700; color: var(--title); }
+.Count { font-size: 15px; color: var(--title); }
+.OField .Field__L { display: flex; align-items: center; gap: 4px; height: 15px; line-height: 15px; }
+.Tip { position: relative; display: inline-flex; width: 12px; height: 12px; cursor: help; outline: none; }
+.Tip .i.Ic--info { width: 12px; height: 12px; color: #2563eb; flex: none; }
+.Tip__Box { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 240px; padding: 8px 12px; background: var(--title); color: #fff; font-size: 12px; line-height: 16px; white-space: normal; z-index: 40; opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; }
+.Tip__Box::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--title); }
+.Tip:hover .Tip__Box, .Tip:focus .Tip__Box { opacity: 1; visibility: visible; }
+@media (max-width: 600px) { .Tip__Box { left: -8px; transform: none; width: 220px; } .Tip__Box::after { left: 12px; margin-left: 0; } }
+
+/* Dados do orçamento */
+.OData { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.OField .Field__L { margin-bottom: 12px; }
+.Input.is-click { cursor: pointer; }
+.Input .x { display: inline-grid; color: var(--title); }
+.Input.is-open { border-color: var(--primary); }
+
+/* Busca de produtos: busca | lupa | De m² | Até m² */
+.PSearch { display: grid; grid-template-columns: minmax(0, 1fr) 40px 128px 44px 128px 44px; border: 1px solid var(--border); background: var(--bg); }
+.PSearch > * { height: 40px; display: flex; align-items: center; padding: 0 12px; border-left: 1px solid var(--border); font-size: 15px; min-width: 0; }
+.PSearch > *:first-child { border-left: 0; }
+.PSearch input { border: 0; outline: 0; width: 100%; background: transparent; color: var(--title); }
+.PSearch input::placeholder { color: var(--faint); }
+.PSearch .ic { justify-content: center; padding: 0; color: var(--title); }
+.PSearch .u { justify-content: center; padding: 0; background: #f6f6f6; color: var(--title); }
+.PSearch .pair, .PSearch .pair > div { display: contents; }
+.PSearch .pair > div > * { height: 40px; display: flex; align-items: center; padding: 0 12px; border-left: 1px solid var(--border); min-width: 0; font-size: 15px; }
+.PSel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 4px; margin-top: 16px; }
+.PSel .Field__L { margin-bottom: 12px; }
+
+/* Tabela do catálogo (coluna Produto fixa) */
+.CWrap { overflow-x: auto; border: 1px solid var(--border); background: var(--bg); margin-top: 16px; scrollbar-width: thin; }
+.CTable { width: max-content; min-width: 100%; }
+.CTable th, .CTable td { white-space: nowrap; }
+.CTable td { padding: 16px 12px; vertical-align: middle; }
+.CTable .fix { position: sticky; left: 0; z-index: 2; width: 254px; min-width: 254px; padding: 12px 12px 12px 16px; background: var(--bg); box-shadow: inset -1px 0 0 var(--border), 4px 0 8px -6px rgba(0,0,0,.18); }
+.CTable th.fix { background: var(--bg-aux); z-index: 3; }
+.CTable tr.is-sel td { background: #fff4e5; }
+.CTable tr.is-sel td.fix { background: #fff4e5; }
+.PCell { display: grid; grid-template-columns: 18px 1fr 36px; gap: 0 26px; align-items: center; }
+.PCell .id { display: block; font-size: 11px; color: var(--primary); margin-bottom: 4px; }
+.PCell .nm { font-size: 15px; color: var(--title); white-space: normal; }
+.Ck { width: 16px; height: 16px; border: 1px solid var(--border-strong); border-radius: 3px; display: grid; place-items: center; background: var(--bg); }
+.Ck.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.Ck svg { width: 11px; height: 11px; stroke-width: 3.2; }
+.IcBtn { width: 36px; height: 36px; display: grid; place-items: center; background: var(--bg); box-shadow: var(--shadow-btn); color: var(--title); }
+.IcBtn:hover { background: var(--bg-hover); }
+.Cell { width: 218px; white-space: normal; }
+.Cell--dsc { width: 236px; }
+.CellBtn { display: grid; place-items: center; width: 100%; height: 40px; background: var(--bg); border: 1px solid var(--border); box-shadow: var(--shadow-btn); font-size: 15px; color: var(--title); }
+.CellBtn:hover { background: var(--bg-hover); }
+.Chip { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 22px; padding: 0 6px; margin-bottom: 4px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 11px; color: var(--title); white-space: nowrap; }
+.Chip button { display: grid; }
+.Chip svg { width: 13px; height: 13px; stroke-width: 2.2; }
+.Tag--appr { gap: 4px; margin-top: 6px; }
+.Tag--appr svg { width: 12px; height: 12px; }
+.CSel { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg); font-size: 15px; color: var(--title); text-align: left; }
+.CSel .ph { color: var(--faint); }
+.CSel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.CSel:disabled { background: #f6f6f6; color: var(--faint); cursor: not-allowed; }
+.CSel.is-open { border-color: var(--primary); }
+.CHelp { font-size: 11px; color: var(--title); margin-top: 8px; }
+
+/* Popover de cupom (fixo, por cima da tabela) */
+.Pop { position: fixed; z-index: 45; background: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.16); border: 1px solid var(--border); max-height: 340px; overflow-y: auto; }
+.Pop__Search { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--faint); font-size: 15px; }
+.Pop__Search input { border: 0; outline: 0; flex: 1; min-width: 0; font-size: 15px; color: var(--title); }
+.Pop__Search input::placeholder { color: var(--faint); }
+.Pop__None { display: block; width: 100%; text-align: left; padding: 14px 16px; font-size: 15px; color: var(--title); border-bottom: 1px solid var(--border); }
+.Pop__Opt { display: grid; grid-template-columns: 16px 1fr; gap: 6px 8px; width: 100%; padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+.Pop__Opt:hover { background: var(--bg-hover); }
+.Pop__Opt.is-on { background: #fff4e5; }
+.Pop__Opt b { font-size: 14px; color: var(--title); }
+.Pop__Opt > span:not(.Ck) { grid-column: 2; font-size: 15px; color: var(--title); }
+.Pop__Opt .Tag { grid-column: 2; justify-self: start; text-transform: uppercase; }
+.Pop__Opt .Ck { margin-top: 2px; }
+
+/* Modal de produto + imagem */
+.PInfo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+.PInfo h4 { font-size: 15px; font-weight: 600; color: var(--title); margin-bottom: 10px; }
+.PInfo p { font-size: 15px; color: var(--title); }
+.Imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.Img { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px; border: 1px solid var(--border); font-size: 15px; color: var(--title); text-align: left; }
+.Img:hover { background: var(--bg-hover); }
+.Img span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.Modal--md { width: min(720px, 100%); }
+.Modal--wide { width: min(1000px, 100%); background: transparent; overflow: visible; }
+.Photo { position: relative; background: #111; }
+.Photo img { display: block; width: 100%; max-height: 72vh; object-fit: cover; }
+.Photo__X { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; display: grid; place-items: center; background: rgba(255,255,255,.92); color: var(--title); }
+.Photo__Cap { background: #fff; text-align: center; padding: 14px; font-size: 13px; color: var(--title); }
+
+/* Modal Desconto/Acréscimo */
+.DRow { display: flex; justify-content: space-between; font-size: 15px; color: var(--title); padding: 8px 0; }
+.DRow b { font-weight: 700; }
+.DTitle { font-size: 15px; font-weight: 700; color: var(--title); margin: 16px 0 12px; }
+.Alc { background: #f6f6f6; border: 1px solid var(--border); padding: 16px; display: grid; gap: 10px; }
+.Alc__R { display: flex; justify-content: space-between; font-size: 11px; color: var(--title); }
+.Alc__R b { font-size: 14px; }
+.Alc__Bar { height: 6px; background: #fff; border: 1px solid var(--border); }
+.Alc__Bar i { display: block; height: 100%; background: var(--primary); }
+.Alc.is-over .Alc__Bar i { background: #ef4444; }
+.Alc .ok { color: var(--secondary); }
+.Alc .bad { color: #e5352b; }
+.Alc__Err { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #fdd5d2; border-left: 3px solid #e5352b; color: #e5352b; font-size: 15px; }
+.DCard { border: 1px solid var(--border); padding: 16px; margin-top: 16px; }
+.DCard__H { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; color: var(--title); margin-bottom: 12px; }
+.DGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+.DGrid .Field__L { margin-bottom: 8px; }
+.DVal { display: grid; grid-template-columns: 1fr 68px; }
+.DVal .Input { border-right: 0; }
+.Inp { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 15px; color: var(--title); outline: 0; }
+.Inp::placeholder { color: var(--faint); }
+.Inp:focus { border-color: var(--primary); }
+.Pre { display: grid; grid-template-columns: 44px 1fr; }
+.Pre span { display: grid; place-items: center; background: #f6f6f6; border: 1px solid var(--border-strong); border-right: 0; font-size: 15px; color: var(--title); }
+.Post { display: grid; grid-template-columns: 1fr 44px; }
+.Post span { display: grid; place-items: center; background: #f6f6f6; border: 1px solid var(--border-strong); border-left: 0; font-size: 15px; color: var(--title); }
+.DateInp { position: relative; }
+.DateInp .Inp { padding-right: 56px; }
+.DateInp .acts { position: absolute; right: 10px; top: 0; height: 36px; display: flex; align-items: center; gap: 8px; color: var(--title); }
+.DateInp .acts button { display: grid; }
+textarea.Inp { height: 80px; padding: 10px 12px; resize: vertical; }
+
+/* Resumo / exibição */
+.KV { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+.KV b { display: block; font-size: 15px; font-weight: 700; color: var(--title); margin-bottom: 8px; }
+.KV span:not(.Tag) { font-size: 15px; color: var(--title); }
+.OTabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.OTabs::-webkit-scrollbar { display: none; }
+.OTab { display: flex; align-items: center; gap: 8px; padding: 12px 16px; font-size: 15px; color: var(--title); border-bottom: 3px solid transparent; white-space: nowrap; }
+.OTab .n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; background: #f2f2f2; color: var(--title); }
+.OTab small { font-size: 11px; color: var(--title); }
+.OTab.is-on { font-weight: 600; border-bottom-color: var(--primary); }
+.OTab.is-on .n { background: var(--primary); color: #fff; }
+.OTab.is-on small { color: var(--faint); }
+.OBar { display: flex; gap: 8px; padding: 12px 16px; background: #f6f6f6; border: 1px solid var(--border); font-size: 15px; color: var(--title); }
+.OBar b { font-weight: 700; }
+.PCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+.PCard { border: 1px solid var(--border); padding: 16px; font-size: 15px; color: var(--title); }
+.PCard h5 { display: flex; justify-content: space-between; align-items: center; color: var(--primary); font-size: 15px; font-weight: 600; margin: 16px 0 8px; }
+.PCard h5:first-child { margin-top: 0; }
+.PCard .nm { font-weight: 700; margin-bottom: 8px; }
+.PCard hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0 0; }
+.PRow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; }
+.PRow .v { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.PRow em { font-style: normal; color: var(--secondary); }
+.PRow b { font-weight: 700; }
+.PRow small { display: block; font-size: 11px; text-align: right; }
+.PRow + small { display: block; font-size: 11px; text-align: right; margin: -2px 0 4px; }
+.Upl { border: 1px dashed var(--border-strong); padding: 16px; margin-top: 16px; }
+.Upl b { display: block; margin-bottom: 16px; }
+.Upl p { margin-bottom: 16px; line-height: 1.6; }
+.Upl__File { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #f6f6f6; }
+.Upl__File button { display: grid; }
+.CondBtn { margin-top: 16px; }
+.Cond { border: 1px solid var(--border); margin-top: 16px; }
+.Cond__H { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px; font-size: 18px; color: var(--title); text-align: left; }
+.Cond__H span { flex: 1; }
+.Cond__H button { display: grid; }
+.Cond__B { padding: 0 16px 16px; display: grid; gap: 4px; }
+.Appr { background: #fff3e3; border: 1px solid var(--primary); margin-top: 16px; }
+.Appr__H { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 16px; font-size: 18px; color: var(--title); text-align: left; }
+.Appr__B { padding: 0 16px 16px; line-height: 1.6; }
+.Appr__B hr { border: 0; border-top: 1px solid #f3dcc0; margin: 16px 0; }
+.Appr__B b { display: block; margin-bottom: 12px; }
+.ApSt { display: grid; grid-template-columns: 1fr 3fr; gap: 16px; }
+.ApSt .Inp { background: #f6f6f6; }
+
+/* Modais de confirmação (geração e reenvio) */
+.Done { text-align: center; padding: 20px 16px 8px; }
+.Done__Ic { width: 38px; height: 38px; display: inline-grid; place-items: center; border: 3px solid var(--secondary); color: var(--secondary); margin-bottom: 18px; }
+.Done__Ic svg { width: 22px; height: 22px; stroke-width: 3; }
+.Done b { display: block; font-size: 18px; color: var(--title); margin-bottom: 12px; }
+.Done p { font-size: 15px; line-height: 1.6; color: var(--title); }
+.Gen { border: 1px solid var(--border); margin-top: 16px; text-align: left; }
+.Gen__H { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #e6f4e3; border-left: 3px solid #2e7d32; font-size: 11px; color: #2e7d32; font-weight: 600; }
+.Gen__H span { color: var(--title); font-weight: 400; }
+.Gen__H svg { width: 14px; height: 14px; }
+.Gen__H.is-wait { background: #fff3e3; border-left-color: var(--primary); color: var(--primary); }
+.Gen__P { padding: 14px 16px; border-top: 1px solid var(--border); }
+.Gen__P small { display: block; font-size: 11px; color: var(--title); margin-bottom: 4px; }
+.Gen__P b { font-size: 15px; color: var(--title); }
+.Modal--gen { width: min(520px, 100%); }
+.Modal--cond { width: min(520px, 100%); }
+.Modal__Foot--full { border-top: 1px solid var(--border); padding-top: 16px; }
+
+/* Tabela de orçamentos */
+.Ell { display: inline-block; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.MenuWrap { position: relative; }
+.Menu--row { top: 36px; right: 0; }
+
+@media (max-width: 1100px) {
+  .OData { grid-template-columns: 1fr 1fr; }
+  .OData > :first-child { grid-column: 1 / -1; }
+  .PSearch { grid-template-columns: minmax(0, 1fr) 40px 64px 44px 64px 44px; }
+  .PCards { grid-template-columns: 1fr 1fr; }
+  .KV { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .OData { grid-template-columns: 1fr; }
+  .PSearch { grid-template-columns: minmax(0, 1fr) 40px; border: 0; background: transparent; row-gap: 8px; }
+  .PSearch > :not(.pair) { border: 1px solid var(--border); background: var(--bg); }
+  .PSearch > .ic { border-left: 0; }
+  .PSearch .pair { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .PSearch .pair > div { display: grid; grid-template-columns: 1fr 44px; border: 1px solid var(--border); background: var(--bg); height: 40px; }
+  .PSearch .pair > div > * { display: flex; align-items: center; padding: 0 12px; min-width: 0; }
+  .PSearch .pair .u { justify-content: center; padding: 0; background: #f6f6f6; color: var(--title); border-left: 1px solid var(--border); }
+  .PSearch .pair > div > *:first-child { border-left: 0; }
+  .PSel { grid-template-columns: 1fr; gap: 12px; }
+  .PCards, .KV { grid-template-columns: 1fr; }
+  .KV { gap: 16px; }
+  .PInfo, .Imgs, .DGrid { grid-template-columns: 1fr; }
+  .ApSt { grid-template-columns: 1fr; }
+  .CTable .fix { width: 220px; min-width: 220px; }
+  .PCell { gap: 0 14px; }
+  .Modal--wide { width: 100%; }
+  .Pop { max-height: 300px; }
+}
+
+
+/* ═══ Date picker ═══ */
+.DP { position: fixed; z-index: 70; width: 280px; padding: 12px; background: var(--bg); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.16); animation: fade .12s ease; }
+.DP__Head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.DP__Title { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--title); }
+.DP__Title:hover { background: var(--bg-hover); }
+.DP__Years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px 0; }
+.DP__Y { height: 44px; font-size: 14px; color: var(--title); }
+.DP__Y:hover:not(.is-sel) { background: var(--bg-hover); }
+.DP__Y.is-today { box-shadow: inset 0 0 0 1px var(--primary); color: var(--primary); font-weight: 600; }
+.DP__Y.is-sel { background: var(--primary); color: #fff; font-weight: 600; box-shadow: none; }
+.DP__Nav { width: 32px; height: 32px; display: grid; place-items: center; color: var(--title); }
+.DP__Nav:hover { background: var(--bg-hover); }
+.DP__Week, .DP__Days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.DP__Week span { height: 28px; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.DP__D { height: 36px; display: grid; place-items: center; font-size: 14px; color: var(--title); }
+.DP__D:hover:not(:disabled):not(.is-sel) { background: var(--bg-hover); }
+.DP__D.is-off { color: var(--faint); }
+.DP__D.is-today { box-shadow: inset 0 0 0 1px var(--primary); color: var(--primary); font-weight: 600; }
+.DP__D.is-sel { background: var(--primary); color: #fff; font-weight: 600; box-shadow: none; }
+.DP__D:disabled { color: var(--faint); opacity: .45; cursor: not-allowed; }
+.DP__D:focus-visible, .DP__Nav:focus-visible, .DP__Foot button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.DP__Foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.DP__Foot button { height: 32px; padding: 0 10px; font-size: 14px; color: var(--primary); font-weight: 500; }
+.DP__Foot button:disabled { color: var(--faint); cursor: not-allowed; }
+.DP__Foot button:hover:not(:disabled) { background: var(--bg-hover); }
+/* Campos de data que abrem o picker */
+.Filters .f-date.has-v span { color: var(--title); }
+.DField { text-align: left; cursor: pointer; }
+.DField .x { display: grid; place-items: center; color: var(--muted); }
+.Inp2 [data-dp] { display: grid; place-items: center; color: var(--title); }
+html[data-theme="dark"] .DP { box-shadow: 0 8px 24px rgba(0,0,0,.5); border-color: #666; }
+/* ═══ Header e footer fixos: só o miolo da tela rola ═══ */
+html, body, #app { height: 100%; overflow: hidden; }
+.App { height: 100%; min-height: 0; }
+.App > .Side { position: static; align-self: stretch; height: auto; }
+.Main { min-height: 0; overflow: hidden; }
+.Scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; }
+.Scroll > .Head { position: sticky; top: 0; z-index: 25; background: var(--bg-aux); }
+.Foot { flex: none; }
+/* ═══ fim: layout fixo ═══ */
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="theme-dark">
+/* ═══ Tema escuro (simulação · layout dark do Figma) ═══ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --primary-soft: #7a4510;
+  --title: #ffffff;
+  --text: #f2f2f2;
+  --muted: #a3a3a3;
+  --faint: #7a7a7a;
+  --bg: #1a1a1a;
+  --bg-aux: #313131;
+  --bg-hover: #2a2a2a;
+  --neutral: #3d3d3d;
+  --border: #4d4d4d;
+  --border-strong: #666666;
+  --shadow-btn: inset 0 0 0 1px #8a8a8a;
+}
+html[data-theme="dark"] body { background: #1a1a1a; }
+html[data-theme="dark"] .Side { background: #313131; border-color: #666; }
+html[data-theme="dark"] .Side .Nav__Item:hover, html[data-theme="dark"] .App.is-slim .Side .Nav__Group:hover { background: #3a3a3a; }
+html[data-theme="dark"] .Side .Nav__Item.is-active, html[data-theme="dark"] .App.is-slim .Side .Nav__Group.is-current { background: #4a4a4a; }
+html[data-theme="dark"] .Main { background: #313131; border-color: #666; }
+html[data-theme="dark"] .Head { border-bottom-color: #666; }
+html[data-theme="dark"] .Btn--primary, html[data-theme="dark"] .Btn--danger { box-shadow: none; color: #fff; }
+html[data-theme="dark"] .Btn--lime { color: #1a1a1a; }
+html[data-theme="dark"] .Btn--primary:disabled { background: rgba(255,132,0,.45); color: rgba(255,255,255,.85); }
+html[data-theme="dark"] .Tag--lime, html[data-theme="dark"] .Tag--lime-soft { color: #1a1a1a; }
+html[data-theme="dark"] img[src$="tars-logo.svg"] { content: url(/brand/tars-logo-dark.svg); }
+html[data-theme="dark"] .Scrim { background: rgba(0,0,0,.6); }
+html[data-theme="dark"] .A4, html[data-theme="dark"] .Sheet {
+  --title: #1a1a1a; --text: #313131; --muted: #8a8a8a; --faint: #b5b5b5; --bg: #fff; --bg-aux: #fafafa; --border: #ececec; --border-strong: #e2e2e2;
+}
+html[data-theme="dark"] .Sheets { background: #262626; }
+html[data-theme="dark"] input, html[data-theme="dark"] textarea { color: var(--title); }
+html, body, .Side, .Main, .Panel, .Input, .Btn, .Head { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+html[data-theme="dark"] .Nav__Item:hover { background: #2a2a2a; }
+html[data-theme="dark"] .Nav__Item.is-active { background: #3d3d3d; }
+html[data-theme="dark"] .Input--muted { background: #313131; }
+html[data-theme="dark"] .Input--disabled { background: #313131; }
+html[data-theme="dark"] tr.is-click:hover td { background: #313131; }
+html[data-theme="dark"] .Step.is-done .Step__N { background: rgba(62,155,79,.18); }
+html[data-theme="dark"] .Doc { background: #3a3a3a; }
+html[data-theme="dark"] .Gap { background: rgba(255,132,0,.2); }
+html[data-theme="dark"] .Info { background: rgba(108,108,255,.18); }
+html[data-theme="dark"] .Lines { background: #262626; }
+html[data-theme="dark"] .Var { background: rgba(108,108,255,.18); }
+html[data-theme="dark"] .Toast { background: #f2f2f2; color: #1a1a1a; }
+html[data-theme="dark"] .App.is-slim .Nav__Group:hover { background: #2a2a2a; }
+html[data-theme="dark"] .App.is-slim .Nav__Group.is-current { background: #3d3d3d; }
+html[data-theme="dark"] .Tip__Box { background: #f2f2f2; color: #1a1a1a; }
+html[data-theme="dark"] .PSearch .u { background: #313131; }
+html[data-theme="dark"] .CTable tr.is-sel td { background: rgba(255,132,0,.14); }
+html[data-theme="dark"] .CTable tr.is-sel td.fix { background: rgba(255,132,0,.14); }
+html[data-theme="dark"] .CSel:disabled { background: #313131; }
+html[data-theme="dark"] .Pop__Opt.is-on { background: rgba(255,132,0,.14); }
+html[data-theme="dark"] .Photo__X { background: rgba(26,26,26,.92); }
+html[data-theme="dark"] .Photo__Cap { background: #1a1a1a; }
+html[data-theme="dark"] .Alc { background: #313131; }
+html[data-theme="dark"] .Alc__Bar { background: #1a1a1a; }
+html[data-theme="dark"] .Alc__Err { background: rgba(229,53,43,.18); }
+html[data-theme="dark"] .Pre span { background: #313131; }
+html[data-theme="dark"] .Post span { background: #313131; }
+html[data-theme="dark"] .OTab .n { background: #262626; }
+html[data-theme="dark"] .OBar { background: #313131; }
+html[data-theme="dark"] .Upl__File { background: #313131; }
+html[data-theme="dark"] .Appr { background: rgba(255,132,0,.14); }
+html[data-theme="dark"] .Appr__B hr { border-top: 1px solid #7a5a30; }
+html[data-theme="dark"] .ApSt .Inp { background: #313131; }
+html[data-theme="dark"] .Gen__H { background: rgba(62,155,79,.18); }
+html[data-theme="dark"] .Gen__H.is-wait { background: rgba(255,132,0,.14); }
+@media (max-width: 600px) {
+  html[data-theme="dark"] .PSearch .pair .u { background: #313131; }
+}
+</style>
+<script id="theme-js">
+/* Tema: ?theme=dark na URL ou postMessage({type:'tars-theme', theme}) da página do case */
+(function () {
+  var apply = function (t) { document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light' }
+  apply(new URLSearchParams(location.search).get('theme'))
+  addEventListener('message', function (e) {
+    if (e.origin === location.origin && e.data && e.data.type === 'tars-theme') apply(e.data.theme)
+  })
+})()
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Ícones -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevs-l" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></symbol>
+    <symbol id="i-chevs-r" viewBox="0 0 24 24"><path d="m6 17 5-5-5-5M13 17l5-5-5-5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="1"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13M6 10l6 6 6-6M4 21h16"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h10M4 12h16M4 19h10"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="i-minus-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M8 17v-4M12 17V8M16 17v-6"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+    <symbol id="i-doc-edit" viewBox="0 0 24 24"><path d="M12 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8l6 6v3"/><path d="M8 13h4M8 17h2"/><path d="M18.4 14.6a1.5 1.5 0 0 1 2 2L16 21l-3 1 1-3Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="1"/><path d="M4 16V4a1 1 0 0 1 1-1h11"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h11M3 12h7M3 18h11"/><circle cx="18" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+    <symbol id="i-label" viewBox="0 0 24 24"><path d="M5 21V8l7-5 7 5v13Z"/><circle cx="12" cy="9" r="1.2"/></symbol>
+    <symbol id="i-arrows-v" viewBox="0 0 10 36"><path d="M5 2v32M1.5 5.5 5 2l3.5 3.5M1.5 30.5 5 34l3.5-3.5"/></symbol>
+    <symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="1"/><path d="M3 9h18M7 14h4M3 19l2 2M21 19l-2 2"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M14 3v5h5"/><circle cx="17" cy="17" r="4"/><path d="m14.2 19.8 5.6-5.6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 4h18l-7 9v7l-4-2v-5Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  </defs>
+</svg>
+
+<script id="dp-js">
+/* ═══ Date picker compartilhado ═══
+   Qualquer elemento com data-dp="chave" abre o calendário.
+   Opcionais: data-dp-val (valor atual dd/mm/aaaa) e data-dp-min (data mínima).
+   Ao escolher: window.onDatePick(chave, valor) trata no app; se não tratar,
+   o valor fica em DP.vals e a tela é redesenhada (render global de cada protótipo). */
+const DP = (() => {
+  const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+  const TODAY = new Date(2026, 11, 14)
+  const vals = {}
+  let st = null // { key, anchor, y, m, sel, min }
+  const pad = (n) => String(n).padStart(2, '0')
+  const fmt = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`
+  const parse = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null }
+  const same = (a, b) => a && b && a.getTime() === b.getTime()
+  const sv = (d, n) => `<svg class="i i--sm"><use href="#i-${n}"/></svg>`
+
+  function html() {
+    if (st.years) {
+      const y0 = st.y - (st.y % 12)
+      return `
+      <div class="DP__Head">
+        <button class="DP__Nav" data-dpnav="-12" aria-label="Anos anteriores">${sv(0, 'chev-l')}</button>
+        <button class="DP__Title" data-dpyears aria-label="Voltar aos dias">${y0} – ${y0 + 11}</button>
+        <button class="DP__Nav" data-dpnav="12" aria-label="Próximos anos">${sv(0, 'chev-r')}</button>
+      </div>
+      <div class="DP__Years">${Array.from({ length: 12 }, (_, i) => y0 + i).map((y) => `<button class="DP__Y ${y === st.y ? 'is-sel' : ''} ${y === TODAY.getFullYear() ? 'is-today' : ''}" data-dpyear="${y}">${y}</button>`).join('')}</div>`
+    }
+    const first = new Date(st.y, st.m, 1)
+    const start = new Date(st.y, st.m, 1 - first.getDay())
+    const days = Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))
+    return `
+      <div class="DP__Head">
+        <button class="DP__Nav" data-dpnav="-1" aria-label="Mês anterior">${sv(0, 'chev-l')}</button>
+        <button class="DP__Title" data-dpyears aria-live="polite" aria-label="${MONTHS[st.m]} ${st.y}, escolher ano">${MONTHS[st.m]} ${st.y}${sv(0, 'chev-d')}</button>
+        <button class="DP__Nav" data-dpnav="1" aria-label="Próximo mês">${sv(0, 'chev-r')}</button>
+      </div>
+      <div class="DP__Week">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((w) => `<span>${w}</span>`).join('')}</div>
+      <div class="DP__Days" role="grid">${days.map((d) => {
+        const off = d.getMonth() !== st.m, dis = st.min && d < st.min
+        return `<button class="DP__D ${off ? 'is-off' : ''} ${same(d, TODAY) ? 'is-today' : ''} ${same(d, st.sel) ? 'is-sel' : ''}" data-dpday="${fmt(d)}" ${dis ? 'disabled' : ''} aria-label="${fmt(d)}" aria-pressed="${same(d, st.sel)}">${d.getDate()}</button>`
+      }).join('')}</div>
+      <div class="DP__Foot"><button data-dpday="" ${st.sel ? '' : 'disabled'}>Limpar</button><button data-dpday="${fmt(TODAY)}" ${st.min && TODAY < st.min ? 'disabled' : ''}>Hoje</button></div>`
+  }
+  function place(el) {
+    const a0 = document.querySelector(`[data-dp="${st.key}"]`) || st.anchor
+    const a = a0.closest('.Inp2, .DateInp') || a0
+    const r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight
+    let top = r.bottom + 4
+    if (top + h > innerHeight - 8 && r.top - h - 4 > 8) top = r.top - h - 4
+    const left = Math.max(8, Math.min(r.left, innerWidth - w - 8))
+    Object.assign(el.style, { top: `${Math.max(8, top)}px`, left: `${left}px` })
+  }
+  function draw() {
+    let el = document.getElementById('dp')
+    if (!st) { if (el) el.remove(); document.querySelectorAll('[data-dp].is-dp').forEach((x) => x.classList.remove('is-dp')); return }
+    if (!el) {
+      el = document.createElement('div')
+      el.id = 'dp'; el.className = 'DP'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Escolher data')
+      document.body.appendChild(el)
+      el.addEventListener('click', onPick)
+    }
+    el.innerHTML = html()
+    place(el)
+  }
+  function open(a) {
+    const key = a.dataset.dp
+    if (st && st.key === key) return close()
+    const sel = parse(a.dataset.dpVal ?? vals[key]), base = sel || TODAY
+    st = { key, anchor: a, y: base.getFullYear(), m: base.getMonth(), sel, min: parse(a.dataset.dpMin) }
+    draw()
+    const btn = document.querySelector('#dp .is-sel') || document.querySelector('#dp .is-today') || document.querySelector('#dp .DP__D:not([disabled])')
+    if (btn) btn.focus({ preventScroll: true })
+  }
+  function close() { st = null; draw() }
+  function onPick(e) {
+    e.stopPropagation()
+    const t = e.target.closest('[data-dpnav],[data-dpday],[data-dpyears],[data-dpyear]')
+    if (!t) return
+    if (t.dataset.dpyears !== undefined) { st.years = !st.years; return draw() }
+    if (t.dataset.dpyear) { st.y = +t.dataset.dpyear; st.years = false; return draw() }
+    if (t.dataset.dpnav && st.years) { st.y += +t.dataset.dpnav; return draw() }
+    if (t.dataset.dpnav) { const d = new Date(st.y, st.m + +t.dataset.dpnav, 1); st.y = d.getFullYear(); st.m = d.getMonth(); return draw() }
+    const v = t.dataset.dpday, key = st.key
+    close()
+    const handled = typeof window.onDatePick === 'function' && window.onDatePick(key, v)
+    if (!handled) { vals[key] = v; if (typeof render === 'function') render() }
+  }
+  /* Abre antes do clique chegar ao app (fase de captura) */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-dp]')
+    if (a && !a.disabled && !e.target.closest('[data-clear]')) { e.stopPropagation(); e.preventDefault(); return open(a) }
+    if (st && !e.target.closest('#dp')) close()
+  }, true)
+  document.addEventListener('keydown', (e) => { if (st && e.key === 'Escape') { e.stopPropagation(); close() } }, true)
+  document.addEventListener('scroll', (e) => { if (st && !(e.target.closest && e.target.closest('#dp'))) close() }, true)
+  addEventListener('resize', () => st && close())
+  return { vals, get: (k, fb = '') => vals[k] ?? fb, isOpen: (k) => !!st && st.key === k }
+})()
+</script>
+<script>
+/* A rolagem acontece no miolo (.Scroll), não na janela */
+window.scrollTo = (x, y) => { const sc = document.querySelector('.Scroll'); if (sc) sc.scrollTop = typeof y === 'number' ? y : (x && x.top) || 0 }
+/* ════════════════════════════════════════════════════════════════
+   TARS · Módulo de Orçamentos — protótipo navegável
+   Fluxos: Orçamentos (listagem → exibição → copiar link / reenviar)
+           Iniciar orçamento → Consulta de catálogo → Resumo → Enviar
+   Fonte: Figma "Design — TARS — V2", páginas 💲Orçamento
+   ════════════════════════════════════════════════════════════════ */
+const LOGO = '/brand/tars-logo.svg'
+const PHOTO = '/prototypes/tars/assets/fachada.jpg'
+const ic = (n, c = '') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`
+const tip = (t) => `<span class="Tip" tabindex="0" aria-label="${t}">${ic('info', 'Ic--info')}<span class="Tip__Box" role="tooltip">${t}</span></span>`
+const brl = (n) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const pct = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-BR') + '%'
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const uniq = (arr) => [...new Set(arr)]
+const tag = (t, kind) => `<span class="Tag Tag--${kind}">${t}</span>`
+const STATUS = { Enviado: 'lime', Pendente: 'outline', Erro: 'red' }
+
+/* ─── Catálogo ─── */
+const SUBTYPES = ['Selfstorage', 'Flex', 'Galpão UI', 'Office UI']
+const ORC_OF = { Selfstorage: 'ORC-1575', Flex: 'ORC-1236', 'Galpão UI': 'ORC-4000', 'Office UI': 'ORC-7531' }
+const ALCADA = 28
+const P = (id, name, sub, un, addr, cluster, area, m2, dim, cls) => ({ id, name, sub, un, addr, cluster, area, m2, base: Math.round(area * m2 * 100) / 100, dim, cls })
+const CATALOG = [
+  P('PRD-1283', 'Box 10m² premium', 'Selfstorage', 'Faria Lima', 'Av. Brig. Faria Lima, 3400', 'Zona Oeste', 10, 79, '10m² · A: 2,40m × L: 3,0m × P: 3,0m', 'Box climatizado · Premium'),
+  P('PRD-10245', 'Selfstorage 2m²', 'Selfstorage', 'Vila Leopoldina', 'R. Carlos Weber, 1200', 'Zona Oeste', 2, 178, '2m² · A: 2,40m × L: 1,0m × P: 2,0m', 'Box padrão'),
+  P('PRD-1290', 'Box 5m²', 'Selfstorage', 'Pinheiros', 'R. dos Pinheiros, 1000', 'Zona Oeste', 5, 104, '5m² · A: 2,40m × L: 2,0m × P: 2,5m', 'Box padrão'),
+  P('PRD-1302', 'Box 15m²', 'Selfstorage', 'Vila Mariana', 'R. Domingos de Morais, 2100', 'Zona Sul', 15, 76, '15m² · A: 2,40m × L: 3,0m × P: 5,0m', 'Box climatizado'),
+  P('PRD-2894', 'Sala Flex 18m²', 'Flex', 'Vila Leopoldina', 'R. Carlos Weber, 1200', 'Zona Oeste', 18, 178, '18m² · A: 2,80m × L: 3,0m × P: 6,0m', 'Sala comercial · Flex'),
+  P('PRD-2138', 'Sala Flex 25m²', 'Flex', 'Vila Mariana', 'R. Domingos de Morais, 2100', 'Zona Sul', 25, 170, '25m² · A: 2,80m × L: 5,0m × P: 5,0m', 'Sala comercial · Flex'),
+  P('PRD-2201', 'Sala Flex 40m²', 'Flex', 'Barra Funda', 'R. Tagipuru, 235', 'Zona Oeste', 40, 154, '40m² · A: 3,00m × L: 5,0m × P: 8,0m', 'Sala comercial · Flex'),
+  P('PRD-10312', 'Galpão UI 200m²', 'Galpão UI', 'Barra Funda', 'R. Tagipuru, 235', 'Zona Oeste', 200, 154, '200m² · A: 6,00m × L: 14,0m × P: 14,0m', 'Galpão urbano · Industrial'),
+  P('PRD-10488', 'Galpão UI 200m²', 'Galpão UI', 'Guarulhos', 'Rod. Pres. Dutra, km 225', 'Grande SP', 200, 76.67, '200m² · A: 6,00m × L: 14,0m × P: 14,0m', 'Galpão urbano · Industrial'),
+  P('PRD-3285', 'Galpão UI 200m²', 'Galpão UI', 'Osasco', 'Av. dos Autonomistas, 1500', 'Grande SP', 200, 98.89, '200m² · A: 6,00m × L: 14,0m × P: 14,0m', 'Galpão urbano · Industrial'),
+  P('PRD-10490', 'Galpão UI 350m²', 'Galpão UI', 'Guarulhos', 'Rod. Pres. Dutra, km 225', 'Grande SP', 350, 72.5, '350m² · A: 8,00m × L: 17,5m × P: 20,0m', 'Galpão urbano · Industrial'),
+  P('PRD-4610', 'Office UI 48m²', 'Office UI', 'Osasco', 'Av. dos Autonomistas, 1500', 'Grande SP', 48, 90, '48m² · A: 2,80m × L: 6,0m × P: 8,0m', 'Escritório · Office'),
+  P('PRD-4622', 'Office UI 80m²', 'Office UI', 'Barra Funda', 'R. Tagipuru, 235', 'Zona Oeste', 80, 86, '80m² · A: 2,80m × L: 8,0m × P: 10,0m', 'Escritório · Office'),
+]
+const byId = (id) => CATALOG.find((p) => p.id === id)
+const hasAlcada = (p) => p.sub === 'Galpão UI' || p.sub === 'Office UI'
+const hasDiscountCell = (p) => p.sub !== 'Selfstorage'
+const hasCommercial = hasAlcada
+const IMAGES = ['fachada-unidade.jpg', 'area-interna.jpg', 'corredor-acesso.jpg', 'planta-do-espaco.png', 'entrada-lateral.jpg', 'area-comum.jpg']
+const IMG_LABEL = { 'fachada-unidade.jpg': 'Fachada da unidade', 'area-interna.jpg': 'Área interna', 'corredor-acesso.jpg': 'Corredor de acesso', 'planta-do-espaco.png': 'Planta do espaço', 'entrada-lateral.jpg': 'Entrada lateral', 'area-comum.jpg': 'Área comum' }
+
+/* Cupons e campanhas — cada um vale para certos meses; "não acumula" anula os demais da linha */
+const COUPONS = {
+  e: [
+    { id: 'CUP-ENTRADA20', pct: 20, months: [1] },
+    { id: 'CUP-ENTRADA15', pct: 15, months: [1, 2], noacc: true },
+    { id: 'CUP-ENTRADA10', pct: 10, months: [1, 2, 3] },
+  ],
+  p: [
+    { id: 'BF · Black Friday −15%', pct: 15, months: [1, 2, 3, 4, 5] },
+    { id: 'Inverno −10%', pct: 10, months: [1, 2, 3] },
+  ],
+  c: [
+    { id: 'BF · Black Friday −15%', pct: 15, months: [1, 2, 3, 4, 5] },
+    { id: 'Aniversário GoodStorage −5%', pct: 5, months: [1, 2, 3, 4, 5, 6] },
+  ],
+}
+const COUPON_FIELDS = [['e', 'Cupom de entrada', 'Buscar cupom'], ['p', 'Cupom promocional', 'Buscar cupom'], ['c', 'Campanha', 'Buscar campanha']]
+const findCoupon = (f, id) => COUPONS[f].find((c) => c.id === id)
+const monthsLabel = (m) => (m.length === 1 ? `Mês ${m[0]}` : `Meses ${m.join(', ')}`)
+const nMonths = (m) => `${m.length} ${m.length > 1 ? 'meses' : 'mês'}`
+
+/* ─── Leads e orçamentos enviados ─── */
+const LEADS = [
+  { id: 'LD-2231', name: 'Mariana Alves', email: 'mariana@ggmail.com', tel: '(15) 98790-1278' },
+  { id: 'LD-2198', name: 'Andressa Fernandes', email: 'andressafer@gmail.com', tel: '(11) 97654-3321' },
+  { id: 'LD-2170', name: 'João da Silva', email: 'joao.silva@email.com', tel: '(11) 99812-4410' },
+  { id: 'LD-2155', name: 'Studio Prisma Arquitetura', email: 'contato@studioprisma.com.br', tel: '(11) 3456-7788' },
+]
+const O = (id, lead, sub, un, date, st, items, extra = {}) => ({ id, lead, sub, un, date, st, items, ...extra })
+const it = (pid, sel = {}, dsc = null) => ({ pid, sel, dsc })
+const ORDERS = [
+  O('ORC-2400', 0, 'Selfstorage', 'Faria Lima', '25/11/2026', 'Enviado', [it('PRD-1283', { e: 'CUP-ENTRADA20' }), it('PRD-1283', { e: 'CUP-ENTRADA15' })]),
+  O('ORC-2398', 1, 'Galpão UI', 'Osasco', '24/11/2026', 'Pendente', [it('PRD-3285', { p: 'Inverno −10%' }, { list: [{ v: 22, from: '01/01/2027', to: '30/06/2027' }, { v: 13, from: '01/07/2027', to: '' }], add: 1, just: 'Cliente estratégico, contrato de 36 meses.' })], { appr: ['Aguardando aprovação', 'Desconto acumulado de 35% acima da alçada (28%).'] }),
+  O('ORC-2395', 2, 'Flex', 'Vila Mariana', '24/11/2026', 'Erro', [it('PRD-2138', { c: 'Aniversário GoodStorage −5%' })]),
+  O('ORC-2391', 0, 'Selfstorage', 'Vila Leopoldina', '22/11/2026', 'Enviado', [it('PRD-10245', { e: 'CUP-ENTRADA20' }), it('PRD-1290', { e: 'CUP-ENTRADA20' })], { appr: ['Reprovado', 'Valor está errado'] }),
+  O('ORC-2386', 3, 'Office UI', 'Barra Funda', '21/11/2026', 'Enviado', [it('PRD-4622', { p: 'BF · Black Friday −15%' })]),
+  O('ORC-2380', 1, 'Selfstorage', 'Pinheiros', '19/11/2026', 'Enviado', [it('PRD-1290', {})]),
+  O('ORC-2377', 2, 'Galpão UI', 'Guarulhos', '18/11/2026', 'Enviado', [it('PRD-10488', { e: 'CUP-ENTRADA10' })]),
+  O('ORC-2369', 3, 'Flex', 'Barra Funda', '14/11/2026', 'Enviado', [it('PRD-2201', { e: 'CUP-ENTRADA20', c: 'BF · Black Friday −15%' })]),
+  O('ORC-2361', 0, 'Selfstorage', 'Vila Mariana', '12/11/2026', 'Pendente', [it('PRD-1302', {})]),
+  O('ORC-2354', 1, 'Office UI', 'Osasco', '10/11/2026', 'Enviado', [it('PRD-4610', { e: 'CUP-ENTRADA15' })]),
+]
+
+/* ─── Estado ─── */
+const blankQuote = () => ({ lead: null, movein: '', valid: '16/12/2026', sub: '', cluster: '', un: '', q: '', from: '', to: '', sel: [], coup: {}, dsc: {}, img: {}, cond: {}, condOpen: {} })
+const S = {
+  view: 'list',                 // list | catalog | summary | detail
+  slim: false, drawer: false,
+  qt: blankQuote(),
+  order: null, tab: null, apprOpen: {}, stOpen: true,
+  f: {}, q: '', fopen: false, fdd: null,
+  dd: null, menu: null, pop: null, modal: null, toast: null,
+}
+let toastTimer, ignoreScroll = 0
+const set = (patch) => { Object.assign(S, patch); render() }
+const setQ = (patch) => set({ qt: { ...S.qt, ...patch } })
+const toast = (msg) => { clearTimeout(toastTimer); set({ toast: msg }); toastTimer = setTimeout(() => set({ toast: null }), 2600) }
+
+/* ─── Regras de preço ─── */
+const dscOf = (pid) => S.qt.dsc[pid] || null
+const applied = (d) => (d ? d.list.reduce((s, x) => s + (parseFloat(String(x.v).replace(',', '.')) || 0), 0) : 0)
+const overAlcada = (d) => applied(d) > ALCADA
+const couponsOf = (sel) => {
+  const list = COUPON_FIELDS.map(([f]) => sel[f] && findCoupon(f, sel[f])).filter(Boolean)
+  const lock = list.find((c) => c.noacc)
+  return lock ? [lock] : list
+}
+const lockedBy = (sel, field) => {
+  const lock = COUPON_FIELDS.find(([f]) => f !== field && sel[f] && findCoupon(f, sel[f])?.noacc)
+  return !!lock
+}
+/* Linhas de promoção: meses consecutivos com o mesmo desconto viram um grupo; depois, preço cheio */
+function promoRows(base, sel) {
+  const list = couponsOf(sel)
+  if (!list.length) return []
+  const last = Math.max(...list.flatMap((c) => c.months))
+  const rows = []
+  for (let m = 1; m <= last; m++) {
+    const p = Math.min(90, list.filter((c) => c.months.includes(m)).reduce((s, c) => s + c.pct, 0))
+    const prev = rows[rows.length - 1]
+    if (prev && prev.p === p && last > 3) prev.m.push(m)
+    else rows.push({ m: [m], p })
+  }
+  return [
+    ...rows.map((r) => ({ label: r.m.length > 1 ? `Meses ${r.m[0]} a ${r.m[r.m.length - 1]}` : `Mês ${r.m[0]}`, tag: r.p ? `-${r.p}%` : '', val: base * (1 - r.p / 100) })),
+    { label: `A partir/mês ${last + 1}`, tag: 'cheio', full: true, val: base },
+  ]
+}
+
+/* ─── Layout comum ─── */
+function sidebar() {
+  const g = (icon, label, open, current) => `
+    <button class="Nav__Group ${open ? 'is-open' : ''} ${current ? 'is-current' : ''}" data-act="${S.slim ? 'slim' : 'noop'}" aria-label="${label}"${current ? ' aria-current="true"' : ''}>${ic(icon)}<span>${label}</span>${ic(open ? 'chev-u' : 'chev-d', 'i--sm chev')}</button>`
+  const item = (icon, label, key, active) => `
+    <button class="Nav__Item ${active ? 'is-active' : ''}" data-go="${key}">${ic(icon)}${label}</button>`
+  return `
+  <aside class="Side">
+    <div class="Side__Head">
+      <img class="Side__Logo" src="${LOGO}" alt="TARS" />
+      <button class="collapse" data-act="slim" aria-label="Recolher menu">${ic('chevs-l')}</button>
+    </div>
+    <nav class="Side__Nav">
+      ${g('chart', 'Dados mestre')}${g('archive', 'Produto')}${g('tag', 'Precificação')}${g('flow', 'Workflow')}
+      ${g('users', 'Lead', true)}<div class="Nav__Sub">${item('list', 'Gestão de lead', 'out')}</div>
+      ${g('layers', 'Operação', true, true)}<div class="Nav__Sub">${item('receipt', 'Orçamentos', 'list', true)}</div>
+      ${g('user', 'Locatário', true)}<div class="Nav__Sub">${item('users', 'Locatários', 'out')}${item('ban', 'Blacklist', 'out')}</div>
+      ${g('doc', 'Contrato', true)}<div class="Nav__Sub">${item('doc-edit', 'Motor de move-in', 'out')}${item('doc', 'Contratos', 'out')}</div>
+      ${g('sliders', 'Parâmetro', true)}<div class="Nav__Sub">${item('doc', 'Contratos', 'out')}</div>
+    </nav>
+    <div class="Side__User"><span class="Avatar">AT</span><div><b>André</b>andre@goodstorage.com</div></div>
+  </aside>`
+}
+
+function header({ crumbs, title, actions = '' }) {
+  return `
+  <header class="Head">
+    <div class="Head__Top">
+      <div style="display:flex;align-items:center">
+        <button class="Head__Burger" data-act="drawer" aria-label="Abrir menu">${ic('menu', 'i--lg')}</button>
+        <nav class="Crumbs">${crumbs.map((c, i) => i < crumbs.length - 1
+          ? `<a ${c.go ? `data-go="${c.go}"` : ''}>${c.label}</a>${ic('chev-r')}` : `<span>${c.label}</span>`).join('')}</nav>
+      </div>
+      <h1>${title}</h1>
+    </div>
+    <div class="Head__Actions">${actions}</div>
+  </header>`
+}
+
+const pager = (txt = '1 - 20 &nbsp;de 300.000') => `
+  <div class="Pager">
+    <div class="Pager__Size"><span class="Input">20 ${ic('chev-d', 'i--sm')}</span><span>${txt}</span></div>
+    <div class="Pager__Pages">
+      <button class="is-dim edge">${ic('chevs-l')}</button><button class="is-dim">${ic('chev-l')}</button>
+      <button class="is-on">1</button><button>2</button><button>…</button><button>20</button><button>21</button>
+      <button>${ic('chev-r')}</button><button class="edge">${ic('chevs-r')}</button>
+    </div>
+  </div>`
+
+/* Select simples (campo + lista sobreposta) */
+/* Campo de data: abre o calendário (date picker) */
+const dateField = (key, value, ph) => `
+    <button class="Input is-click DField" data-dp="${key}" data-dp-val="${esc(value)}" data-dp-min="14/12/2026" aria-label="${ph}">
+      <span class="grow ${value ? '' : 'ph'}">${value || ph}</span>
+      ${value ? `<span class="x" data-clear="${key}" aria-label="Limpar">${ic('x', 'i--sm')}</span>` : ''}${ic('cal', 'i--sm')}
+    </button>`
+window.onDatePick = (k, v) => {
+  if (k === 'movein' || k === 'valid') { S.qt = { ...S.qt, [k]: v }; render(); return true }
+  const m = /^dsc\.(\d+)\.(\w+)$/.exec(k)
+  if (m && S.modal && S.modal.draft) { S.modal.draft.list[+m[1]][m[2]] = v; render(); return true }
+  return false
+}
+function select(key, value, ph, opts, { clear = false, sub = null } = {}) {
+  const open = S.dd === key
+  return `
+    <div class="Dropdown">
+      <button class="Input is-click ${open ? 'is-open' : ''}" data-dd="${key}" aria-expanded="${open}">
+        <span class="grow ${value ? '' : 'ph'}">${value || ph}</span>
+        ${clear && value ? `<span class="x" data-clear="${key}" aria-label="Limpar">${ic('x', 'i--sm')}</span>` : ''}${ic(open ? 'chev-u' : 'chev-d', 'i--sm')}
+      </button>
+      ${open ? `<div class="Dropdown__Menu">${opts.map((o) => {
+        const v = typeof o === 'string' ? o : o.v
+        return `<button class="Dropdown__Opt" data-pick="${key}" data-val="${esc(v)}">${typeof o === 'string' ? o : `${o.label}<small>${o.small}</small>`}</button>`
+      }).join('')}</div>` : ''}
+    </div>`
+}
+
+/* ═══ 1. Orçamentos (listagem) ═══ */
+const FILTERS = [
+  ['tipo', 'Tipo de produto', () => SUBTYPES],
+  ['un', 'Unidade de negócio', () => uniq(ORDERS.map((o) => o.un))],
+  ['vend', 'Vendedor', () => ['André Toni Foguel', 'Carol Ferreira']],
+  ['st', 'Status', () => ['Enviado', 'Pendente', 'Erro']],
+]
+const vendOf = (o) => (['ORC-2395', 'ORC-2369', 'ORC-2354'].includes(o.id) ? 'Carol Ferreira' : 'André Toni Foguel')
+function visibleOrders() {
+  const q = S.q.trim().toLowerCase()
+  return ORDERS.filter((o) => {
+    const l = LEADS[o.lead]
+    if (q && ![o.id, l.name, l.email].join(' ').toLowerCase().includes(q)) return false
+    if (S.f.tipo && o.sub !== S.f.tipo) return false
+    if (S.f.un && o.un !== S.f.un) return false
+    if (S.f.vend && vendOf(o) !== S.f.vend) return false
+    if (S.f.st && o.st !== S.f.st) return false
+    return true
+  })
+}
+function filterBar() {
+  const active = Object.keys(S.f).length
+  const panel = !S.fopen ? '' : `
+    <div class="FPanel" data-stop>
+      ${FILTERS.map(([k, label, opts]) => `
+        <div class="FPanel__G">
+          <span class="FPanel__L">${label}</span>
+          <div class="FPanel__S">
+            <button class="Input" data-fdd="${k}"><span class="grow ${S.f[k] ? '' : 'ph'}">${S.f[k] || label}</span>${ic(S.fdd === k ? 'chev-u' : 'chev-d', 'i--sm')}</button>
+            ${S.fdd === k ? `<div class="FPanel__Opts">${opts().map((o) => `
+              <button data-fpick="${k}" data-val="${esc(o)}">${o}${S.f[k] === o ? ic('check', 'i--sm') : ''}</button>`).join('')}</div>` : ''}
+          </div>
+        </div>`).join('')}
+      <button class="FPanel__Clear" data-act="fclear">Limpar filtro</button>
+    </div>`
+  return `
+  <div class="FilterWrap">
+    <div class="Filters">
+      <label><input data-search="list" value="${esc(S.q)}" placeholder="Pesquise por ID, nome ou e-mail do lead" /></label>
+      <button class="ic" aria-label="Buscar">${ic('search', 'i--lg')}</button>
+      <div class="f-dates">
+        <button class="f-date ${DP.get('f.de') ? 'has-v' : ''}" data-dp="${'f.de'}" data-dp-val="${DP.get('f.de')}" aria-label="Data inicial"><span>${DP.get('f.de') || 'De'}</span>${ic('cal', 'i--sm')}</button>
+        <button class="f-date ${DP.get('f.ate') ? 'has-v' : ''}" data-dp="${'f.ate'}" data-dp-val="${DP.get('f.ate')}" data-dp-min="${DP.get('f.de')}" aria-label="Data final"><span>${DP.get('f.ate') || 'Até'}</span>${ic('cal', 'i--sm')}</button>
+      </div>
+      <button class="ic ${S.fopen || active ? 'is-on' : ''}" data-act="ftoggle" aria-label="Filtros" aria-expanded="${S.fopen}">
+        ${ic('filter', 'i--lg')}${active ? '<span class="dot"></span>' : ''}</button>
+    </div>
+    ${panel}
+  </div>`
+}
+function viewList() {
+  const rows = visibleOrders()
+  return header({
+    crumbs: [{ label: 'Home' }, { label: 'Orçamentos' }], title: 'Orçamentos',
+    actions: `<button class="Btn Btn--primary" data-act="start">${ic('plus')}<span class="t">Iniciar orçamento</span></button>`,
+  }) + `
+  <div class="Body">
+    ${filterBar()}
+    <div class="TableWrap">
+      <table>
+        <thead><tr>
+          ${['Orçamento', 'Lead', 'E-mail', 'Tipo', 'Unidade de negócio', 'Data de envio', 'Status'].map((h) => `<th><span class="sort">${h} ${ic('arrow-up', 'i--sm')}</span></th>`).join('')}<th></th>
+        </tr></thead>
+        <tbody>${rows.length ? rows.map((o) => {
+          const l = LEADS[o.lead], i = ORDERS.indexOf(o)
+          return `<tr class="is-click" data-order="${i}">
+            <td>${o.id}</td><td><span class="Ell">${l.name}</span></td><td><span class="Ell">${l.email}</span></td>
+            <td>${o.sub}</td><td>${o.un}</td><td>${o.date}</td><td>${tag(o.st, STATUS[o.st])}</td>
+            <td style="width:48px"><div class="MenuWrap">
+              <button class="Kebab" data-menu="${i}" aria-label="Ações do ${o.id}">${ic('more')}</button>
+              ${S.menu === i ? `<div class="Menu Menu--row" data-stop>
+                <button data-act="copylink" data-i="${i}">${ic('copy')}Copiar link</button>
+                <button data-act="resend" data-i="${i}">${ic('refresh')}Reenviar</button></div>` : ''}
+            </div></td></tr>`
+        }).join('') : `<tr class="EmptyRow"><td colspan="8">Nenhum orçamento encontrado com esses filtros.</td></tr>`}</tbody>
+      </table>
+    </div>
+    ${pager(`1 - ${rows.length} &nbsp;de ${rows.length === ORDERS.length ? '300.000' : rows.length}`)}
+  </div>`
+}
+
+/* ═══ 2. Consulta de catálogo ═══ */
+const quoteReady = () => S.qt.sel.length > 0 && S.qt.movein && S.qt.valid
+function catalogRows() {
+  const q = S.qt
+  if (!q.sub) return null
+  const from = parseFloat(q.from), to = parseFloat(q.to)
+  return CATALOG.filter((p) => p.sub === q.sub
+    && (!q.cluster || p.cluster === q.cluster) && (!q.un || p.un === q.un)
+    && (!q.q || `${p.id} ${p.name}`.toLowerCase().includes(q.q.toLowerCase()))
+    && (isNaN(from) || p.area >= from) && (isNaN(to) || p.area <= to))
+}
+function couponCell(p, f, ph) {
+  const sel = S.qt.coup[p.id] || {}
+  const cur = sel[f] && findCoupon(f, sel[f])
+  const locked = lockedBy(sel, f)
+  const open = S.pop && S.pop.pid === p.id && S.pop.f === f
+  return `<td><div class="Cell">
+    <button class="CSel ${open ? 'is-open' : ''}" data-coupon="${p.id}" data-f="${f}" ${locked ? 'disabled title="Um cupom que não acumula já foi aplicado"' : ''}>
+      <span class="${cur ? '' : 'ph'}">${cur ? cur.id : ph}</span>${ic(open ? 'chev-u' : 'chev-d', 'i--sm')}</button>
+    ${cur ? `<p class="CHelp">${monthsLabel(cur.months)} · ${brl(p.base * (1 - cur.pct / 100))}/mês</p>` : ''}
+  </div></td>`
+}
+function discountCell(p) {
+  if (!hasDiscountCell(p)) return `<td><div class="Cell Cell--dsc">-</div></td>`
+  const d = dscOf(p.id)
+  const chips = []
+  if (d) {
+    d.list.forEach((x, k) => chips.push(`<div class="Chip">-${x.v}% · (${x.from || '—'} a ${x.to || 'fim do contrato'})<button data-rmdsc="${p.id}" data-k="${k}" aria-label="Remover desconto">${ic('x')}</button></div>`))
+    if (d.add) chips.push(`<div class="Chip">+ ${brl(+d.add)} · (todos os meses)<button data-rmadd="${p.id}" aria-label="Remover acréscimo">${ic('x')}</button></div>`)
+  }
+  return `<td><div class="Cell Cell--dsc">${chips.join('')}
+    <button class="CellBtn" data-dsc="${p.id}">${d ? 'Editar' : 'Adicionar'}</button>
+    ${d && overAlcada(d) ? `<span class="Tag Tag--orange Tag--appr">${ic('alert')}Aprovação</span>` : ''}</div></td>`
+}
+function viewCatalog() {
+  const q = S.qt, rows = catalogRows()
+  const lead = q.lead !== null ? LEADS[q.lead] : null
+  const subOpts = uniq(CATALOG.filter((p) => !q.sub || p.sub === q.sub))
+  const ready = quoteReady()
+  const table = rows === null
+    ? `<div class="Empty" style="padding:56px 24px"><span class="Empty__Ic">${ic('search', 'i--lg')}</span><span>Aplique os filtros para visualizar os produtos disponíveis.</span></div>`
+    : `<div class="CWrap" data-scroll>
+        <table class="CTable">
+          <thead><tr>
+            <th class="fix"><span class="sort" style="padding-left:44px">Produto ${ic('arrow-up', 'i--sm')}</span></th>
+            ${['Unidade de negócio', 'Preço base', 'Preço m²'].map((h) => `<th><span class="sort">${h} ${ic('arrow-up', 'i--sm')}</span></th>`).join('')}
+            <th>Desconto/Acréscimo</th>${COUPON_FIELDS.map(([, h]) => `<th>${h}</th>`).join('')}
+          </tr></thead>
+          <tbody>${rows.length ? rows.map((p) => {
+            const on = q.sel.includes(p.id)
+            return `<tr class="${on ? 'is-sel' : ''}">
+              <td class="fix"><div class="PCell">
+                <button class="Ck ${on ? 'is-on' : ''}" data-pick-p="${p.id}" role="checkbox" aria-checked="${on}" aria-label="Selecionar ${p.id}">${on ? ic('check') : ''}</button>
+                <span><span class="id">${p.id}</span><span class="nm">${p.name}</span></span>
+                <button class="IcBtn" data-info="${p.id}" aria-label="Detalhes do ${p.id}">${ic('info')}</button>
+              </div></td>
+              <td>${p.un}</td><td>${brl(p.base)}</td><td>${brl(p.m2)}</td>
+              ${discountCell(p)}${COUPON_FIELDS.map(([f, , ph]) => couponCell(p, f, ph)).join('')}
+            </tr>`
+          }).join('') : `<tr class="EmptyRow"><td colspan="8">Nenhum produto com esses filtros.</td></tr>`}</tbody>
+        </table>
+      </div>`
+  return header({
+    crumbs: [{ label: 'Home' }, { label: '···', go: 'list' }, { label: 'Consulta de catálogo' }], title: 'Consulta de catálogo',
+    actions: `<button class="Btn" data-go="list" aria-label="Voltar">${ic('undo')}<span class="t">Voltar</span></button>
+              <button class="Btn Btn--primary" data-act="generate" ${ready ? '' : 'disabled title="Selecione produtos e informe a data de move-in e o prazo de validade"'}>${ic('plus')}<span class="t">Gerar orçamento</span></button>`,
+  }) + `
+  <div class="Body">
+    <section class="Panel">
+      <div class="Panel__Head" style="min-height:0"><h2 class="Panel__Title">Dados do orçamento</h2></div>
+      <div class="OData">
+        <div class="OField"><span class="Field__L">Lead</span>
+          ${select('lead', lead ? `${lead.name}` : '', 'Buscar por ID ou nome do lead', LEADS.map((l, i) => ({ v: String(i), label: l.name, small: `${l.id} · ${l.email}` })), { clear: true })}</div>
+        <div class="OField"><span class="Field__L">Data de move in ${tip('Data prevista para o cliente ocupar o espaço. Define o início da locação e filtra a disponibilidade dos produtos na consulta.')}<span class="Req">*</span></span>
+          ${dateField('movein', q.movein, 'Data de move in')}</div>
+        <div class="OField"><span class="Field__L">Prazo de validade ${tip('Data limite para o cliente aceitar o orçamento. Depois dela, preços, descontos e cupons deixam de valer e o orçamento expira.')}<span class="Req">*</span></span>
+          ${dateField('valid', q.valid, 'Prazo de validade')}</div>
+      </div>
+    </section>
+    <section class="Panel">
+      <div class="Panel__Head" style="min-height:0"><h2 class="Panel__Title">Consulta de produtos</h2><span class="Count"><b>${q.sel.length}</b> ${q.sel.length === 1 ? 'selecionado' : 'selecionados'}</span></div>
+      <div class="PSearch">
+        <label><input data-cq="q" value="${esc(q.q)}" placeholder="Pesquise por ID de produto ou descrição" /></label>
+        <button class="ic" aria-label="Buscar">${ic('search', 'i--lg')}</button>
+        <div class="pair">
+          <div><label><input data-cq="from" inputmode="numeric" value="${esc(q.from)}" placeholder="De" /></label><span class="u">m²</span></div>
+          <div><label><input data-cq="to" inputmode="numeric" value="${esc(q.to)}" placeholder="Até" /></label><span class="u">m²</span></div>
+        </div>
+      </div>
+      <div class="PSel">
+        <div><span class="Field__L">Subtipo<span class="Req">*</span></span>${select('sub', q.sub, 'Subtipo', SUBTYPES, { clear: true })}</div>
+        <div><span class="Field__L">Cluster</span>${select('cluster', q.cluster, 'Cluster', uniq(subOpts.map((p) => p.cluster)), { clear: true })}</div>
+        <div><span class="Field__L">Unidade de negócio</span>${select('un', q.un, 'Unidade de negócio', uniq(subOpts.map((p) => p.un)), { clear: true })}</div>
+      </div>
+      ${table}
+      ${pager(rows && rows.length ? `1 - ${rows.length} &nbsp;de 700` : '1 - 20 &nbsp;de 700')}
+    </section>
+  </div>`
+}
+
+/* Popover de cupom (posição fixa, calculada a partir do campo) */
+function couponPop() {
+  if (!S.pop) return ''
+  const { pid, f, x, y, w } = S.pop
+  const p = byId(pid), sel = (S.qt.coup[pid] || {})[f]
+  const q = (S.pop.q || '').toLowerCase()
+  const width = Math.min(Math.max(w, 312), innerWidth - 16)
+  const left = Math.max(8, Math.min(x, innerWidth - width - 8))
+  return `<div class="Pop" data-stop style="left:${left}px;top:${y}px;width:${width}px" role="listbox">
+    <label class="Pop__Search">${ic('search', 'i--sm')}<input data-popq value="${esc(S.pop.q || '')}" placeholder="Buscar ${f === 'c' ? 'campanha' : 'cupom'}…" /></label>
+    <button class="Pop__None" data-cpick="">— Nenhum —</button>
+    ${COUPONS[f].filter((c) => c.id.toLowerCase().includes(q)).map((c) => `
+      <button class="Pop__Opt ${sel === c.id ? 'is-on' : ''}" data-cpick="${esc(c.id)}" role="option" aria-selected="${sel === c.id}">
+        <span class="Ck ${sel === c.id ? 'is-on' : ''}">${sel === c.id ? ic('check') : ''}</span><b>${c.id}</b>
+        <span>${brl(p.base * (1 - c.pct / 100))} · -${c.pct}% · ${nMonths(c.months)}</span>
+        ${c.noacc ? tag('Não acumula', 'orange') : ''}
+      </button>`).join('')}
+  </div>`
+}
+
+/* ═══ 3. Resumo de orçamento (antes do envio) e 4. Exibição ═══ */
+function priceBlock(p, sel, d) {
+  const promos = promoRows(p.base, sel)
+  const parts = []
+  const hasD = d && (d.list.length || d.add)
+  if (hasD) {
+    const add = +d.add || 0
+    let m2 = p.m2 + add
+    parts.push(`<h5>Valor</h5><div class="PRow"><span>De: ${brl(p.base)} - ${brl(p.m2)} m²</span></div>`)
+    if (add) parts.push(`<div class="PRow"><span>Acréscimo</span><span class="v"><em>+ ${brl(add)}</em><b>${brl(m2)} m²</b></span></div>`)
+    d.list.forEach((x, k) => {
+      const v = parseFloat(String(x.v).replace(',', '.')) || 0
+      parts.push(`<div class="PRow"><span>Desconto ${k + 1}</span><span class="v"><em>-${x.v}%</em><b>${brl(m2 * (1 - v / 100))} m²</b></span></div><small>${x.from || '—'} a ${x.to || 'fim do contrato'}</small>`)
+    })
+  }
+  if (promos.length) {
+    parts.push(`<h5>${hasD ? 'Promoções' : 'Valor'}</h5><div class="PRow"><span>De: ${brl(p.base)}</span></div>`)
+    promos.forEach((r) => parts.push(`<div class="PRow"><span>${r.label}</span><span class="v">${r.full ? '<b>cheio</b>' : `<em>${r.tag}</em>`}<b>${brl(r.val)}</b><span>/mês</span></span></div>`))
+  }
+  if (!hasD && !promos.length) parts.push(`<h5>Valor</h5><div class="PRow"><span>${brl(p.base)} /mês</span><span>${brl(p.m2)} m²</span></div>`)
+  return parts.join('')
+}
+function productCard(p, sel, d, { editable, key }) {
+  const over = d && overAlcada(d)
+  const img = S.qt.img[key], cond = S.qt.cond[key]
+  return `<article class="PCard">
+    <h5>Unidade ${over ? `<span class="Tag Tag--orange Tag--appr" style="margin:0">${ic('alert')}Aprovação</span>` : ''}</h5>
+    <div class="nm">${p.un}</div><div>${p.addr}</div>
+    <h5>Produto</h5><div class="nm">${p.name}</div><div>${p.dim}</div>
+    ${editable && hasCommercial(p) ? `<div class="Upl"><b>Adicionar imagem</b>
+      <p>A imagem deve ser no formato png, jpg, jpeg e webp, com no máximo 5mb. Proporção indicada: 1:1 (quadrada)</p>
+      ${img ? `<div class="Upl__File"><span>${img}</span><button data-rmimg="${key}" aria-label="Remover imagem">${ic('trash', 'i--lg')}</button></div>`
+        : `<button class="Btn Btn--block" data-addimg="${key}">${ic('upload')}Adicionar arquivo</button>`}</div>` : ''}
+    <hr />
+    ${priceBlock(p, sel, d)}
+    ${editable && hasCommercial(p) ? (cond
+      ? `<div class="Cond"><div class="Cond__H"><span>Condições comerciais</span>
+          <button data-cond="${key}" aria-label="Editar condições comerciais">${ic('pencil')}</button>
+          <button data-condtoggle="${key}" aria-label="Mostrar condições">${ic(S.qt.condOpen[key] ? 'chev-u' : 'chev-d')}</button></div>
+          ${S.qt.condOpen[key] ? `<div class="Cond__B">${condSummary(cond)}</div>` : ''}</div>`
+      : `<hr /><button class="Btn Btn--block CondBtn" data-cond="${key}">${ic('plus')}Adicionar condições comerciais</button>`) : ''}
+    ${over ? `<div class="Appr"><button class="Appr__H" data-appr="${key}" aria-expanded="${S.apprOpen[key] !== false}">Aprovação · Acima da Alçada${ic(S.apprOpen[key] !== false ? 'chev-u' : 'chev-d')}</button>
+      ${S.apprOpen[key] !== false ? `<div class="Appr__B">Desconto acumulado de ${pct(applied(d))}, acima da alçada deste produto (${ALCADA}%).
+        <hr /><b>Justificativa</b>${esc(d.just) || 'Sem justificativa informada.'}</div>` : ''}</div>` : ''}
+  </article>`
+}
+const COND_FIELDS = [
+  ['Condições comerciais', [['vagas', 'Vagas'], ['portoes', 'Portões'], ['piso', 'Piso', 'm²'], ['mezanino', 'Mezanino', 'm²'], ['and1', 'Primeiro andar', 'm²'], ['and2', 'Segundo andar', 'm²'], ['marquises', 'Marquises', 'm²'], ['beiral', 'Beiral', 'm²'], ['deck', 'Deck', 'm²'], ['comum', 'Área comum', 'm²']]],
+  ['Mais informações', [['prazo', 'Prazo de locação'], ['carencia', 'Carência'], ['antec', 'Antecedência mínima'], ['multa', 'Multa de rescisão']]],
+  ['Encargos', [['iptu', 'IPTU', 'R$'], ['cond', 'Condomínio', 'R$']]],
+]
+const COND_DEFAULT = { vagas: '4', portoes: '2', piso: '120', mezanino: '30', and1: '50', and2: '0', marquises: '0', beiral: '15', deck: '0', comum: '0', prazo: '36', carencia: '3', antec: '6', multa: '3', iptu: '1.200,00', cond: '450,00' }
+const ablOf = (c) => ['piso', 'mezanino', 'and1', 'and2', 'marquises', 'beiral', 'deck', 'comum'].reduce((s, k) => s + (parseFloat(String(c[k]).replace(',', '.')) || 0), 0)
+const condSummary = (c) => `
+  <div class="PRow"><span>Vagas · Portões</span><b>${c.vagas || 0} · ${c.portoes || 0}</b></div>
+  <div class="PRow"><span>Total ABL</span><b>${ablOf(c)} m²</b></div>
+  <div class="PRow"><span>Prazo · Carência</span><b>${c.prazo || 0} meses · ${c.carencia || 0} meses</b></div>
+  <div class="PRow"><span>IPTU · Condomínio</span><b>R$ ${c.iptu || '0,00'} · R$ ${c.cond || '0,00'}</b></div>`
+
+const groupsOfQuote = () => SUBTYPES.map((s) => ({ sub: s, items: S.qt.sel.map(byId).filter((p) => p.sub === s) })).filter((g) => g.items.length)
+function viewSummary() {
+  const q = S.qt, lead = q.lead !== null ? LEADS[q.lead] : null
+  const groups = groupsOfQuote()
+  const tab = groups.find((g) => g.sub === S.tab) || groups[0]
+  return header({
+    crumbs: [{ label: 'Home' }, { label: '···', go: 'catalog' }, { label: 'Resumo de orçamento' }], title: 'Resumo de orçamento',
+    actions: `<button class="Btn" data-go="catalog" aria-label="Voltar">${ic('undo')}<span class="t">Voltar</span></button>
+              <button class="Btn Btn--primary" data-act="send">${ic('send')}<span class="t">Enviar orçamento</span></button>`,
+  }) + `
+  <div class="Body">
+    <section class="Panel">
+      <div class="Panel__Head" style="min-height:0"><h2 class="Panel__Title">Dados do orçamento</h2></div>
+      <div class="KV">
+        <div><b>Lead</b><span>${lead ? lead.name : 'Sem lead vinculado'}</span></div>
+        <div><b>Email</b><span>${lead ? lead.email : '—'}</span></div>
+        <div><b>Telefone</b><span>${lead ? lead.tel : '—'}</span></div>
+        <div><b>Data de move-in</b><span>${q.movein}</span></div>
+        <div><b>Prazo de validade</b><span>${q.valid}</span></div>
+        <div><b>Vendedor</b><span>André Toni Foguel</span></div>
+        <div><b>Emissão</b><span>13/12/2026</span></div>
+      </div>
+    </section>
+    <section class="Panel">
+      <div class="Panel__Head" style="min-height:0"><h2 class="Panel__Title">Produtos e condições</h2></div>
+      ${groups.length > 1 ? `<nav class="OTabs" role="tablist">${groups.map((g) => `
+        <button class="OTab ${g === tab ? 'is-on' : ''}" data-otab="${g.sub}" role="tab" aria-selected="${g === tab}">${g.sub}<span class="n">${g.items.length}</span><small>${ORC_OF[g.sub]}</small></button>`).join('')}</nav>` : ''}
+      <div class="OBar"><b>Número do orçamento</b>${ORC_OF[tab.sub]}</div>
+      <div class="PCards">${tab.items.map((p) => productCard(p, q.coup[p.id] || {}, dscOf(p.id), { editable: true, key: p.id })).join('')}</div>
+    </section>
+  </div>`
+}
+function viewDetail() {
+  const o = ORDERS[S.order], l = LEADS[o.lead]
+  return header({
+    crumbs: [{ label: 'Home' }, { label: '···', go: 'list' }, { label: 'Orçamento' }], title: 'Orçamento',
+    actions: `<button class="Btn" data-go="list" aria-label="Voltar">${ic('undo')}<span class="t">Voltar</span></button>
+              <button class="Btn" data-act="copylink" data-i="${S.order}" aria-label="Copiar link">${ic('copy')}<span class="t">Copiar link</span></button>
+              <button class="Btn Btn--primary" data-act="resend" data-i="${S.order}" aria-label="Reenviar">${ic('refresh')}<span class="t">Reenviar</span></button>`,
+  }) + `
+  <div class="Body">
+    <section class="Panel">
+      <div class="Panel__Head" style="min-height:0"><h2 class="Panel__Title">Dados do orçamento</h2></div>
+      <div class="KV">
+        <div><b>Lead</b><span>${l.name}</span></div><div><b>Email</b><span>${l.email}</span></div><div><b>Telefone</b><span>${l.tel}</span></div>
+        <div><b>Status</b>${tag(o.st, STATUS[o.st])}</div><div><b>Data de move-in</b><span>05/01/2027</span></div><div><b>Prazo de validade</b><span>16/12/2026</span></div>
+        <div><b>Emissão de envio</b><span>${o.date} 17:53</span></div><div><b>Vendedor</b><span>${vendOf(o)}</span></div><div><b>Emissão</b><span>${o.date}</span></div>
+      </div>
+    </section>
+    <section class="Panel">
+      <div class="Panel__Head" style="min-height:0"><h2 class="Panel__Title">Produtos e condições</h2></div>
+      <div class="OBar"><b>Número do orçamento</b>${o.id}</div>
+      <div class="PCards">${o.items.map((x, k) => productCard(byId(x.pid), x.sel, x.dsc, { editable: false, key: `${o.id}-${k}` })).join('')}</div>
+    </section>
+    ${o.appr ? `<section class="Panel">
+      <button class="Appr__H" style="padding:0" data-act="sttoggle" aria-expanded="${S.stOpen}"><span class="Panel__Title">Status de aprovação</span>${ic(S.stOpen ? 'chev-u' : 'chev-d')}</button>
+      ${S.stOpen ? `<div class="ApSt" style="margin-top:20px">
+        <div><span class="Field__L">Status</span><input class="Inp" value="${o.appr[0]}" readonly /></div>
+        <div><span class="Field__L">Justificativa</span><input class="Inp" value="${esc(o.appr[1])}" readonly /></div></div>` : ''}
+    </section>` : ''}
+  </div>`
+}
+
+/* ─── Modais ─── */
+function modalProduct(p) {
+  return `<div class="Scrim" data-close><div class="Modal Modal--md" role="dialog" aria-label="${p.id}">
+    <div class="Modal__Head"><span>${p.id} · ${p.name}</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+    <div class="Modal__Body">
+      <div class="PInfo">
+        <div><h4>Tipologia</h4><p>${p.sub}</p></div><div><h4>Classificação</h4><p>${p.cls}</p></div>
+        <div><h4>Características</h4><p>Acesso 24h · monitoramento · térreo</p></div><div><h4>Estrutura no espaço</h4><p>Piso elevado · ventilação · porta 1,2 m</p></div>
+      </div>
+      <h4 style="font-size:15px;font-weight:600;color:var(--title);margin-top:20px">Imagens</h4>
+      <div class="Imgs">${IMAGES.map((f) => `<button class="Img" data-img="${f}">${ic('image', 'i--lg')}<span>${f}</span>${ic('expand', 'i--lg')}</button>`).join('')}</div>
+    </div></div></div>`
+}
+function modalDiscount() {
+  const m = S.modal, p = byId(m.pid), d = m.draft
+  const full = hasAlcada(p)
+  const ap = applied(d), over = ap > ALCADA
+  const w = Math.min(100, (ap / ALCADA) * 100)
+  const dateInp = (k, field, ph) => `<div class="DateInp"><input class="Inp" data-dfield="${k}" data-key="${field}" value="${esc(d.list[k][field])}" placeholder="${ph}" inputmode="numeric" />
+    <span class="acts">${d.list[k][field] ? `<button data-dclear="${k}" data-key="${field}" aria-label="Limpar">${ic('x', 'i--sm')}</button>` : ''}<button data-dp="dsc.${k}.${field}" data-dp-val="${esc(d.list[k][field])}" ${field === 'to' && d.list[k].from ? `data-dp-min="${d.list[k].from}"` : ''} aria-label="Escolher data">${ic('cal', 'i--sm')}</button></span></div>`
+  return `<div class="Scrim" data-close><div class="Modal Modal--md" role="dialog" aria-label="Desconto/Acréscimo">
+    <div class="Modal__Head"><span>Desconto/Acréscimo</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+    <div class="Modal__Body">
+      <div class="DTitle" style="margin-top:0">${p.id} · ${p.name}</div>
+      <div class="DRow"><span>Preço base</span><b>${brl(p.base)}</b></div>
+      <div class="DRow"><span>Preço m²</span><b>${brl(p.m2)}</b></div>
+      ${full ? `<div class="DTitle">Descontos</div>
+        <div class="Alc ${over ? 'is-over' : ''}">
+          ${over ? `<div class="Alc__Err">${ic('x-circle', 'i--lg')}Desconto ultrapassa a alçada permitida</div>` : ''}
+          <div class="Alc__R"><span>Alçada do produto</span><b>${ALCADA}%</b></div>
+          <div class="Alc__Bar"><i style="width:${w}%"></i></div>
+          <div class="Alc__R"><span>Aplicado (acumulado)</span><b>${pct(ap)}</b></div>
+          <div class="Alc__R"><span>${over ? 'Excedido em' : 'Disponível'}</span><b class="${over ? 'bad' : 'ok'}">${pct(Math.abs(ALCADA - ap))}</b></div>
+        </div>
+        ${d.list.map((x, k) => `<div class="DCard">
+          <div class="DCard__H"><span>Desconto ${k + 1}</span>${d.list.length > 1 ? `<button data-drm="${k}" aria-label="Remover desconto ${k + 1}">${ic('trash', 'i--lg')}</button>` : ''}</div>
+          <div class="DGrid">
+            <div><span class="Field__L">Valor do desconto</span><div class="DVal"><input class="Inp" data-dfield="${k}" data-key="v" value="${esc(x.v)}" placeholder="0" inputmode="decimal" style="border-right:0" /><span class="Input" style="justify-content:space-between">% ${ic('chev-d', 'i--sm')}</span></div></div>
+            <div><span class="Field__L">Data início</span>${dateInp(k, 'from', 'Data início')}</div>
+            <div><span class="Field__L">Data fim</span>${dateInp(k, 'to', 'Data fim')}</div>
+          </div>
+        </div>`).join('')}
+        ${over ? `<div style="margin-top:16px"><span class="Field__L">Informe a justificativa<span class="Req">*</span></span><textarea class="Inp" data-djust placeholder="Informe a justificativa">${esc(d.just)}</textarea></div>` : ''}
+        <button class="Add" data-act="dadd">${ic('plus', 'i--lg')}Adicionar desconto</button>` : ''}
+      <div class="DTitle">Acréscimo</div>
+      <span class="Field__L">Valor de acréscimo</span>
+      <div class="Pre"><span>R$</span><input class="Inp" data-dadd value="${esc(d.add)}" placeholder="0" inputmode="decimal" /></div>
+    </div>
+    <div class="Modal__Foot Modal__Foot--line Modal__Foot--end">
+      <button class="Btn" data-act="close">Cancelar</button>
+      <button class="Btn Btn--primary" data-act="dapply" ${over && !String(d.just).trim() ? 'disabled title="Informe a justificativa"' : ''}>Aplicar</button>
+    </div></div></div>`
+}
+function modalCond() {
+  const m = S.modal, p = byId(m.key), c = m.draft
+  const field = ([k, label, unit]) => `<div><span class="Field__L">${label}</span>${unit
+    ? `<div class="${unit === 'R$' ? 'Post' : 'Post'}"><input class="Inp" data-cf="${k}" value="${esc(c[k])}" placeholder="0" inputmode="decimal" /><span>${unit}</span></div>`
+    : `<input class="Inp" data-cf="${k}" value="${esc(c[k])}" placeholder="0" inputmode="numeric" />`}</div>`
+  return `<div class="Scrim" data-close><div class="Modal Modal--cond" role="dialog" aria-label="Condições comerciais">
+    <div class="Modal__Head"><span>Condições comerciais</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+    <div class="Modal__Body">
+      <span class="PCell"><span style="grid-column:1/-1"><span class="id">${p.id}</span><span class="nm">${p.name}</span></span></span>
+      ${COND_FIELDS.map(([t, fs], gi) => `<div class="DTitle" style="font-size:18px;font-weight:600">${t}</div>
+        <div class="DGrid" style="grid-template-columns:1fr 1fr">${fs.map(field).join('')}
+        ${gi === 0 ? `<div><span class="Field__L">Total ABL</span><div class="Post"><input class="Inp" value="${ablOf(c)}" readonly style="background:#f6f6f6" /><span>m²</span></div></div>` : ''}</div>`).join('')}
+    </div>
+    <div class="Modal__Foot Modal__Foot--line Modal__Foot--end"><button class="Btn" data-act="close">Cancelar</button><button class="Btn Btn--primary" data-act="csave">Salvar</button></div>
+  </div></div>`
+}
+function modal() {
+  if (!S.modal) return ''
+  const t = S.modal.type
+  if (t === 'product') return modalProduct(byId(S.modal.pid))
+  if (t === 'img') {
+    const p = byId(S.modal.pid)
+    return `<div class="Scrim" data-close><div class="Modal Modal--wide" role="dialog" aria-label="Imagem">
+      <div class="Photo"><img src="${PHOTO}" alt="${IMG_LABEL[S.modal.f]} · ${p.name}" /><button class="Photo__X" data-act="imgback" aria-label="Fechar imagem">${ic('x', 'i--lg')}</button></div>
+      <div class="Photo__Cap">${p.name} · ${IMG_LABEL[S.modal.f]}</div></div></div>`
+  }
+  if (t === 'dsc') return modalDiscount()
+  if (t === 'cond') return modalCond()
+  if (t === 'gen') {
+    const gs = S.modal.groups
+    return `<div class="Scrim" data-close><div class="Modal Modal--gen" role="dialog" aria-label="Orçamento">
+      <div class="Modal__Head"><span>Orçamento</span><button data-act="gotolist" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+      <div class="Modal__Body"><div class="Done" style="padding-bottom:0"><span class="Done__Ic">${ic('check')}</span>
+        <b>${gs.length} ${gs.length > 1 ? 'orçamentos criados' : 'orçamento criado'}</b></div>
+        ${gs.map((g) => `<div class="Gen">
+          <div class="Gen__H ${g.wait ? 'is-wait' : ''}">${ic(g.wait ? 'alert' : 'check-c')}${g.wait ? 'Aguardando aprovação' : 'Criado automaticamente'} - ${g.sub.replace(' ', ' - ')} <span>${ORC_OF[g.sub]}</span></div>
+          ${g.items.map((p) => `<div class="Gen__P"><small>${p.id}</small><b>${p.name}</b></div>`).join('')}
+        </div>`).join('')}
+      </div>
+      <div class="Modal__Foot Modal__Foot--full"><button class="Btn Btn--primary" data-act="gotolist">Ir para orçamentos</button></div>
+    </div></div>`
+  }
+  if (t === 'resend') {
+    const l = LEADS[ORDERS[S.modal.i].lead]
+    return `<div class="Scrim" data-close><div class="Modal Modal--sm" role="dialog" aria-label="Reenvio">
+      <div class="Modal__Head"><span>Reenvio</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+      <div class="Done"><span class="Done__Ic">${ic('check')}</span><b style="font-size:16px">Orçamento reenviado com sucesso!</b>
+        <p>Enviado para ${l.email}<br />em 13/12/2026 às 14:32</p></div>
+      <div class="Modal__Foot Modal__Foot--full"><button class="Btn Btn--primary" data-act="gotolist">Ir para orçamentos</button></div>
+    </div></div>`
+  }
+  if (t === 'link') return `<div class="Scrim" data-close><div class="Modal Modal--sm" role="dialog" aria-label="Link copiado">
+      <div class="Modal__Head"><span>Link copiado</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+      <div class="Done"><span class="Done__Ic" style="border:0">${ic('copy', 'i--lg')}</span><b style="font-size:16px;line-height:1.5">O link do orçamento foi copiado para a área de transferência.</b></div>
+      <div class="Modal__Foot Modal__Foot--full"><button class="Btn Btn--primary" data-act="close">Fechar</button></div>
+    </div></div>`
+  return ''
+}
+
+/* ─── Render ─── */
+function render() {
+  const view = { list: viewList, catalog: viewCatalog, summary: viewSummary, detail: viewDetail }[S.view]()
+  const focus = document.activeElement
+  const keep = focus && (focus.dataset.cq || focus.dataset.search || focus.dataset.dfield !== undefined || focus.dataset.dadd !== undefined || focus.dataset.djust !== undefined || focus.dataset.cf || focus.dataset.popq !== undefined)
+    ? { sel: focusSelector(focus), pos: focus.selectionStart } : null
+  const cw = document.querySelector('.CWrap'), sl = cw ? cw.scrollLeft : 0
+  const __scroll = document.querySelector('.Scroll'), __top = __scroll ? __scroll.scrollTop : 0
+  document.getElementById('app').innerHTML = `
+    <div class="App ${S.slim ? 'is-slim' : ''}">${sidebar()}
+      <main class="Main"><div class="Scroll">${view}</div><footer class="Foot"><img src="${LOGO}" alt="TARS" /></footer></main>
+    </div>
+    ${S.drawer ? `<div class="Drawer" data-drawer>${sidebar()}</div>` : ''}
+    ${couponPop()}${modal()}
+    ${S.toast ? `<div class="Toast" role="status">${ic('check-c')}${S.toast}</div>` : ''}`
+  { const sc = document.querySelector('.Scroll'); if (sc && __top) { ignoreScroll = performance.now() + 200; sc.scrollTop = __top } }
+  const cw2 = document.querySelector('.CWrap')
+  if (cw2 && sl) { ignoreScroll = performance.now() + 200; cw2.scrollLeft = sl }
+  if (keep) {
+    const el = document.querySelector(keep.sel)
+    if (el) { el.focus(); try { el.setSelectionRange(keep.pos, keep.pos) } catch (e) {} }
+  }
+}
+function focusSelector(el) {
+  const d = el.dataset
+  if (d.cq) return `[data-cq="${d.cq}"]`
+  if (d.search) return `[data-search="${d.search}"]`
+  if (d.dfield !== undefined) return `[data-dfield="${d.dfield}"][data-key="${d.key}"]`
+  if (d.dadd !== undefined) return '[data-dadd]'
+  if (d.djust !== undefined) return '[data-djust]'
+  if (d.cf) return `[data-cf="${d.cf}"]`
+  if (d.popq !== undefined) return '[data-popq]'
+  return null
+}
+
+/* ─── Interações ─── */
+const go = (key) => {
+  const base = { drawer: false, menu: null, dd: null, fopen: false, fdd: null, pop: null }
+  if (key === 'list') set({ ...base, view: 'list' })
+  else if (key === 'catalog') set({ ...base, view: 'catalog' })
+  else { set(base); return toast('Tela fora do fluxo deste protótipo') }
+  scrollTo(0, 0)
+}
+const SELECTOR = '[data-act],[data-go],[data-order],[data-menu],[data-dd],[data-pick],[data-clear],[data-fdd],[data-fpick],[data-pick-p],[data-info],[data-img],[data-dsc],[data-rmdsc],[data-rmadd],[data-coupon],[data-cpick],[data-drm],[data-dcal],[data-dclear],[data-otab],[data-addimg],[data-rmimg],[data-cond],[data-condtoggle],[data-appr],[data-close],[data-drawer],[data-stop],[data-search],[data-cq],[data-popq],[data-dfield],[data-dadd],[data-djust],[data-cf]'
+const typing = (t) => ['INPUT', 'TEXTAREA'].includes(t.tagName)
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest(SELECTOR)
+  const closeAll = { dd: null, menu: null, fopen: false, fdd: null, pop: null }
+  if (!t) { if (S.dd || S.menu !== null || S.fopen || S.pop) set(closeAll); return }
+  const d = t.dataset
+  if (typing(t)) return
+  if (d.stop !== undefined && e.target === t) return
+
+  if (d.close !== undefined && e.target === t) return set({ modal: S.modal && S.modal.back ? S.modal.back : null })
+  if (d.drawer !== undefined && e.target === t) return set({ drawer: false })
+  if (d.go) return go(d.go)
+  if (d.menu !== undefined && d.menu !== '') { e.stopPropagation(); return set({ menu: S.menu === +d.menu ? null : +d.menu }) }
+  if (d.order !== undefined && !e.target.closest('.MenuWrap')) { set({ ...closeAll, view: 'detail', order: +d.order, stOpen: true }); return scrollTo(0, 0) }
+
+  /* Selects */
+  if (d.clear) {
+    e.stopPropagation()
+    const k = d.clear
+    if (k === 'lead') return setQ({ lead: null })
+    if (k === 'sub') return set({ dd: null, qt: { ...S.qt, sub: '', cluster: '', un: '' } })
+    return set({ dd: null, qt: { ...S.qt, [k]: '' } })
+  }
+  if (d.dd) return set({ dd: S.dd === d.dd ? null : d.dd, pop: null })
+  if (d.pick) {
+    const k = d.pick, v = d.val
+    if (k === 'lead') return set({ dd: null, qt: { ...S.qt, lead: +v } })
+    if (k === 'sub') return set({ dd: null, qt: { ...S.qt, sub: v, cluster: '', un: '' } })
+    return set({ dd: null, qt: { ...S.qt, [k]: v } })
+  }
+
+  /* Filtros da listagem */
+  if (d.fdd) return set({ fdd: S.fdd === d.fdd ? null : d.fdd })
+  if (d.fpick) {
+    const f = { ...S.f }
+    if (f[d.fpick] === d.val) delete f[d.fpick]; else f[d.fpick] = d.val
+    return set({ f, fdd: null })
+  }
+
+  /* Catálogo */
+  if (d.pickP) {
+    const sel = S.qt.sel.includes(d.pickP) ? S.qt.sel.filter((x) => x !== d.pickP) : [...S.qt.sel, d.pickP]
+    return setQ({ sel })
+  }
+  if (d.info) return set({ modal: { type: 'product', pid: d.info }, pop: null })
+  if (d.img) return set({ modal: { type: 'img', pid: S.modal.pid, f: d.img, back: S.modal } })
+  if (d.dsc) {
+    const cur = dscOf(d.dsc)
+    const p = byId(d.dsc)
+    const draft = cur ? JSON.parse(JSON.stringify(cur)) : { list: hasAlcada(p) ? [{ v: '', from: '', to: '' }] : [], add: '', just: '' }
+    return set({ modal: { type: 'dsc', pid: d.dsc, draft }, pop: null })
+  }
+  if (d.rmdsc) {
+    const cur = JSON.parse(JSON.stringify(dscOf(d.rmdsc)))
+    cur.list.splice(+d.k, 1)
+    return setQ({ dsc: { ...S.qt.dsc, [d.rmdsc]: cur.list.length || cur.add ? cur : undefined } })
+  }
+  if (d.rmadd) {
+    const cur = { ...dscOf(d.rmadd), add: '' }
+    return setQ({ dsc: { ...S.qt.dsc, [d.rmadd]: cur.list.length ? cur : undefined } })
+  }
+  if (d.coupon) {
+    e.stopPropagation()
+    if (S.pop && S.pop.pid === d.coupon && S.pop.f === d.f) return set({ pop: null })
+    const r = t.getBoundingClientRect()
+    return set({ pop: { pid: d.coupon, f: d.f, x: r.left, y: r.bottom + 4, w: r.width, q: '' }, dd: null })
+  }
+  if (d.cpick !== undefined) {
+    const { pid, f } = S.pop
+    const sel = { ...(S.qt.coup[pid] || {}) }
+    if (d.cpick) sel[f] = d.cpick; else delete sel[f]
+    /* cupom que não acumula limpa os outros da linha */
+    if (d.cpick && findCoupon(f, d.cpick).noacc) COUPON_FIELDS.forEach(([o]) => { if (o !== f) delete sel[o] })
+    return set({ pop: null, qt: { ...S.qt, coup: { ...S.qt.coup, [pid]: sel } } })
+  }
+
+  /* Modal de desconto */
+  if (d.drm !== undefined) { S.modal.draft.list.splice(+d.drm, 1); return render() }
+  if (d.dcal !== undefined) {
+    const x = S.modal.draft.list[+d.dcal]
+    x[d.key] = d.key === 'from' ? '01/01/2027' : '30/06/2027'
+    return render()
+  }
+  if (d.dclear !== undefined) { S.modal.draft.list[+d.dclear][d.key] = ''; return render() }
+
+  /* Resumo */
+  if (d.otab) return set({ tab: d.otab })
+  if (d.addimg) return setQ({ img: { ...S.qt.img, [d.addimg]: 'Image.png' } })
+  if (d.rmimg) { const img = { ...S.qt.img }; delete img[d.rmimg]; return setQ({ img }) }
+  if (d.cond) return set({ modal: { type: 'cond', key: d.cond, draft: { ...(S.qt.cond[d.cond] || COND_DEFAULT) } } })
+  if (d.condtoggle) return setQ({ condOpen: { ...S.qt.condOpen, [d.condtoggle]: !S.qt.condOpen[d.condtoggle] } })
+  if (d.appr) return set({ apprOpen: { ...S.apprOpen, [d.appr]: S.apprOpen[d.appr] === false } })
+
+  switch (d.act) {
+    case 'slim': return set({ slim: !S.slim })
+    case 'drawer': return set({ drawer: true })
+    case 'ftoggle': return set({ fopen: !S.fopen, fdd: null })
+    case 'fclear': return set({ f: {}, fdd: null })
+    case 'fdate': return toast('Seletor de data fora do fluxo deste protótipo')
+    case 'start': set({ ...closeAll, view: 'catalog', qt: blankQuote(), tab: null }); return scrollTo(0, 0)
+    case 'generate': if (!quoteReady()) return; set({ ...closeAll, view: 'summary', tab: null }); return scrollTo(0, 0)
+    case 'send': {
+      const groups = groupsOfQuote().map((g) => ({ ...g, wait: g.items.some((p) => overAlcada(dscOf(p.id))) }))
+      return set({ modal: { type: 'gen', groups } })
+    }
+    case 'gotolist': {
+      if (S.modal && S.modal.type === 'gen') {
+        const lead = S.qt.lead ?? 0
+        S.modal.groups.slice().reverse().forEach((g) => ORDERS.unshift(O(ORC_OF[g.sub], lead, g.sub, g.items[0].un, '13/12/2026', g.wait ? 'Pendente' : 'Enviado',
+          g.items.map((p) => it(p.id, S.qt.coup[p.id] || {}, dscOf(p.id))),
+          g.wait ? { appr: ['Aguardando aprovação', dscOf(g.items.find((p) => overAlcada(dscOf(p.id))).id).just] } : {})))
+        set({ ...closeAll, modal: null, view: 'list', f: {}, q: '', qt: blankQuote() }); scrollTo(0, 0)
+        return toast('Orçamentos enviados ao lead')
+      }
+      set({ ...closeAll, modal: null, view: 'list' }); return scrollTo(0, 0)
+    }
+    case 'copylink':
+      try { navigator.clipboard && navigator.clipboard.writeText(`https://tars.goodstorage.com.br/orcamento/${ORDERS[+d.i].id}`).catch(() => {}) } catch (err) {}
+      return set({ menu: null, modal: { type: 'link' } })
+    case 'resend': return set({ menu: null, modal: { type: 'resend', i: +d.i } })
+    case 'sttoggle': return set({ stOpen: !S.stOpen })
+    case 'imgback': return set({ modal: S.modal.back })
+    case 'close': return set({ modal: S.modal && S.modal.back ? S.modal.back : null })
+    case 'dadd': S.modal.draft.list.push({ v: '', from: '', to: '' }); return render()
+    case 'dapply': {
+      const dr = S.modal.draft
+      dr.list = dr.list.filter((x) => String(x.v).trim() !== '' && parseFloat(String(x.v).replace(',', '.')) > 0)
+      const empty = !dr.list.length && !(+String(dr.add).replace(',', '.'))
+      if (!empty) dr.add = String(dr.add).replace(',', '.')
+      set({ modal: null, qt: { ...S.qt, dsc: { ...S.qt.dsc, [S.modal.pid]: empty ? undefined : dr } } })
+      return toast(empty ? 'Desconto/Acréscimo removido' : overAlcada(dr) ? 'Desconto enviado para aprovação' : 'Desconto/Acréscimo aplicado')
+    }
+    case 'csave':
+      set({ modal: null, qt: { ...S.qt, cond: { ...S.qt.cond, [S.modal.key]: S.modal.draft }, condOpen: { ...S.qt.condOpen, [S.modal.key]: true } } })
+      return toast('Condições comerciais salvas')
+    case 'noop': return
+  }
+})
+
+/* Campos de texto: atualizam o estado sem perder o foco */
+document.addEventListener('input', (e) => {
+  const el = e.target, d = el.dataset
+  if (d.search) { S.q = el.value; return render() }
+  if (d.cq) { S.qt = { ...S.qt, [d.cq]: d.cq === 'q' ? el.value : el.value.replace(/[^\d]/g, '') }; return render() }
+  if (d.popq !== undefined) { S.pop.q = el.value; return render() }
+  if (d.dfield !== undefined) {
+    let v = el.value
+    if (d.key === 'v') v = v.replace(/[^\d,]/g, '')
+    else { v = v.replace(/\D/g, '').slice(0, 8); v = v.replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2') }
+    S.modal.draft.list[+d.dfield][d.key] = v
+    return render()
+  }
+  if (d.dadd !== undefined) { S.modal.draft.add = el.value.replace(/[^\d,]/g, ''); return render() }
+  if (d.djust !== undefined) { S.modal.draft.just = el.value; return render() }
+  if (d.cf) { S.modal.draft[d.cf] = el.value.replace(/[^\d,.]/g, ''); return render() }
+})
+/* Popover de cupom fecha ao rolar a tabela ou a página */
+document.addEventListener('scroll', (e) => { if (performance.now() < ignoreScroll) return; if (S.pop && !(e.target.closest && e.target.closest('.Pop'))) set({ pop: null }) }, true)
+addEventListener('resize', () => { if (S.pop) set({ pop: null }) })
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return
+  if (S.pop || S.dd || S.fopen || S.menu !== null) return set({ pop: null, dd: null, fopen: false, menu: null })
+  if (S.modal || S.drawer) set({ modal: S.modal && S.modal.back ? S.modal.back : null, drawer: false })
+})
+
+render()
+</script>
+</body>
+</html>

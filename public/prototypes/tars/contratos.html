@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>TARS — Contratos (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ─── Tokens (variáveis do Figma: Design — TARS — V2) ─── */
+:root {
+  --primary: #ff8400;
+  --primary-soft: #ffc48a;
+  --secondary: #c3d600;
+  --tertiary: #6c6cff;
+  --danger: #e5352b;
+  --success: #3e9b4f;
+  --title: #1a1a1a;
+  --text: #313131;
+  --muted: #8a8a8a;
+  --faint: #b5b5b5;
+  --bg: #ffffff;
+  --bg-aux: #fafafa;
+  --bg-hover: #f4f4f4;
+  --neutral: #d9d9d9;
+  --border: #ececec;
+  --border-strong: #e2e2e2;
+  --shadow-btn: 0 0 4px 2px rgba(49, 49, 49, .08);
+  --font: 'Halvar Mittelschrift', 'Barlow', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+svg.i--sm { width: 14px; height: 14px; }
+svg.i--lg { width: 22px; height: 22px; }
+
+/* ─── Shell ─── */
+.App { display: flex; gap: 16px; padding: 16px; min-height: 100%; }
+.Side {
+  position: sticky; top: 16px; align-self: flex-start;
+  width: 262px; flex: none; height: calc(100vh - 32px);
+  display: flex; flex-direction: column;
+  background: var(--bg-aux); border: 1px solid var(--border);
+}
+.Side__Head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.Side__Logo { height: 28px; display: block; }
+.Side__Nav { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.Nav__Group { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0; text-align: left; font-size: 15px; color: var(--title); }
+.Nav__Group span { flex: 1; }
+.Nav__Group.is-open { font-weight: 600; }
+.Nav__Sub { display: flex; flex-direction: column; gap: 2px; padding: 6px 0 8px; }
+.Nav__Item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px; text-align: left; font-size: 15px; color: var(--title); }
+.Nav__Item:hover { background: #efefef; }
+.Nav__Item.is-active { background: #d9d9d9; }
+.Side__User { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--border); font-size: 11px; }
+.Avatar { width: 30px; height: 30px; display: grid; place-items: center; background: var(--tertiary); color: #fff; font-size: 11px; }
+.Side__User b { display: block; font-size: 11px; color: var(--title); }
+
+.Main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-aux); border: 1px solid var(--border); }
+.Head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 20px 32px 16px; border-bottom: 1px solid var(--border); }
+.Head__Burger { display: none; }
+.Crumbs { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--title); margin-bottom: 14px; }
+.Crumbs a { color: var(--faint); text-decoration: none; cursor: pointer; }
+.Crumbs svg { width: 12px; height: 12px; color: var(--faint); }
+.Head h1 { font-size: 24px; line-height: 28px; font-weight: 700; color: var(--title); }
+.Head__Actions { display: flex; gap: 16px; }
+.Body { flex: 1; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 16px; }
+.Foot { display: grid; place-items: center; padding: 14px; border-top: 1px solid var(--border); }
+.Foot img { height: 16px; }
+
+/* ─── Buttons ─── */
+.Btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 36px; padding: 0 16px; font-size: 15px; white-space: nowrap; background: var(--bg); color: var(--title); box-shadow: var(--shadow-btn); transition: background .15s, opacity .15s; }
+.Btn:hover { background: var(--bg-hover); }
+.Btn--primary { background: var(--primary); color: #fff; box-shadow: none; }
+.Btn--primary:hover { background: #f07a00; }
+.Btn--primary:disabled { background: var(--primary-soft); cursor: not-allowed; }
+.Btn--ghost { box-shadow: none; background: transparent; }
+.Btn--icon { width: 36px; padding: 0; }
+.Btn--block { width: 100%; }
+
+/* ─── Cards / Panels ─── */
+.Panel { background: var(--bg); border: 1px solid var(--border); padding: 16px; }
+.Panel__Head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; min-height: 36px; }
+.Panel__Title { font-size: 18px; line-height: 22px; font-weight: 500; color: var(--title); }
+.Sub { border: 1px solid var(--border); padding: 16px 12px; }
+.Sub + .Sub { margin-top: 16px; }
+.Sub__Title { font-size: 14px; font-weight: 600; color: var(--title); margin-bottom: 16px; }
+.Kicker { font-size: 11px; font-weight: 600; color: var(--tertiary); margin: 4px 0 12px; }
+.Divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+.Grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 16px; }
+.Grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.Field__L { display: block; font-size: 11px; color: var(--text); margin-bottom: 6px; }
+.Field__V { font-size: 14px; color: var(--title); }
+.Field__V--b { font-weight: 700; }
+
+/* ─── Badges ─── */
+.Tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; font-size: 11px; white-space: nowrap; color: #fff; }
+.Tag--lime { background: var(--secondary); }
+.Tag--orange { background: var(--primary); }
+.Tag--orange-soft { background: var(--primary-soft); }
+.Tag--lime-soft { background: #e3ec8f; }
+.Tag--red { background: var(--danger); }
+.Tag--outline { color: var(--text); border: 1px solid var(--border-strong); background: var(--bg); }
+
+/* ─── Inputs ─── */
+.Input { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 15px; color: var(--title); width: 100%; }
+.Input--muted { background: #f6f6f6; }
+.Input--disabled { background: #f6f6f6; color: var(--faint); }
+.Input input { border: 0; outline: 0; background: transparent; flex: 1; min-width: 0; }
+.Input input::placeholder, .Input .ph { color: var(--faint); }
+.Input .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.Req { color: var(--danger); margin-left: 2px; }
+.Hint { font-size: 11px; color: var(--text); margin-top: 8px; }
+.Dropdown { position: relative; }
+.Dropdown__Menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; background: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.12); border: 1px solid var(--border); }
+.Dropdown__Opt { display: block; width: 100%; text-align: left; padding: 10px 12px; font-size: 14px; color: var(--title); }
+.Dropdown__Opt small { display: block; font-size: 11px; color: var(--muted); }
+.Dropdown__Opt:hover { background: var(--bg-hover); }
+
+/* ─── Filter bar ─── */
+.Filters { display: grid; grid-template-columns: 1fr 40px 164px 164px 40px; border: 1px solid var(--border); background: var(--bg); }
+.Filters .f-dates { display: contents; }
+.Filters > *, .Filters .f-date { height: 40px; display: flex; align-items: center; padding: 0 12px; border-left: 1px solid var(--border); color: var(--faint); font-size: 15px; justify-content: space-between; }
+.Filters > *:first-child { border-left: 0; }
+.Filters .f-date { background: transparent; text-align: left; }
+.Filters .f-date .i { color: var(--title); }
+.Filters input { border: 0; outline: 0; width: 100%; background: transparent; }
+.Filters .ic { justify-content: center; padding: 0; color: var(--title); }
+
+/* ─── Tables ─── */
+.TableWrap { overflow-x: auto; background: var(--bg); border: 1px solid var(--border); }
+/* Toda listagem tem contorno — inclusive as que ficam dentro de painéis */
+.TableWrap--bare { border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 400; font-size: 15px; color: var(--title); padding: 12px 12px; background: var(--bg-aux); border-bottom: 1px solid var(--border); white-space: nowrap; }
+th .sort { display: inline-flex; align-items: center; gap: 6px; }
+td { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--title); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+.T--sm th { font-size: 11px; background: var(--bg-aux); }
+tr.is-click { cursor: pointer; }
+tr.is-click:hover td { background: #fbfbfb; }
+tr.is-off td { color: var(--faint); }
+tr.is-off .Tag { opacity: .6; }
+.Radio { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--border-strong); display: inline-grid; place-items: center; }
+.Radio.is-on { border: 5px solid var(--primary); }
+.Kebab { width: 32px; height: 32px; display: grid; place-items: center; }
+.Menu { position: absolute; right: 8px; top: 40px; z-index: 10; background: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+.Menu button { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 15px; white-space: nowrap; }
+.Menu button:hover { background: var(--bg-hover); }
+.Link { color: var(--tertiary); font-size: 11px; display: block; margin-top: 2px; }
+
+/* ─── Pagination ─── */
+.Pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; }
+.Pager__Size { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--title); }
+.Pager__Size .Input { width: 72px; justify-content: space-between; }
+.Pager__Pages { display: flex; align-items: center; gap: 4px; }
+.Pager__Pages button { min-width: 36px; height: 36px; display: grid; place-items: center; font-size: 15px; color: var(--title); }
+.Pager__Pages button.is-on { background: var(--bg); box-shadow: var(--shadow-btn); }
+.Pager__Pages button.is-dim { color: var(--faint); }
+
+/* ─── Stepper ─── */
+.Steps { display: flex; align-items: center; gap: 8px; padding: 8px 16px 0; }
+.Step { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.Step__N { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border-strong); background: var(--bg); color: var(--title); font-size: 11px; }
+.Step.is-current { color: var(--title); font-weight: 700; }
+.Step.is-current .Step__N { background: var(--primary); border-color: var(--primary); color: #fff; }
+.Step.is-done { color: var(--success); }
+.Step.is-done .Step__N { background: #eaf6ec; border-color: var(--success); color: var(--success); }
+.Steps__Line { flex: 1; height: 1px; background: var(--neutral); min-width: 16px; }
+
+/* ─── Empty state ─── */
+.Empty { display: grid; place-items: center; text-align: center; gap: 14px; padding: 120px 24px; color: var(--title); font-size: 15px; }
+.Empty__Ic { width: 40px; height: 40px; display: grid; place-items: center; background: var(--bg-hover); }
+.Empty--dash { border: 1px dashed var(--border-strong); padding: 80px 24px; }
+.Empty b { font-size: 16px; }
+
+/* ─── Contract summary (Exibição) ─── */
+.Summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; padding: 18px 16px; background: var(--bg); border-left: 3px solid var(--primary); }
+/* Tabs: fio cinza contínuo na base; o destaque da tab ativa fica por cima do fio */
+.Tabs { --tab-line: #d0d0d0; display: flex; gap: 0; box-shadow: inset 0 -1px 0 var(--tab-line); overflow-x: auto; scrollbar-width: none; }
+html[data-theme="dark"] .Tabs { --tab-line: #6a6a6a; }
+.Tabs::-webkit-scrollbar { display: none; }
+.Tab { padding: 12px 16px; font-size: 15px; color: var(--title); border-bottom: 3px solid transparent; white-space: nowrap; }
+.Tab.is-on { font-weight: 600; border-bottom-color: var(--primary); }
+.Tabs--inner .Tab { padding: 10px 16px; }
+.Party { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.Party .Sub + .Sub { margin-top: 0; }
+.Coupon { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 6px; }
+
+/* ─── 12-month cost ─── */
+.Months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 4px; }
+.Month { border: 1px solid var(--border-strong); padding: 10px 8px; font-size: 11px; }
+.Month b { display: block; margin-bottom: 4px; }
+.Total { display: flex; justify-content: space-between; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); font-size: 15px; color: var(--title); }
+
+/* ─── Minuta document ─── */
+.Doc { background: #ececec; padding: 32px 16px; display: grid; gap: 24px; justify-items: center; }
+.Sheet { width: 100%; max-width: 720px; background: #fff; padding: 40px 48px 28px; box-shadow: 0 2px 10px rgba(0,0,0,.08); font-size: 11px; line-height: 1.55; }
+.Sheet__Bar { background: #313131; color: #fff; text-align: center; font-size: 10px; font-weight: 700; padding: 8px; letter-spacing: .02em; }
+.Sheet__Sub { display: table; margin: 14px auto 20px; padding: 6px 12px; border: 1px solid #d5d5d5; font-size: 10px; }
+.Sheet h3 { color: var(--primary); font-size: 12px; margin: 18px 0 8px; }
+.Sheet .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; background: #f7f7f7; padding: 8px 10px; }
+.Sheet p { margin-bottom: 6px; }
+.Sheet__Foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 10px; border-top: 1px solid #eee; font-weight: 700; color: var(--primary); font-size: 10px; }
+.Gap { display: inline-block; min-width: 36px; height: 13px; background: #ffe7cc; vertical-align: middle; }
+.Clause { border: 1px solid var(--border); background: var(--bg); padding: 14px 16px; }
+.Clause + .Clause { margin-top: 10px; }
+.Clause h4 { font-size: 14px; color: var(--title); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.Clause p { font-size: 13px; }
+
+/* ─── Filter panel ─── */
+.FilterWrap { position: relative; }
+.Filters .ic.is-on { color: var(--primary); }
+.Filters .ic { position: relative; }
+.Filters .ic .dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+.FPanel { position: absolute; z-index: 15; right: 0; top: calc(100% + 4px); width: 224px; background: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+.FPanel__G { border-bottom: 1px solid var(--border); }
+.FPanel__L { display: block; padding: 10px 12px; font-size: 11px; font-weight: 700; color: var(--title); border-bottom: 1px solid var(--border); }
+.FPanel__S { padding: 12px; position: relative; }
+.FPanel__S .Input { height: 36px; }
+/* Lista do select: sobrepõe o painel (não empurra os outros filtros) */
+.FPanel__Opts { position: absolute; z-index: 30; left: 12px; right: 12px; top: calc(100% - 12px); background: var(--bg); border: 1px solid var(--border); border-top: 0; box-shadow: 0 6px 16px rgba(0,0,0,.14); max-height: 180px; overflow-y: auto; }
+.FPanel__Opts button { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 8px 12px; font-size: 13px; color: var(--title); }
+.FPanel__Opts button:hover { background: var(--bg-hover); }
+.FPanel__Clear { display: block; width: calc(100% - 24px); margin: 12px; height: 24px; font-size: 11px; color: var(--title); border: 1px solid var(--border-strong); }
+.FPanel__Clear:hover { background: var(--bg-hover); }
+.Count { font-size: 13px; color: var(--muted); }
+.EmptyRow td { text-align: center; color: var(--muted); padding: 32px; }
+
+/* ─── Nova minuta · construção ─── */
+.Info { display: flex; gap: 10px; padding: 16px; background: #eaf1fd; color: #2563eb; font-size: 14px; line-height: 1.6; }
+.Info svg { margin-top: 3px; }
+.ActBar { display: flex; flex-wrap: wrap; gap: 8px; }
+.ActBar button { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; font-size: 15px; color: var(--title); }
+.ActBar button:hover { background: var(--bg-hover); }
+.Block { background: var(--bg); border: 1px solid var(--border); }
+.Block__Head { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 16px 8px; font-size: 18px; color: var(--title); text-align: left; }
+.Block__Body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 8px 16px 24px; align-items: start; }
+.Block.is-closed .Block__Body { display: none; }
+.Block.is-closed .Block__Head { padding-bottom: 14px; }
+.MForm { display: grid; gap: 18px 16px; grid-template-columns: 1fr 1fr; }
+.MForm > .full { grid-column: 1 / -1; }
+.MForm--city { grid-template-columns: 1fr 118px; }
+.MLabel { display: block; font-size: 11px; color: var(--title); margin-bottom: 12px; }
+.MInput { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg); font-size: 15px; color: var(--title); outline: 0; }
+.MInput::placeholder { color: #c4c4c4; }
+.MInput:focus, .MText:focus { border-color: var(--primary); }
+.MText { width: 100%; min-height: 96px; padding: 8px 12px; border: 1px solid var(--border); background: var(--bg); font-size: 16px; line-height: 1.5; color: var(--title); resize: vertical; outline: 0; }
+.MHint { font-size: 11px; color: var(--title); margin-top: 10px; }
+.Appl { background: var(--bg-aux); border: 1px solid var(--border); padding: 16px; }
+.Appl h5 { font-size: 15px; color: var(--title); margin-bottom: 12px; }
+.Appl__Check { display: grid; grid-template-columns: 18px 1fr; gap: 4px 10px; align-items: center; background: var(--bg); padding: 8px 0; margin-bottom: 16px; text-align: left; width: 100%; }
+.Appl__Check b { font-weight: 600; color: var(--title); font-size: 15px; }
+.Appl__Check span:last-child { grid-column: 2; font-size: 15px; color: var(--title); }
+.Box { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border-strong); display: grid; place-items: center; background: var(--bg); }
+.Box.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.Box svg { width: 12px; height: 12px; stroke-width: 3; }
+.Prev { border: 1px solid var(--border); padding: 16px; }
+.Prev__T { font-size: 15px; font-weight: 600; color: var(--title); margin-bottom: 10px; }
+.Prev__H { font-size: 11px; color: var(--title); margin-bottom: 18px; }
+.Sec { display: flex; gap: 28px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--primary); color: var(--primary); font-size: 15px; font-weight: 600; }
+.Lines { background: #f2f2f2; padding: 8px; font-size: 11px; line-height: 1.6; color: var(--title); display: grid; gap: 4px; }
+.Lines b { font-weight: 700; }
+.Lines .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.Lines .r3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; }
+.Lines--bold { font-weight: 700; }
+.Gap2 { display: inline-block; width: 36px; height: 14px; border: 1px dashed #3b82f6; vertical-align: middle; }
+.Var { padding: 0 3px; background: #e6efff; border: 1px dashed #93b4f5; cursor: grab; }
+.Prev__Note { font-size: 11px; color: var(--title); margin-top: 12px; line-height: 1.6; }
+
+/* ─── Nova minuta · exibição (folhas A4) ─── */
+.DocMeta { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; color: var(--title); }
+.DocMeta b.warn { color: var(--primary); }
+.Sheets { background: #f2f2f2; padding: 24px 16px; display: grid; gap: 24px; justify-items: center; }
+.A4 { width: 100%; max-width: 794px; min-height: 1123px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 49px 73px 33px; display: flex; flex-direction: column; font-size: 11px; line-height: 1.4; color: var(--title); }
+.A4__Head { display: flex; align-items: center; gap: 16px; }
+.A4__Head .arr { width: 10px; height: 36px; color: var(--primary); }
+.A4__Bar { flex: 1; background: #313131; color: #fff; border-radius: 4px; text-align: center; font-size: 11px; font-weight: 700; padding: 10px; }
+.A4__Stack { width: 17px; height: 36px; background: repeating-linear-gradient(#f5b77a 0 1px, transparent 1px 4px); }
+.A4__Body { flex: 1; padding-top: 24px; }
+.A4__Sub { display: table; margin: 0 auto 6px; padding: 6px 32px; border: 1px solid #d5d5d5; border-radius: 3px; font-size: 11px; }
+.A4 .Sec { margin: 20px 0 6px; font-size: 15px; }
+.A4 .Lines { gap: 4px; padding: 6px 4px; }
+.A4 p.par { margin: 12px 0 0; }
+.A4__Foot { display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 11px; }
+.A4__Foot .logo { font-weight: 800; letter-spacing: .02em; color: var(--title); font-size: 12px; }
+.A4__Foot .logo i { font-style: normal; color: var(--primary); }
+.A4__Foot .ln { flex: 1; height: 1px; background: var(--primary); }
+
+/* ─── Confirm modal ─── */
+.Confirm { text-align: center; padding: 20px 16px 24px; }
+.Confirm__Ic { color: #2563eb; display: inline-grid; margin-bottom: 12px; }
+.Confirm__Ic svg { width: 30px; height: 30px; }
+.Confirm b { display: block; font-size: 16px; color: var(--title); margin-bottom: 12px; }
+.Confirm p { font-size: 14px; line-height: 1.6; }
+.Modal__Foot--line { border-top: 1px solid var(--border); padding-top: 16px; }
+.Modal__Foot--end { justify-content: flex-end; }
+.Modal__Foot--end .Btn { flex: none; }
+.MSec { border: 1px solid var(--border); padding: 12px; }
+.MSec + .MSec { margin-top: 12px; }
+.MSec h4 { font-size: 15px; font-weight: 600; color: var(--title); margin-bottom: 16px; }
+.MGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.MGrid .s2 { grid-column: span 2; }
+.Add { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; font-size: 15px; color: var(--title); }
+
+/* ─── Product detail list ─── */
+.Detail h4 { color: var(--primary); font-weight: 500; font-size: 15px; margin-bottom: 10px; }
+.Detail section { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.Detail section:last-child { border-bottom: 0; }
+.Row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; color: var(--title); padding: 4px 0; }
+.Row em { font-style: normal; color: var(--secondary); font-weight: 600; margin-right: 6px; }
+.Row small { display: block; text-align: right; font-size: 11px; color: var(--text); }
+
+/* ─── Modal / drawer / toast ─── */
+.Scrim { position: fixed; inset: 0; z-index: 50; background: rgba(20, 20, 20, .45); display: grid; place-items: center; padding: 24px; animation: fade .18s ease; }
+.Modal { width: min(820px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; background: var(--bg); animation: rise .22s ease; }
+.Modal--sm { width: min(357px, 100%); }
+.Modal__Head { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px; border-bottom: 1px solid var(--border); background: var(--bg-aux); font-size: 18px; font-weight: 700; color: var(--title); }
+.Modal__Body { padding: 16px; }
+.Modal__Foot { display: flex; gap: 12px; padding: 0 16px 16px; }
+.Modal__Foot .Btn { flex: 1; }
+.Drawer { position: fixed; inset: 0; z-index: 40; background: rgba(20,20,20,.4); animation: fade .18s ease; }
+.Drawer .Side { position: absolute; top: 0; left: 0; height: 100%; animation: slide .22s ease; }
+.Toast { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--title); color: #fff; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.2); animation: rise .22s ease; white-space: nowrap; }
+.Toast svg { color: var(--secondary); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.Toast { animation-name: toast; }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes slide { from { transform: translateX(-100%); } }
+
+/* ─── Collapsed sidebar (desktop «) ─── */
+.App.is-slim .Side { width: 64px; }
+.App.is-slim .Side__Logo, .App.is-slim .Nav__Group span, .App.is-slim .Nav__Group .chev, .App.is-slim .Nav__Sub, .App.is-slim .Side__User div { display: none; }
+.App.is-slim .Side__Head { justify-content: center; }
+.App.is-slim .Side__Head .collapse { transform: rotate(180deg); }
+/* Recolhido: o ícone do módulo em uso fica preenchido de cinza (mesmo tom do item ativo) */
+.App.is-slim .Side__Nav { padding: 12px 10px; align-items: center; }
+.App.is-slim .Nav__Group { width: 40px; height: 40px; padding: 0; justify-content: center; }
+.App.is-slim .Nav__Group:hover { background: #efefef; }
+.App.is-slim .Nav__Group.is-current { background: #d9d9d9; }
+
+/* ─── Tablet (frame 744) ─── */
+@media (max-width: 1100px) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  .App { padding: 16px; }
+  .App > .Side { display: none; }
+  .Head { flex-wrap: wrap; align-items: flex-end; padding: 20px 16px 16px; }
+  .Head__Burger { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 16px; }
+  .Crumbs { margin-bottom: 14px; }
+  .Body { padding: 16px; }
+  .Filters { grid-template-columns: 1fr 40px 164px 164px 40px; }
+  .Summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .Grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .Party { grid-template-columns: 1fr; }
+  .Months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .Step__T--long { display: none; }
+  .Block__Body { grid-template-columns: 1fr; }
+  .A4 { padding: 40px 40px 28px; }
+}
+
+/* ─── Mobile (frame 390) ─── */
+@media (max-width: 600px) {
+  .App { padding: 0; }
+  .Main { border: 0; }
+  .Head { padding: 20px 16px 16px; display: grid; grid-template-columns: 1fr auto; align-items: end; position: sticky; top: 0; z-index: 25; background: var(--bg-aux); }
+  .Head__Top { display: contents; }
+  .Head__Top > div { grid-column: 1 / -1; flex-direction: column; align-items: flex-start !important; }
+  .Head__Burger { display: grid; margin-bottom: 18px; }
+  .Head h1 { align-self: center; }
+  .Crumbs { margin-bottom: 14px; }
+  .Head__Actions { gap: 8px; }
+  .Head__Actions .Btn:not(.Btn--keep) { width: 36px; padding: 0; }
+  .Head__Actions .Btn:not(.Btn--keep) .t { display: none; }
+  .Body { padding: 16px; }
+  /* Figma mobile: busca + ícones numa caixa; De e Até em dois campos iguais abaixo */
+  .Filters { grid-template-columns: 1fr 40px 40px; border: 0; background: transparent; row-gap: 8px; }
+  .Filters > *:not(.f-dates) { background: var(--bg); border: 1px solid var(--border); border-left-width: 0; }
+  .Filters > *:first-child { border-left-width: 1px; }
+  .Filters .f-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; grid-row: 2; grid-column: 1 / -1; padding: 0; height: auto; border: 0; }
+  .Filters .f-date { background: var(--bg); border: 1px solid var(--border); min-width: 0; }
+  .Pager { justify-content: center; }
+  .Pager__Size, .Pager__Pages .edge { display: none; }
+  .Summary, .Grid, .Grid--2 { grid-template-columns: 1fr; }
+  .Summary { grid-template-columns: 1fr 1fr; }
+  .Steps { padding: 4px 0 0; }
+  .Step__T { display: none; }
+  .Panel { padding: 12px 8px; }
+  .Panel__Head .Btn .t { display: none; }
+  .Panel__Head .Btn { width: 36px; padding: 0; }
+  .Months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .FPanel { left: 0; width: auto; }
+  .MForm, .MForm--city, .MGrid { grid-template-columns: 1fr; }
+  .MGrid .s2 { grid-column: auto; }
+  .Block__Body { padding: 8px 8px 16px; }
+  .Lines .r2, .Lines .r3 { grid-template-columns: 1fr; }
+  .Sec { gap: 14px; }
+  .DocMeta { flex-direction: column; gap: 6px; }
+  .Sheets { padding: 12px 0; }
+  .A4 { min-height: 0; padding: 24px 16px 20px; }
+  .A4__Head { gap: 8px; }
+  .A4__Bar { font-size: 9px; padding: 8px; }
+  .A4__Body { padding-bottom: 24px; }
+  .Scrim { padding: 0; align-items: end; }
+  .Modal { max-height: 92vh; width: 100%; }
+  .Modal--sm { width: calc(100% - 32px); margin: 0 auto 16px; }
+}
+
+/* ═══ Date picker ═══ */
+.DP { position: fixed; z-index: 70; width: 280px; padding: 12px; background: var(--bg); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.16); animation: fade .12s ease; }
+.DP__Head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.DP__Title { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--title); }
+.DP__Title:hover { background: var(--bg-hover); }
+.DP__Years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px 0; }
+.DP__Y { height: 44px; font-size: 14px; color: var(--title); }
+.DP__Y:hover:not(.is-sel) { background: var(--bg-hover); }
+.DP__Y.is-today { box-shadow: inset 0 0 0 1px var(--primary); color: var(--primary); font-weight: 600; }
+.DP__Y.is-sel { background: var(--primary); color: #fff; font-weight: 600; box-shadow: none; }
+.DP__Nav { width: 32px; height: 32px; display: grid; place-items: center; color: var(--title); }
+.DP__Nav:hover { background: var(--bg-hover); }
+.DP__Week, .DP__Days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.DP__Week span { height: 28px; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.DP__D { height: 36px; display: grid; place-items: center; font-size: 14px; color: var(--title); }
+.DP__D:hover:not(:disabled):not(.is-sel) { background: var(--bg-hover); }
+.DP__D.is-off { color: var(--faint); }
+.DP__D.is-today { box-shadow: inset 0 0 0 1px var(--primary); color: var(--primary); font-weight: 600; }
+.DP__D.is-sel { background: var(--primary); color: #fff; font-weight: 600; box-shadow: none; }
+.DP__D:disabled { color: var(--faint); opacity: .45; cursor: not-allowed; }
+.DP__D:focus-visible, .DP__Nav:focus-visible, .DP__Foot button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.DP__Foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.DP__Foot button { height: 32px; padding: 0 10px; font-size: 14px; color: var(--primary); font-weight: 500; }
+.DP__Foot button:disabled { color: var(--faint); cursor: not-allowed; }
+.DP__Foot button:hover:not(:disabled) { background: var(--bg-hover); }
+/* Campos de data que abrem o picker */
+.Filters .f-date.has-v span { color: var(--title); }
+.DField { text-align: left; cursor: pointer; }
+.DField .x { display: grid; place-items: center; color: var(--muted); }
+.Inp2 [data-dp] { display: grid; place-items: center; color: var(--title); }
+html[data-theme="dark"] .DP { box-shadow: 0 8px 24px rgba(0,0,0,.5); border-color: #666; }
+/* ═══ Header e footer fixos: só o miolo da tela rola ═══ */
+html, body, #app { height: 100%; overflow: hidden; }
+.App { height: 100%; min-height: 0; }
+.App > .Side { position: static; align-self: stretch; height: auto; }
+.Main { min-height: 0; overflow: hidden; }
+.Scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; }
+.Scroll > .Head { position: sticky; top: 0; z-index: 25; background: var(--bg-aux); }
+.Foot { flex: none; }
+/* ═══ fim: layout fixo ═══ */
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="theme-dark">
+/* ═══ Tema escuro (simulação · layout dark do Figma) ═══ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --primary-soft: #7a4510;
+  --title: #ffffff;
+  --text: #f2f2f2;
+  --muted: #a3a3a3;
+  --faint: #7a7a7a;
+  --bg: #1a1a1a;
+  --bg-aux: #313131;
+  --bg-hover: #2a2a2a;
+  --neutral: #3d3d3d;
+  --border: #4d4d4d;
+  --border-strong: #666666;
+  --shadow-btn: inset 0 0 0 1px #8a8a8a;
+}
+html[data-theme="dark"] body { background: #1a1a1a; }
+html[data-theme="dark"] .Side { background: #313131; border-color: #666; }
+html[data-theme="dark"] .Side .Nav__Item:hover, html[data-theme="dark"] .App.is-slim .Side .Nav__Group:hover { background: #3a3a3a; }
+html[data-theme="dark"] .Side .Nav__Item.is-active, html[data-theme="dark"] .App.is-slim .Side .Nav__Group.is-current { background: #4a4a4a; }
+html[data-theme="dark"] .Main { background: #313131; border-color: #666; }
+html[data-theme="dark"] .Head { border-bottom-color: #666; }
+html[data-theme="dark"] .Btn--primary, html[data-theme="dark"] .Btn--danger { box-shadow: none; color: #fff; }
+html[data-theme="dark"] .Btn--lime { color: #1a1a1a; }
+html[data-theme="dark"] .Btn--primary:disabled { background: rgba(255,132,0,.45); color: rgba(255,255,255,.85); }
+html[data-theme="dark"] .Tag--lime, html[data-theme="dark"] .Tag--lime-soft { color: #1a1a1a; }
+html[data-theme="dark"] img[src$="tars-logo.svg"] { content: url(/brand/tars-logo-dark.svg); }
+html[data-theme="dark"] .Scrim { background: rgba(0,0,0,.6); }
+html[data-theme="dark"] .A4, html[data-theme="dark"] .Sheet {
+  --title: #1a1a1a; --text: #313131; --muted: #8a8a8a; --faint: #b5b5b5; --bg: #fff; --bg-aux: #fafafa; --border: #ececec; --border-strong: #e2e2e2;
+}
+html[data-theme="dark"] .Sheets { background: #262626; }
+html[data-theme="dark"] input, html[data-theme="dark"] textarea { color: var(--title); }
+html, body, .Side, .Main, .Panel, .Input, .Btn, .Head { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+html[data-theme="dark"] .Nav__Item:hover { background: #2a2a2a; }
+html[data-theme="dark"] .Nav__Item.is-active { background: #3d3d3d; }
+html[data-theme="dark"] .Input--muted { background: #313131; }
+html[data-theme="dark"] .Input--disabled { background: #313131; }
+html[data-theme="dark"] tr.is-click:hover td { background: #313131; }
+html[data-theme="dark"] .Step.is-done .Step__N { background: rgba(62,155,79,.18); }
+html[data-theme="dark"] .Doc { background: #3a3a3a; }
+html[data-theme="dark"] .Gap { background: rgba(255,132,0,.2); }
+html[data-theme="dark"] .Info { background: rgba(108,108,255,.18); }
+html[data-theme="dark"] .Lines { background: #262626; }
+html[data-theme="dark"] .Var { background: rgba(108,108,255,.18); }
+html[data-theme="dark"] .Toast { background: #f2f2f2; color: #1a1a1a; }
+html[data-theme="dark"] .App.is-slim .Nav__Group:hover { background: #2a2a2a; }
+html[data-theme="dark"] .App.is-slim .Nav__Group.is-current { background: #3d3d3d; }
+</style>
+<script id="theme-js">
+/* Tema: ?theme=dark na URL ou postMessage({type:'tars-theme', theme}) da página do case */
+(function () {
+  var apply = function (t) { document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light' }
+  apply(new URLSearchParams(location.search).get('theme'))
+  addEventListener('message', function (e) {
+    if (e.origin === location.origin && e.data && e.data.type === 'tars-theme') apply(e.data.theme)
+  })
+})()
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Ícones -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevs-l" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></symbol>
+    <symbol id="i-chevs-r" viewBox="0 0 24 24"><path d="m6 17 5-5-5-5M13 17l5-5-5-5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="1"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13M6 10l6 6 6-6M4 21h16"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h10M4 12h16M4 19h10"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="i-minus-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M8 17v-4M12 17V8M16 17v-6"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+    <symbol id="i-doc-edit" viewBox="0 0 24 24"><path d="M12 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8l6 6v3"/><path d="M8 13h4M8 17h2"/><path d="M18.4 14.6a1.5 1.5 0 0 1 2 2L16 21l-3 1 1-3Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="1"/><path d="M4 16V4a1 1 0 0 1 1-1h11"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h11M3 12h7M3 18h11"/><circle cx="18" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+    <symbol id="i-label" viewBox="0 0 24 24"><path d="M5 21V8l7-5 7 5v13Z"/><circle cx="12" cy="9" r="1.2"/></symbol>
+    <symbol id="i-arrows-v" viewBox="0 0 10 36"><path d="M5 2v32M1.5 5.5 5 2l3.5 3.5M1.5 30.5 5 34l3.5-3.5"/></symbol>
+    <symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  </defs>
+</svg>
+
+<script id="dp-js">
+/* ═══ Date picker compartilhado ═══
+   Qualquer elemento com data-dp="chave" abre o calendário.
+   Opcionais: data-dp-val (valor atual dd/mm/aaaa) e data-dp-min (data mínima).
+   Ao escolher: window.onDatePick(chave, valor) trata no app; se não tratar,
+   o valor fica em DP.vals e a tela é redesenhada (render global de cada protótipo). */
+const DP = (() => {
+  const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+  const TODAY = new Date(2026, 11, 14)
+  const vals = {}
+  let st = null // { key, anchor, y, m, sel, min }
+  const pad = (n) => String(n).padStart(2, '0')
+  const fmt = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`
+  const parse = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null }
+  const same = (a, b) => a && b && a.getTime() === b.getTime()
+  const sv = (d, n) => `<svg class="i i--sm"><use href="#i-${n}"/></svg>`
+
+  function html() {
+    if (st.years) {
+      const y0 = st.y - (st.y % 12)
+      return `
+      <div class="DP__Head">
+        <button class="DP__Nav" data-dpnav="-12" aria-label="Anos anteriores">${sv(0, 'chev-l')}</button>
+        <button class="DP__Title" data-dpyears aria-label="Voltar aos dias">${y0} – ${y0 + 11}</button>
+        <button class="DP__Nav" data-dpnav="12" aria-label="Próximos anos">${sv(0, 'chev-r')}</button>
+      </div>
+      <div class="DP__Years">${Array.from({ length: 12 }, (_, i) => y0 + i).map((y) => `<button class="DP__Y ${y === st.y ? 'is-sel' : ''} ${y === TODAY.getFullYear() ? 'is-today' : ''}" data-dpyear="${y}">${y}</button>`).join('')}</div>`
+    }
+    const first = new Date(st.y, st.m, 1)
+    const start = new Date(st.y, st.m, 1 - first.getDay())
+    const days = Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))
+    return `
+      <div class="DP__Head">
+        <button class="DP__Nav" data-dpnav="-1" aria-label="Mês anterior">${sv(0, 'chev-l')}</button>
+        <button class="DP__Title" data-dpyears aria-live="polite" aria-label="${MONTHS[st.m]} ${st.y}, escolher ano">${MONTHS[st.m]} ${st.y}${sv(0, 'chev-d')}</button>
+        <button class="DP__Nav" data-dpnav="1" aria-label="Próximo mês">${sv(0, 'chev-r')}</button>
+      </div>
+      <div class="DP__Week">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((w) => `<span>${w}</span>`).join('')}</div>
+      <div class="DP__Days" role="grid">${days.map((d) => {
+        const off = d.getMonth() !== st.m, dis = st.min && d < st.min
+        return `<button class="DP__D ${off ? 'is-off' : ''} ${same(d, TODAY) ? 'is-today' : ''} ${same(d, st.sel) ? 'is-sel' : ''}" data-dpday="${fmt(d)}" ${dis ? 'disabled' : ''} aria-label="${fmt(d)}" aria-pressed="${same(d, st.sel)}">${d.getDate()}</button>`
+      }).join('')}</div>
+      <div class="DP__Foot"><button data-dpday="" ${st.sel ? '' : 'disabled'}>Limpar</button><button data-dpday="${fmt(TODAY)}" ${st.min && TODAY < st.min ? 'disabled' : ''}>Hoje</button></div>`
+  }
+  function place(el) {
+    const a0 = document.querySelector(`[data-dp="${st.key}"]`) || st.anchor
+    const a = a0.closest('.Inp2, .DateInp') || a0
+    const r = a.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight
+    let top = r.bottom + 4
+    if (top + h > innerHeight - 8 && r.top - h - 4 > 8) top = r.top - h - 4
+    const left = Math.max(8, Math.min(r.left, innerWidth - w - 8))
+    Object.assign(el.style, { top: `${Math.max(8, top)}px`, left: `${left}px` })
+  }
+  function draw() {
+    let el = document.getElementById('dp')
+    if (!st) { if (el) el.remove(); document.querySelectorAll('[data-dp].is-dp').forEach((x) => x.classList.remove('is-dp')); return }
+    if (!el) {
+      el = document.createElement('div')
+      el.id = 'dp'; el.className = 'DP'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Escolher data')
+      document.body.appendChild(el)
+      el.addEventListener('click', onPick)
+    }
+    el.innerHTML = html()
+    place(el)
+  }
+  function open(a) {
+    const key = a.dataset.dp
+    if (st && st.key === key) return close()
+    const sel = parse(a.dataset.dpVal ?? vals[key]), base = sel || TODAY
+    st = { key, anchor: a, y: base.getFullYear(), m: base.getMonth(), sel, min: parse(a.dataset.dpMin) }
+    draw()
+    const btn = document.querySelector('#dp .is-sel') || document.querySelector('#dp .is-today') || document.querySelector('#dp .DP__D:not([disabled])')
+    if (btn) btn.focus({ preventScroll: true })
+  }
+  function close() { st = null; draw() }
+  function onPick(e) {
+    e.stopPropagation()
+    const t = e.target.closest('[data-dpnav],[data-dpday],[data-dpyears],[data-dpyear]')
+    if (!t) return
+    if (t.dataset.dpyears !== undefined) { st.years = !st.years; return draw() }
+    if (t.dataset.dpyear) { st.y = +t.dataset.dpyear; st.years = false; return draw() }
+    if (t.dataset.dpnav && st.years) { st.y += +t.dataset.dpnav; return draw() }
+    if (t.dataset.dpnav) { const d = new Date(st.y, st.m + +t.dataset.dpnav, 1); st.y = d.getFullYear(); st.m = d.getMonth(); return draw() }
+    const v = t.dataset.dpday, key = st.key
+    close()
+    const handled = typeof window.onDatePick === 'function' && window.onDatePick(key, v)
+    if (!handled) { vals[key] = v; if (typeof render === 'function') render() }
+  }
+  /* Abre antes do clique chegar ao app (fase de captura) */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-dp]')
+    if (a && !a.disabled && !e.target.closest('[data-clear]')) { e.stopPropagation(); e.preventDefault(); return open(a) }
+    if (st && !e.target.closest('#dp')) close()
+  }, true)
+  document.addEventListener('keydown', (e) => { if (st && e.key === 'Escape') { e.stopPropagation(); close() } }, true)
+  document.addEventListener('scroll', (e) => { if (st && !(e.target.closest && e.target.closest('#dp'))) close() }, true)
+  addEventListener('resize', () => st && close())
+  return { vals, get: (k, fb = '') => vals[k] ?? fb, isOpen: (k) => !!st && st.key === k }
+})()
+</script>
+<script>
+/* A rolagem acontece no miolo (.Scroll), não na janela */
+window.scrollTo = (x, y) => { const sc = document.querySelector('.Scroll'); if (sc) sc.scrollTop = typeof y === 'number' ? y : (x && x.top) || 0 }
+/* ════════════════════════════════════════════════════════════════
+   TARS · Módulo de Contratos — protótipo navegável
+   Fluxos: Contratos (listagem → exibição → abas → minuta)
+           Motor de move-in → Novo contrato (4 passos) → contrato gerado
+   ════════════════════════════════════════════════════════════════ */
+const LOGO = '/brand/tars-logo.svg'
+const ic = (n, c = '') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`
+
+/* ─── Dados ─── */
+const STATES = {
+  'Novo': 'outline', 'Pré-Move-in': 'lime', 'Move-in': 'lime', 'Em aviso de move-out': 'orange',
+  'Em encerramento': 'orange', 'Interrompido': 'red', 'Em andamento': 'orange', 'Ativo': 'lime',
+}
+const tag = (t, kind) => `<span class="Tag Tag--${kind || STATES[t] || 'outline'}">${t}</span>`
+
+const CONTRACTS = [
+  { id: 'CTR-10428', loc: 'Marina Alves Comércio Ltda', doc: '132.234.897-56', prod: 'BX-0890 · Box P (2 m²)', mod: 'Self Storage', un: 'Pinheiros', date: '22/07/2026', st: 'Novo' },
+  { id: 'CTR-10417', loc: 'João da Silva', doc: '132.234.897-56', prod: 'BX-0890 · Box P (2 m²)', mod: 'Self Storage', un: 'Moema', date: '22/07/2026', st: 'Pré-Move-in' },
+  { id: 'CTR-10456', loc: 'Studio Planta Arquitetura Ltda', doc: '132.234.897-56', prod: 'GL-2210 · Galpão 50 m²', mod: 'Galpão Flexível', un: 'Barra Funda', date: '22/07/2026', st: 'Move-in' },
+  { id: 'CTR-10431', loc: 'Hub Container Logística Ltda', doc: '132.234.897-56', prod: 'GL-2210 · Galpão 50 m²', mod: 'Galpão Flexível', un: 'Lapa', date: '22/07/2026', st: 'Em aviso de move-out' },
+  { id: 'CTR-10402', loc: 'Transportadora Rota Sul Ltda', doc: '132.234.897-56', prod: 'BX-0890 · Box P (2 m²)', mod: 'Self Storage', un: 'Vila Olímpia', date: '22/07/2026', st: 'Em encerramento' },
+  { id: 'CTR-10399', loc: 'Transportadora Rota Sul Ltda', doc: '132.234.897-56', prod: 'BX-0890 · Box P (2 m²)', mod: 'Self Storage', un: 'Vila Olímpia', date: '21/07/2026', st: 'Em encerramento' },
+  { id: 'CTR-10391', loc: 'Studio Prisma Arquitetura', doc: '132.234.897-56', prod: 'BX-1120 · Box M (5 m²)', mod: 'Self Storage', un: 'Lapa', date: '20/07/2026', st: 'Move-in' },
+]
+
+const MOVEINS = [
+  { loc: 'Studio Prisma Arquitetura', orig: 'CRM', ini: '11/10/2026', prev: '14/10/2026', un: 'Lapa', step: 'Orçamentos e produtos', st: 'Interrompido' },
+  { loc: 'Marina Alves Comércio Ltda', orig: 'Manual', ini: '02/10/2026', prev: '14/10/2026', un: 'Pinheiros', step: 'Seguro e faturamento', st: 'Em andamento' },
+  { loc: 'Studio Prisma Arquitetura', orig: 'CRM', ini: '03/10/2026', prev: '18/10/2026', un: 'Barra Funda', step: 'Orçamentos e produtos', st: 'Em andamento' },
+  { loc: 'Studio Prisma Arquitetura Ltda', orig: 'CRM', ini: '03/10/2026', prev: '18/10/2026', un: 'Barra Funda', step: 'Resumo', st: 'Em andamento' },
+  { loc: 'João da Silva', orig: 'CRM', ini: '08/10/2026', prev: '23/10/2026', un: 'Moema', step: 'Orçamentos e produtos', st: 'Interrompido' },
+  { loc: 'Hub Container Logística Ltda', orig: 'Manual', ini: '12/10/2026', prev: '28/10/2026', un: 'Lapa', step: 'Orçamentos e produtos', st: 'Novo' },
+  { loc: 'João da Silva', orig: 'CRM', ini: '14/10/2026', prev: '05/11/2026', un: 'Vila Olímpia', step: 'Seguro e faturamento', st: 'Em andamento' },
+  { loc: 'Hub Container Logística Ltda', orig: 'CRM', ini: '16/10/2026', prev: '12/11/2026', un: 'Santo Amaro', step: 'Orçamentos e produtos', st: 'Novo' },
+]
+
+const PRODUCTS = [
+  { id: 'p1', orc: 'ORC-4821 · Expansão Pinheiros', un: 'Barra Funda', addr: 'R. Barão de Limeira, 540', name: 'Box M (5 m²)', dim: '5 m² · A: 2,50m × L: 2,0m × P: 2,5m', ok: true, price: 1100, vig: 'Vigente' },
+  { id: 'p2', orc: 'ORC-4821 · Expansão Pinheiros', un: 'Barra Funda', addr: 'R. Barão de Limeira, 540', name: 'Sala Flex 18m²', dim: '18m² · A: 3,50m × L: 4,0m × P: 5,0m', ok: false, price: 780, vig: 'Expirado' },
+  { id: 'p3', orc: 'ORC-4990 · Botafogo', un: 'Botafogo', addr: 'R. Voluntários da Pátria, 210', name: 'Box P (2 m²)', dim: '2 m² · A: 2,0m × L: 1,0m × P: 2,0m', ok: false, price: 520, vig: 'Vigente' },
+  { id: 'p4', orc: 'ORC-4990 · Botafogo', un: 'Botafogo', addr: 'R. Voluntários da Pátria, 210', name: 'Box G (10 m²)', dim: '10 m² · A: 2,50m × L: 4,0m × P: 2,5m', ok: true, price: 1850, vig: 'Vigente' },
+  { id: 'p5', orc: 'ORC-4990 · Botafogo', un: 'Botafogo', addr: 'R. Voluntários da Pátria, 210', name: 'Office 12 m²', dim: '12 m² · A: 2,80m × L: 3,0m × P: 4,0m', ok: true, price: 2400, vig: 'Vigente' },
+  { id: 'p6', orc: 'ORC-4822 · Vila Olímpia', un: 'Vila Olímpia', addr: 'R. Funchal, 418', name: 'Galpão - Módulo 50 m²', dim: '50 m² · A: 6,0m × L: 5,0m × P: 10,0m', ok: true, price: 4500, vig: 'Vigente' },
+]
+
+const brl = (n) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/* ─── Estado ─── */
+const S = {
+  view: 'list',            // list | movein | wizard | detail | minuta
+  slim: false, drawer: false,
+  contract: CONTRACTS[0],
+  tab: 'info', minutaTab: 'versoes',
+  versions: [
+    { v: 'v3', orig: 'Editada da v2', date: '20/11/2026', by: 'Carol Ferreira', on: true },
+    { v: 'v2', orig: 'Editada da v1', date: '12/11/2026', by: 'Carol Ferreira', on: false },
+    { v: 'v1', orig: 'Nova minuta', date: '05/11/2026', by: 'Rafael Lima', on: false },
+  ],
+  minutaView: 'build', minutaTitle: 'Nova minuta', minutaBase: null,
+  mvals: {}, appl: {}, closed: {},
+  step: 1, locatario: false, lead: false, product: null, mode: 'new',
+  fopen: false, fdd: null, f: { list: {}, movein: {} }, q: { list: '', movein: '' },
+  dd: null, menu: null, modal: null, toast: null,
+}
+let toastTimer
+const set = (patch) => { Object.assign(S, patch); render() }
+const toast = (msg) => { clearTimeout(toastTimer); set({ toast: msg }); toastTimer = setTimeout(() => set({ toast: null }), 2600) }
+
+/* ─── Sidebar ─── */
+function sidebar() {
+  const active = S.view === 'list' || S.view === 'detail' || S.view === 'minuta' ? 'contratos' : 'movein'
+  const g = (icon, label, open, current) => `
+    <button class="Nav__Group ${open ? 'is-open' : ''} ${current ? 'is-current' : ''}" data-act="${S.slim ? 'slim' : 'noop'}" aria-label="${label}"${current ? ' aria-current="true"' : ''}>${ic(icon)}<span>${label}</span>${ic(open ? 'chev-u' : 'chev-d', 'i--sm chev')}</button>`
+  const it = (icon, label, key) => `
+    <button class="Nav__Item ${active === key ? 'is-active' : ''}" data-go="${key}">${ic(icon)}${label}</button>`
+  return `
+  <aside class="Side">
+    <div class="Side__Head">
+      <img class="Side__Logo" src="${LOGO}" alt="TARS" />
+      <button class="collapse" data-act="slim" aria-label="Recolher menu">${ic('chevs-l')}</button>
+    </div>
+    <nav class="Side__Nav">
+      ${g('chart', 'Dados mestre')}${g('archive', 'Produto')}${g('tag', 'Precificação')}${g('flow', 'Workflow')}
+      ${g('users', 'Lead')}${g('layers', 'Operação')}${g('user', 'Locatário')}
+      ${g('doc', 'Contrato', true, true)}
+      <div class="Nav__Sub">
+        ${it('doc-edit', 'Motor de move-in', 'movein')}
+        ${it('doc', 'Contratos', 'contratos')}
+      </div>
+      ${g('sliders', 'Parâmetro', true)}
+      <div class="Nav__Sub">${it('doc', 'Contratos', 'param')}</div>
+    </nav>
+    <div class="Side__User"><span class="Avatar">AT</span><div><b>André</b>andre@goodstorage.com</div></div>
+  </aside>`
+}
+
+function header({ crumbs, title, actions = '' }) {
+  return `
+  <header class="Head">
+    <div class="Head__Top">
+      <div style="display:flex;align-items:center">
+        <button class="Head__Burger" data-act="drawer" aria-label="Abrir menu">${ic('menu', 'i--lg')}</button>
+        <nav class="Crumbs">${crumbs.map((c, i) => i < crumbs.length - 1
+          ? `<a ${c.go ? `data-go="${c.go}"` : ''}>${c.label}</a>${ic('chev-r')}` : `<span>${c.label}</span>`).join('')}</nav>
+      </div>
+      <h1>${title}</h1>
+    </div>
+    <div class="Head__Actions">${actions}</div>
+  </header>`
+}
+
+const pager = (txt = '1 - 20 &nbsp;de 300.000') => `
+  <div class="Pager">
+    <div class="Pager__Size"><span class="Input">20 ${ic('chev-d', 'i--sm')}</span><span>${txt}</span></div>
+    <div class="Pager__Pages">
+      <button class="is-dim edge">${ic('chevs-l')}</button><button class="is-dim">${ic('chev-l')}</button>
+      <button class="is-on">1</button><button>2</button><button>…</button><button>20</button><button>21</button>
+      <button>${ic('chev-r')}</button><button class="edge">${ic('chevs-r')}</button>
+    </div>
+  </div>`
+
+/* Filtros do Figma: Contratos → Estado, Status, Modalidade, Unidade de negócio
+                     Motor de move-in → Origem, Passo atual, Unidade de negócio, Status do processo */
+const statusOf = (c) => (c.id === 'CTR-10399' ? 'Inativo' : 'Ativo')
+const uniq = (arr) => [...new Set(arr)]
+const FILTERS = {
+  list: [
+    ['st', 'Estado', () => uniq(CONTRACTS.map((c) => c.st))],
+    ['status', 'Status', () => ['Ativo', 'Inativo']],
+    ['mod', 'Modalidade', () => uniq(CONTRACTS.map((c) => c.mod))],
+    ['un', 'Unidade de negócio', () => uniq(CONTRACTS.map((c) => c.un))],
+  ],
+  movein: [
+    ['orig', 'Origem', () => uniq(MOVEINS.map((m) => m.orig))],
+    ['step', 'Passo atual', () => STEP_NAMES.slice(1)],
+    ['un', 'Unidade de negócio', () => uniq(MOVEINS.map((m) => m.un))],
+    ['st', 'Status do processo', () => uniq(MOVEINS.map((m) => m.st))],
+  ],
+}
+const rowValue = (key, item) => (key === 'status' ? statusOf(item) : item[key])
+const searchText = (item) => Object.values(item).join(' ').toLowerCase()
+function applyFilters(scope, items) {
+  const f = S.f[scope], q = S.q[scope].trim().toLowerCase()
+  return items
+    .map((item, i) => ({ item, i }))
+    .filter(({ item }) => Object.entries(f).every(([k, v]) => rowValue(k, item) === v))
+    .filter(({ item }) => !q || searchText(item).includes(q))
+}
+
+function filters(scope, ph) {
+  const active = Object.keys(S.f[scope]).length
+  const panel = !S.fopen ? '' : `
+    <div class="FPanel" data-stop>
+      ${FILTERS[scope].map(([k, label, opts]) => `
+        <div class="FPanel__G">
+          <span class="FPanel__L">${label}</span>
+          <div class="FPanel__S">
+            <button class="Input" data-fdd="${k}">
+              <span class="grow ${S.f[scope][k] ? '' : 'ph'}">${S.f[scope][k] || label}</span>${ic(S.fdd === k ? 'chev-u' : 'chev-d', 'i--sm')}
+            </button>
+            ${S.fdd === k ? `<div class="FPanel__Opts">${opts().map((o) => `
+              <button data-fpick="${k}" data-val="${o}">${o}${S.f[scope][k] === o ? ic('check', 'i--sm') : ''}</button>`).join('')}</div>` : ''}
+          </div>
+        </div>`).join('')}
+      <button class="FPanel__Clear" data-act="fclear">Limpar filtro</button>
+    </div>`
+  return `
+  <div class="FilterWrap">
+    <div class="Filters">
+      <label><input data-search="${scope}" value="${S.q[scope]}" placeholder="${ph}" /></label>
+      <button class="ic" aria-label="Buscar">${ic('search', 'i--lg')}</button>
+      <div class="f-dates">
+        <button class="f-date ${DP.get(`f.de.${scope}`) ? 'has-v' : ''}" data-dp="${`f.de.${scope}`}" data-dp-val="${DP.get(`f.de.${scope}`)}" aria-label="Data inicial"><span>${DP.get(`f.de.${scope}`) || 'De'}</span>${ic('cal', 'i--sm')}</button>
+        <button class="f-date ${DP.get(`f.ate.${scope}`) ? 'has-v' : ''}" data-dp="${`f.ate.${scope}`}" data-dp-val="${DP.get(`f.ate.${scope}`)}" data-dp-min="${DP.get(`f.de.${scope}`)}" aria-label="Data final"><span>${DP.get(`f.ate.${scope}`) || 'Até'}</span>${ic('cal', 'i--sm')}</button>
+      </div>
+      <button class="ic ${S.fopen || active ? 'is-on' : ''}" data-act="ftoggle" aria-label="Filtros" aria-expanded="${S.fopen}">
+        ${ic('filter', 'i--lg')}${active ? '<span class="dot"></span>' : ''}</button>
+    </div>
+    ${panel}
+  </div>`
+}
+
+const rowsOrEmpty = (rows, cols) => rows.length ? rows.join('')
+  : `<tr class="EmptyRow"><td colspan="${cols}">Nenhum resultado para os filtros aplicados.</td></tr>`
+
+const sortTh = (t) => `<th><span class="sort">${t} ${ic('arrow-up', 'i--sm')}</span></th>`
+
+/* Campo de data: abre o calendário; "23/11/2026 · 10:30" mantém o horário */
+const dateBtn = (key, val = '', ph = 'dd/mm/aaaa', min = '') => {
+  const [d0, tm] = (val || '').split(' · ')
+  const v = DP.get(key, d0)
+  return `<button class="Input is-click DField" data-dp="${key}" data-dp-val="${v}" ${min ? `data-dp-min="${min}"` : ''} aria-label="Escolher data"><span class="grow ${v ? '' : 'ph'}">${v ? v + (tm ? ' · ' + tm : '') : ph}</span>${ic('cal', 'i--sm')}</button>`
+}
+/* ─── Tela: Listagem de contratos ─── */
+function viewList() {
+  return header({ crumbs: [{ label: 'Home' }, { label: 'Contratos' }], title: 'Contratos' }) + `
+  <div class="Body">
+    ${filters('list', 'Pesquise por contrato, nome, CPF/CNPJ, código ou descrição do produto.')}
+    <div class="TableWrap">
+      <table>
+        <thead><tr>${['Contrato', 'Locatário', 'Documento', 'Produto', 'Modalidade', 'Unidade de negócio', 'Data criação', 'Estado'].map(sortTh).join('')}</tr></thead>
+        <tbody>${rowsOrEmpty(applyFilters('list', CONTRACTS).map(({ item: c, i }) => `
+          <tr class="is-click" data-contract="${i}">
+            <td>${c.id}</td><td style="min-width:130px">${c.loc}</td><td>${c.doc}</td><td style="min-width:110px">${c.prod}</td>
+            <td style="white-space:nowrap">${c.mod}</td><td>${c.un}</td><td>${c.date}</td><td>${tag(c.st)}</td>
+          </tr>`), 8)}
+        </tbody>
+      </table>
+    </div>
+    ${pager()}
+  </div>`
+}
+
+/* ─── Tela: Motor de move-in ─── */
+function viewMovein() {
+  return header({
+    crumbs: [{ label: 'Home' }, { label: 'Motor de Move-in' }], title: 'Motor de Move-in',
+    actions: `<button class="Btn Btn--primary Btn--keep" data-act="new">${ic('plus')}<span class="t">Novo contrato</span></button>`,
+  }) + `
+  <div class="Body">
+    ${filters('movein', 'Pesquise pelo nome, CPF ou CNPJ do locatário ou unidade de negócio')}
+    <div class="TableWrap TableWrap--bare">
+      <table>
+        <thead><tr>${['Locatário', 'Origem', 'Início processo', 'Data prevista do move-in', 'Unidade de negócio', 'Passo atual', 'Status do processo'].map(sortTh).join('')}<th></th></tr></thead>
+        <tbody>${rowsOrEmpty(applyFilters('movein', MOVEINS).map(({ item: m, i }) => `
+          <tr class="is-click" style="background:#fff" data-resume="${i}" title="Abrir processo no passo atual">
+            <td style="min-width:140px">${m.loc}</td><td>${m.orig}</td><td>${m.ini}</td><td>${m.prev}</td><td>${m.un}</td>
+            <td>${tag(m.step, 'outline')}</td><td>${tag(m.st)}</td>
+            <td style="position:relative">
+              <button class="Kebab" data-menu="${i}" aria-label="Ações">${ic('more')}</button>
+              ${S.menu === i ? `<div class="Menu"><button data-resume="${i}">${ic('history', 'i--sm')}Retomar</button></div>` : ''}
+            </td>
+          </tr>`), 8)}
+        </tbody>
+      </table>
+    </div>
+    ${pager()}
+  </div>`
+}
+
+/* ─── Tela: Novo contrato (4 passos) ─── */
+const STEP_NAMES = ['Locatário', 'Orçamentos e produtos', 'Seguro e faturamento', 'Resumo']
+function stepper() {
+  return `<div class="Steps">${STEP_NAMES.map((n, i) => {
+    const k = i + 1, cls = k < S.step ? 'is-done' : k === S.step ? 'is-current' : ''
+    return `${i ? '<span class="Steps__Line"></span>' : ''}
+      <span class="Step ${cls}"><span class="Step__N">${k < S.step ? ic('check', 'i--sm') : k}</span><span class="Step__T ${k !== S.step ? 'Step__T--long' : ''}">${n}</span></span>`
+  }).join('')}</div>`
+}
+
+const canContinue = () => (S.step === 1 && S.locatario) || (S.step === 2 && S.product) || S.step === 3 || S.step === 4
+
+function viewWizard() {
+  const last = S.step === 4, edit = S.mode === 'edit'
+  const actions = `
+    <button class="Btn" data-act="cancel">${ic('x')}<span class="t">Cancelar</span></button>
+    ${S.step > 1 ? `<button class="Btn" data-act="back">${ic('chev-l')}<span class="t">Voltar</span></button>` : ''}
+    <button class="Btn Btn--primary" data-act="next" ${canContinue() ? '' : 'disabled'}>
+      <span class="t">${last ? (edit ? 'Salvar alterações' : 'Gerar contrato') : 'Continuar'}</span>${ic(last ? 'check' : 'chev-r')}</button>`
+  const body = [null, step1, step2, step3, step4][S.step]()
+  const crumbs = edit
+    ? [{ label: 'Contratos', go: 'contratos' }, { label: S.contract.id, go: 'detail' }, { label: 'Edição' }]
+    : [{ label: 'Motor de Move-in', go: 'movein' }, { label: 'Contrato' }]
+  return header({ crumbs, title: edit ? `Editar ${S.contract.id}` : 'Contrato', actions }) +
+    `<div class="Body">${stepper()}${body}</div>`
+}
+
+function dropdown(key, value, placeholder, options) {
+  return `
+  <div class="Dropdown">
+    <button class="Input" data-dd="${key}">
+      <span class="grow ${value ? '' : 'ph'}">${value || placeholder}</span>${ic(S.dd === key ? 'chev-u' : 'chev-d', 'i--sm')}
+    </button>
+    ${S.dd === key ? `<div class="Dropdown__Menu">${options.map((o) => `
+      <button class="Dropdown__Opt" data-pick="${key}">${o.label}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`).join('')}</div>` : ''}
+  </div>`
+}
+
+const field = (l, v, b) => `<div><span class="Field__L">${l}</span><div class="Field__V ${b ? 'Field__V--b' : ''}">${v}</div></div>`
+const subTable = (cols, rows) => `
+  <div class="TableWrap"><table class="T--sm">
+    <thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table></div>`
+
+function step1() {
+  const sel = S.locatario ? '12.345.678/0001-90 - Marina Alves Comércio Ltda' : ''
+  return `
+  <section class="Panel">
+    <div class="Panel__Head"><span class="Panel__Title">Locatário</span>
+      <button class="Btn" data-act="newloc">${ic('plus')}<span class="t">Novo locatário</span></button></div>
+    <span class="Field__L">Locatário<span class="Req">*</span></span>
+    <div style="max-width:510px">${dropdown('loc', sel, 'Buscar por CPF ou CNPJ', [
+      { label: '12.345.678/0001-90 - Marina Alves Comércio Ltda', sub: 'Pessoa jurídica · Pinheiros' },
+      { label: '132.234.897-56 - João da Silva', sub: 'Pessoa física · Moema' },
+    ])}</div>
+    ${S.locatario ? `
+    <div style="margin-top:16px">
+      <div class="Sub"><div class="Sub__Title">Identificação</div>
+        <div class="Grid">${field('Razão social', 'Marina Alves Comércio Ltda')}${field('Tipo de locatário', 'Pessoa jurídica')}
+        ${field('CNPJ', '12.345.678/0001-90')}${field('Inscrição municipal', '545345')}${field('Data de fundação', '10/03/2015')}
+        ${field('E-mail', 'financeiro@marinaalves.com.br')}${field('Contribuinte do IBS e da CBS', 'Sim')}</div></div>
+      <div class="Sub"><div class="Sub__Title">Endereço</div>
+        ${subTable(['Tipo', 'CEP', 'Logradouro', 'Número', 'Complemento', 'Bairro', 'Cidade', 'Estado'], [
+          [tag('Principal', 'orange'), '05408-000', 'R. dos Pinheiros', '1200', 'Conj. 45', 'Pinheiros', 'São Paulo', 'SP'],
+          [tag('Opcional', 'outline'), '12345-890', 'Republica', '1234', 'Perto da padaria', 'Centro', 'São Paulo', 'SP']])}
+      </div>
+      <div class="Sub"><div class="Sub__Title">Sócios</div>
+        ${subTable(['Nome', 'CPF', 'Tipo de sócio', 'Qualificação', 'Data de inclusão', 'País', 'Possui representante/procurador'], [
+          ['Jorge Augusto', '234.567.890-89', 'Pessoa Jurídica', 'Administrador', '25/06/2025', 'Brasil', 'Sim']])}
+      </div>
+      <div class="Sub"><div class="Sub__Title">Contato</div>
+        ${subTable(['Tipo', 'Nome', 'Responsabilidade', 'E-mail', 'Telefone/WhatsApp', 'Usuário do WhatsApp'], [
+          [tag('Principal', 'orange'), 'André Toni', 'Financeiro', 'financeiro@marinaalves.com.br', '(11) 3566-1200', '@marinaalves']])}
+      </div>
+      <div class="Sub"><div class="Sub__Title">Documentações</div>
+        ${subTable(['Documento', 'Arquivo', 'Status'], [
+          ['Contrato ou estatuto social consolidado', 'contrato.png', tag('Aprovado', 'lime')],
+          ['Cartão de CNPJ', 'cartao-cnpj.png', tag('Aprovado', 'lime')]])}
+      </div>
+    </div>` : `
+    <div class="Empty"><span class="Empty__Ic">${ic('inbox')}</span>Selecione um locatário para exibir os dados cadastrais<br/>e os documentos.</div>`}
+  </section>`
+}
+
+function step2() {
+  const lead = S.lead ? 'Expansão Pinheiros 2026 — Marina Alves Comércio Ltda ORC-4821 · ORC-4990 · ORC-4822 · financeiro@marinaalves.com.br' : ''
+  const p = PRODUCTS.find((x) => x.id === S.product)
+  return `
+  <section class="Panel">
+    <div class="Panel__Head"><span class="Panel__Title">Orçamentos e produtos</span>
+      <button class="Btn" data-act="neworc">${ic('plus')}<span class="t">Novo orçamento</span></button></div>
+    <span class="Field__L">Lead / orçamento<span class="Req">*</span></span>
+    ${dropdown('lead', lead, 'Buscar por nome do lead, e-mail ou código do orçamento', [
+      { label: 'Expansão Pinheiros 2026 — Marina Alves Comércio Ltda', sub: 'ORC-4821 · ORC-4990 · ORC-4822 · financeiro@marinaalves.com.br' },
+    ])}
+    ${S.lead ? `
+    <div class="TableWrap" style="margin-top:16px"><table class="T--sm">
+      <thead><tr><th></th><th>Orçamento</th><th>Unidade</th><th>Produto</th><th>Disponibilidade</th><th>Valor (preço base)</th><th>Vigência</th><th></th></tr></thead>
+      <tbody>${PRODUCTS.map((x) => {
+        const off = !x.ok || x.vig !== 'Vigente'
+        return `<tr class="${off ? 'is-off' : 'is-click'}" ${off ? '' : `data-product="${x.id}"`}>
+          <td style="width:40px"><span class="Box ${S.product === x.id ? 'is-on' : ''}" role="checkbox" aria-checked="${S.product === x.id}">${S.product === x.id ? ic('check') : ''}</span></td>
+          <td style="max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.orc}</td><td>${x.un}</td>
+          <td style="white-space:nowrap">${x.name}</td>
+          <td>${x.ok ? tag('Disponível', 'lime') : tag('Indisponível', 'orange-soft')}</td>
+          <td style="white-space:nowrap">${brl(x.price)}</td>
+          <td>${x.vig === 'Expirado' ? tag('Expirado', 'outline') : tag('Vigente', x.ok ? 'lime' : 'lime-soft')}</td>
+          <td style="width:48px"><button class="Kebab" data-detail="${x.id}" aria-label="Ver detalhes">${ic('eye')}</button></td>
+        </tr>`
+      }).join('')}</tbody>
+    </table></div>
+    ${p ? costs(p) : ''}` : `
+    <div class="Empty Empty--dash" style="margin-top:16px"><span class="Empty__Ic">${ic('file')}</span>
+      <b>Selecione o lead do locatário</b>Os orçamentos e produtos vinculados aparecem aqui.</div>`}
+  </section>`
+}
+
+function costs(p) {
+  const months = Array.from({ length: 12 }, (_, i) => (i < 2 ? Math.round(p.price * 0.8) : p.price))
+  const total = months.reduce((a, b) => a + b, 0)
+  return `
+  <div style="margin-top:24px">
+    <div class="Sub__Title" style="font-size:15px">Custo nos próximos 12 meses</div>
+    <div class="Months">${months.map((v, i) => `<div class="Month"><b>Mês ${i + 1}</b>${brl(v)}</div>`).join('')}</div>
+    <div class="Total"><span>Total estimado (12 meses)</span><span>${brl(total)}</span></div>
+  </div>`
+}
+
+function step3() {
+  const sel = (v) => `<span class="Input"><span class="grow">${v}</span>${ic('chev-d', 'i--sm')}</span>`
+  const ro = (v) => `<span class="Input Input--muted"><span class="grow">${v}</span></span>`
+  const f = (l, inner, hint) => `<div><span class="Field__L">${l}<span class="Req">*</span></span>${inner}${hint ? `<p class="Hint">${hint}</p>` : ''}</div>`
+  const p = PRODUCTS.find((x) => x.id === S.product) || PRODUCTS[0]
+  return `
+  <section class="Panel">
+    <div class="Panel__Head" style="margin-bottom:8px"><span class="Panel__Title">Seguro</span></div>
+    <div class="Grid">
+      ${f('Origem da apólice', sel('Apólice interna'))}${f('Apólice interna', sel('Maphre'))}${f('Plano', sel('Básico'))}${f('Isenção de seguro', sel('Não'))}
+      <div><span class="Field__L" style="color:var(--faint)">Período de isenção</span><span class="Input Input--disabled"><span class="grow">Período de isenção</span>${ic('chev-d', 'i--sm')}</span></div>
+      ${f('Valor de cobertura', ro('R$ 5.000,00'), 'Preenchido automaticamente pela apólice do plano. Vale como declaração do valor dos bens guardados.')}
+      ${f('Valor de prêmio', ro('R$ 18,90'), 'Preenchido automaticamente pela apólice do plano.')}
+    </div>
+  </section>
+  <section class="Panel">
+    <div class="Panel__Head" style="margin-bottom:8px"><span class="Panel__Title">Faturamento</span></div>
+    <div class="Grid">
+      ${f('Tipo de produto', ro(p.name.startsWith('Galpão') ? 'Galpão Flexível' : 'Self Storage'))}
+      ${f('Data prevista de move-in', dateBtn('c.movein', '25/10/2026', 'dd/mm/aaaa', '14/12/2026'))}
+      ${f('Vigência', ro('Mensal'))}${f('Tipo', ro('Pré-pago'))}${f('Ficha de faturamento', sel('Sim'))}
+    </div>
+  </section>`
+}
+
+function step4() {
+  const p = PRODUCTS.find((x) => x.id === S.product) || PRODUCTS[0]
+  return `
+  <section class="Panel">
+    <div class="Panel__Head"><span class="Panel__Title">Resumo</span></div>
+    <div class="Sub"><div class="Sub__Title">Locatário</div>
+      <div class="Grid">${field('Razão social', 'Marina Alves Comércio Ltda')}${field('CNPJ', '12.345.678/0001-90')}${field('Contato principal', 'André Toni · Financeiro')}${field('E-mail', 'financeiro@marinaalves.com.br')}</div></div>
+    <div class="Sub"><div class="Sub__Title">Orçamento e produto</div>
+      <div class="Grid">${field('Orçamento', p.orc)}${field('Unidade', p.un)}${field('Produto', p.name)}${field('Valor (preço base)', brl(p.price))}</div></div>
+    <div class="Sub"><div class="Sub__Title">Seguro e faturamento</div>
+      <div class="Grid">${field('Seguro', 'Maphre · Básico')}${field('Cobertura / prêmio', 'R$ 5.000,00 · R$ 18,90')}${field('Data prevista de move-in', '25/10/2026')}${field('Faturamento', 'Mensal · Pré-pago')}</div></div>
+  </section>`
+}
+
+/* ─── Tela: Exibição de contrato ─── */
+const TABS = [['info', 'Informações'], ['minuta', 'Minuta'], ['contatos', 'Contatos'], ['ocorr', 'Ocorrências'], ['docs', 'Documentos de contrato']]
+function viewDetail() {
+  const c = S.contract
+  const body = { info: tabInfo, minuta: tabMinuta, contatos: tabContatos, ocorr: tabOcorr, docs: tabDocs }[S.tab]()
+  return header({
+    crumbs: [{ label: 'Contratos', go: 'contratos' }, { label: '···' }, { label: 'Exibição' }], title: 'Exibição',
+    actions: `<button class="Btn" data-go="contratos">${ic('arrow-l')}<span class="t">Voltar</span></button>`,
+  }) + `
+  <div class="Body">
+    <div class="Summary">
+      ${field('Número do contrato', c.id, 1)}${field('Locatário', c.loc, 1)}
+      ${field('Estado', tag(c.st))}${field('Status', tag('Ativo'))}
+      ${field('Modalidade', c.mod, 1)}${field('Prazo de aviso de saída', '30 dias', 1)}
+      ${field('Dia limite para aviso sem o aluguel seguinte', '31/10/2026', 1)}
+    </div>
+    <nav class="Tabs">${TABS.map(([k, l]) => `<button class="Tab ${S.tab === k ? 'is-on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
+    ${body}
+  </div>`
+}
+
+function tabInfo() {
+  const c = S.contract
+  return `
+  <section class="Panel">
+    <div class="Panel__Head" style="margin-bottom:4px"><span class="Panel__Title">Capa</span></div>
+    <div class="Kicker">Partes</div>
+    <div class="Party">
+      <div class="Sub"><div class="Sub__Title">Locadora</div><div class="Grid Grid--2">
+        ${field('Razão social', 'GoodStorage Self Storage Ltda')}${field('CNPJ', '12.345.678/0001-95')}
+        ${field('Endereço', 'Rua dos Pinheiros, 1000 · Pinheiros · São Paulo/SP · CEP 05422-001')}</div></div>
+      <div class="Sub"><div class="Sub__Title">Locatário</div><div class="Grid Grid--2">
+        ${field('Razão social', c.loc)}${field('CNPJ', '98.765.432/0001-10')}
+        ${field('Endereço', 'Rua Teodoro Sampaio, 450 · Pinheiros · São Paulo/SP · CEP 05405-000')}${field('Representante legal', 'Marina Alves · CPF 123.456.789-09')}</div></div>
+    </div>
+    <div class="Divider"></div>
+    <div class="Kicker">Objeto e preço</div>
+    <div class="Grid">
+      ${field('Espaços', c.prod + ' · ' + c.un)}${field('Valor por m²', 'R$ 370,00 por m²')}${field('Aluguel mensal (valor cheio)', 'R$ 18.500,00')}
+      <div><span class="Field__L">Cupons aplicados</span>
+        <div class="Coupon">${tag('BOASVINDAS', 'outline')}<span class="Field__V">Entrada · 10% · meses 1 a 3</span></div>
+        <div class="Coupon">${tag('INDIQUE', 'outline')}<span class="Field__V">Promocional · 5% · mês 4</span></div></div>
+      ${field('Descontos aplicados', '10% · 01/12/26 a 31/05/27<br/>5% · 01/06/27 · sem término')}${field('Valor pró-rata no move-in', 'R$ 18.500,00 · 30 dias')}
+      ${field('Isenta cobrança pró-rata', 'Não')}${field('Data do contrato', '01/09/2026')}
+      ${field('Formato do prazo', 'Mensal')}${field('Plano', '12 meses')}${field('Início', '01/09/2026')}${field('Término', '31/08/2027')}
+      ${field('Assinatura eletrônica', '05/09/2026')}
+    </div>
+    <div class="Divider"></div>
+    <div class="Kicker">Seguro</div>
+    <div class="Grid">${field('Seguro', 'MAPFRE · Multirrisco')}${field('Valor estimado dos bens guardados', 'R$ 30.000,00')}${field('Prêmio mensal', 'R$ 189,90')}${field('Isenção de seguro', 'Sem isenção')}</div>
+  </section>
+  <section class="Panel">
+    <div class="Panel__Head" style="margin-bottom:4px"><span class="Panel__Title">Reajuste</span></div>
+    <div class="Grid">${field('Data-base', '01/09/2026')}${field('Frequência', 'Anual')}${field('Último reajuste', 'Nenhum reajuste aplicado')}${field('Aviso de reajuste ao locatário', '30 dias antes')}${field('Próximo reajuste', '01/09/2027')}</div>
+  </section>
+  <section class="Panel">
+    <div class="Panel__Head" style="margin-bottom:4px"><span class="Panel__Title">Faturamento e cobrança</span></div>
+    <div class="Grid">
+      ${field('Tipo de faturamento', 'Pré-pago')}${field('Forma de cobrança', 'Boleto')}${field('Dia de vencimento', 'Dia 10')}${field('Ficha de faturamento', 'FF-2401 · ' + c.loc)}
+      ${field('Periodicidade de faturamento', 'Mensal')}${field('Antecedência do faturamento', '10 dias antes do vencimento')}${field('Próximo faturamento', '30/11/2026')}
+      ${field('Emissão da cobrança', 'Dia seguinte ao dia limite do aviso de saída')}
+      ${field('Multa por atraso', '2% até 10 dias e 10% acima · juros de 1% ao mês · correção pelo IGP-M')}
+    </div>
+  </section>`
+}
+
+function tabMinuta() {
+  const rows = S.minutaTab === 'versoes'
+    ? S.versions.map((v, i) => `
+      <tr><td>${v.v}</td><td>${v.orig}</td><td>${v.date}</td><td>${v.by}</td>
+        <td>${v.on ? tag('Habilitada', 'lime') : tag('Desabilitada', 'outline')}</td>
+        <td style="white-space:nowrap;text-align:right">
+          <button class="Kebab" style="display:inline-grid" data-act="editminuta" data-ver="${i}" aria-label="Editar ${v.v}">${ic('pencil')}</button>
+          <button class="Kebab" style="display:inline-grid" data-act="dl" aria-label="Baixar">${ic('download')}</button>
+          <button class="Kebab" style="display:inline-grid" data-enable="${i}" aria-label="${v.on ? 'Desabilitar' : 'Habilitar'}">${ic(v.on ? 'minus-c' : 'check')}</button>
+        </td></tr>`).join('')
+    : `<tr><td>v3</td><td>Jurídico · Marina Alves</td><td>22/11/2026</td><td>Locatário</td><td>${tag('Nova', 'lime')}</td>
+        <td style="min-width:260px">Solicita ajuste na cláusula 5.3 (prazo de pagamento) para o dia 15.</td></tr>`
+  const head = S.minutaTab === 'versoes'
+    ? ['Versão', 'Origem', 'Criada em', 'Criada por', 'Situação', '']
+    : ['Versão', 'Origem', 'Recebida em', 'Enviada por', 'Situação', 'Comentário']
+  return `
+  <section class="Panel">
+    <div class="Panel__Head"><span class="Panel__Title">Minutas</span>
+      <button class="Btn" data-act="openminuta">${ic('plus')}<span class="t">Criar minuta</span></button></div>
+    <nav class="Tabs Tabs--inner" style="margin-bottom:12px">
+      <button class="Tab ${S.minutaTab === 'versoes' ? 'is-on' : ''}" data-mtab="versoes">Versões</button>
+      <button class="Tab ${S.minutaTab === 'devolutivas' ? 'is-on' : ''}" data-mtab="devolutivas">Devolutivas</button>
+      ${S.minutaTab === 'versoes' ? `<span style="align-self:center">${tag('1 nova', 'lime')}</span>` : ''}
+    </nav>
+    <div class="TableWrap TableWrap--bare"><table class="T--plain">
+      <thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  </section>`
+}
+
+function tabContatos() {
+  return `
+  <section class="Panel">
+    <div class="Panel__Head"><span class="Panel__Title">Contatos</span></div>
+    <div class="TableWrap TableWrap--bare"><table class="T--plain">
+      <thead><tr>${['Nome', 'Responsabilidade', 'E-mail', 'Telefone / WhatsApp', 'Usuário do WhatsApp', 'Assina documentos'].map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><td>Marina Alves</td><td>Administrativo</td><td>marina@marinaalves.com.br</td><td>(11) 98888-1200</td><td>@marinaalves</td><td>Sim</td></tr>
+        <tr><td>Ana Paula Ramos</td><td>Financeiro</td><td>financeiro@marinaalves.com.br</td><td>(11) 3555-1200</td><td>—</td><td>Não</td></tr>
+        <tr><td>João Mendes</td><td>Operacional</td><td>operacao@marinaalves.com.br</td><td>(11) 97777-3400</td><td>—</td><td>Não</td></tr>
+      </tbody></table></div>
+    ${pager('1 - 3 &nbsp;de 3')}
+  </section>`
+}
+
+const OCC = [
+    ['12/10/2026 · 14:40', 'Comercial', 'Reclamação de reajuste', 'Reajuste conferido e mantido conforme contrato.<span class="Link">Corrige a ocorrência de 12/10/2026 · 09:15</span>', 'Atendimento (SAC / CRM)', 'Rafael Dias'],
+    ['12/10/2026 · 09:15', 'Comercial', 'Reclamação de reajuste', 'Locatário contesta o reajuste aplicado em outubro.<span class="Link">Corrigida pela ocorrência de 12/10/2026 · 14:40</span>', 'Atendimento (SAC / CRM)', 'Carol Ferreira'],
+    ['02/10/2026 · 16:10', 'Operacional', 'Falha de acesso', 'Cartão de acesso não liberou o portão; acesso liberado pela recepção.', 'Loja', 'João Souza'],
+    ['28/09/2026 · 11:30', 'Sinistro', 'Alagamento', 'Infiltração no box após a chuva; fotos anexadas.', 'Loja', 'João Souza'],
+    ['24/09/2026 · 19:02', 'Financeira', 'Divergência de cobrança', 'Locatário informa cobrança em duplicidade da fatura de setembro.', 'Meu Espaço', 'Marina Alves'],
+    ['20/09/2026 · 10:05', 'Operacional', 'Quebra de cadeado', 'Cadeado do box violado; troca realizada na unidade.', 'Loja', 'João Souza'],
+]
+function tabOcorr() {
+  const rows = OCC
+  return `
+  <section class="Panel">
+    <div class="Panel__Head"><span class="Panel__Title">Ocorrências</span>
+      <button class="Btn Btn--icon" data-act="newocc" aria-label="Nova ocorrência">${ic('plus')}</button></div>
+    <div class="TableWrap TableWrap--bare"><table class="T--plain">
+      <thead><tr>${['Data e hora', 'Tipo', 'Subtipo', 'Descrição', 'Origem', 'Quem registrou'].map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r) => `<tr><td style="min-width:110px">${r[0]}</td><td>${tag(r[1], 'outline')}</td><td style="min-width:120px">${r[2]}</td><td style="min-width:240px">${r[3]}</td><td style="min-width:120px">${r[4]}</td><td style="min-width:110px">${r[5]}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </section>`
+}
+
+function tabDocs() {
+  const rows = [
+    ['Desconto de 20% de 01/11/2026 a 31/01/2027 (retenção)', 'Capa de renegociação', tag('Aguardando recebimento', 'orange')],
+    ['Autorização de permanência pós-horário', 'Aditivo', tag('Vigente', 'lime')],
+    ['Particularidade operacional da unidade', 'Aditivo', tag('Aguardando aprovação', 'orange')],
+    ['Uso de área comum', 'Aditivo', tag('Aguardando assinatura', 'orange')],
+    ['Uso de vaga de carga e descarga', 'Aditivo', tag('Não vigente', 'outline')],
+  ]
+  return `
+  <section class="Panel">
+    <div class="Panel__Head"><span class="Panel__Title">Documentos</span></div>
+    <div class="TableWrap TableWrap--bare"><table class="T--plain">
+      <thead><tr><th>Descrição</th><th>Tipo</th><th>Situação</th><th>Documento</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr style="border-bottom:1px solid var(--border)"><td style="min-width:240px">${r[0]}</td><td style="white-space:nowrap">${r[1]}</td><td>${r[2]}</td>
+        <td style="white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:8px">${ic('file')}Documento</span>
+        <button class="Kebab" style="display:inline-grid;margin-left:12px" data-act="dl" aria-label="Baixar">${ic('download')}</button></td></tr>`).join('')}</tbody>
+    </table></div>
+  </section>`
+}
+
+/* ─── Tela: Nova minuta (Figma: "Nova minuta — Construção do contrato" e "— Exibição do contrato") ─── */
+/* Valores das variáveis do contrato (preenchidos por "Preencher com as variáveis do contrato" ou Ctrl + .) */
+const MV = {
+  l_nome: 'GoodStorage Self Storage Ltda', l_cnpj: '12.345.678/0001-95', l_cep: '05422-001', l_end: 'Rua dos Pinheiros',
+  l_num: '1000', l_comp: 'Conj. 12', l_cid: 'São Paulo', l_uf: 'SP',
+  t_nome: 'Marina Alves Comércio Ltda', t_cnpj: '98.765.432/0001-10', t_cep: '05405-000', t_end: 'Rua Teodoro Sampaio',
+  t_num: '450', t_cid: 'São Paulo', t_uf: 'SP', t_rep: 'Marina Alves', t_cpf: '123.456.789-09', t_email: 'marina@alvescomercio.com.br',
+  i_emp: 'Condomínio Urbano Lapa', i_mod: 'GU-3318', i_end: 'Rua Guaicurus, 1200, Lapa, São Paulo/SP, CEP 05033-002',
+  i_iptu: '012.345.0678-9', i_mat: '123.456, 10º Oficial de Registro de Imóveis de São Paulo',
+  i_area: '150 m² (cento e cinquenta metros quadrados)', i_assoc: 'Condomínio Urbano Lapa',
+  p_prazo: '36 (trinta e seis)', p_ini: '01/12/2026', p_fim: '30/11/2029', p_ant: '15/11/2026',
+  f_ativ: 'utilidades domésticas e artigos de decoração embalados',
+  a_valor: 'R$ 18.500,00 (dezoito mil e quinhentos reais)', a_car1: '01/12/2026', a_car2: '31/12/2026',
+  a_desc: 'R$ 1.850,00 (mil oitocentos e cinquenta reais)', a_d1: '01/01/2027', a_d2: '31/05/2027',
+  a_base1: '12', a_base2: '2026', a_mes: 'Dezembro', a_dia: '10', a_ind: 'IPCA/IBGE', a_sub: 'IGP-M/FGV',
+  pe_aviso: '6 (seis)', pe_multa: '3 (três)', pe_nao: '6 (seis)',
+  cg_nome: 'Carol Ferreira', cg_end: 'Rua dos Pinheiros, 1000, Pinheiros, São Paulo/SP',
+  cg_email: 'contratos@goodstorage.com.br / juridico@goodstorage.com.br', cg_tel: '(11) 3000-1000',
+  cl_nome: 'Marina Alves', cl_end: 'Rua Teodoro Sampaio, 450, Pinheiros, São Paulo/SP',
+  cl_email: 'marina@alvescomercio.com.br / financeiro@alvescomercio.com.br', cl_tel: '(11) 98888-1234',
+}
+const APPL_DEFAULT = { p44: true, p45: true, a62: true, a63: true, a64: true, d101: false, d102: false }
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const mval = (k) => S.mvals[k] || ''
+const isOn = (id) => (id in S.appl ? S.appl[id] : APPL_DEFAULT[id])
+/* Variáveis exigidas: as dos itens marcados como "Não aplicável" deixam de contar */
+const OPTIONAL_KEYS = { p44: ['p_ant'], a62: ['a_car1', 'a_car2'], a63: ['a_desc', 'a_d1', 'a_d2'], a64: ['a_base1', 'a_base2'] }
+function missingKeys() {
+  const skip = new Set(Object.entries(OPTIONAL_KEYS).filter(([id]) => !isOn(id)).flatMap(([, ks]) => ks))
+  return Object.keys(MV).filter((k) => !skip.has(k) && !mval(k))
+}
+/* Na pré-visualização: valor destacado (arrastável) ou lacuna tracejada */
+let PLAIN = false /* exibição (só leitura): valor sem destaque */
+const v = (k) => (mval(k) ? (PLAIN ? mval(k) : `<span class="Var">${mval(k)}</span>`) : '<span class="Gap2"></span>')
+/* No formulário: modelo com [•] trocado pelo valor quando houver */
+const tpl = (text) => text.replace(/\{(\w+)\}/g, (_, k) => mval(k) || '[•]')
+
+const PH_LONG = 'Digite ou use Ctrl + . para inserir uma variável'
+const PH_SHORT = 'Digite ou Ctrl + .'
+const inp = (k, label, { req = true, long = false, cls = '' } = {}) => `
+  <div class="${cls}"><label class="MLabel">${label}${req ? '<span class="Req">*</span>' : ''}</label>
+    <input class="MInput" data-mv="${k}" value="${esc(mval(k))}" placeholder="${long ? PH_LONG : PH_SHORT}" /></div>`
+const tin = (label, text) => `
+  <div class="full"><label class="MLabel">${label}<span class="Req">*</span></label>
+    <input class="MInput" value="${esc(tpl(text))}" readonly /></div>`
+const ta = (label, text, hint = 'Troque o [•] pelo valor ou por uma variável (Ctrl + .).', rows = 4) => `
+  <div class="full"><label class="MLabel">${label}<span class="Req">*</span></label>
+    <textarea class="MText" rows="${rows}" readonly>${tpl(text)}</textarea>${hint ? `<p class="MHint">${hint}</p>` : ''}</div>`
+const appl = (id, title, desc, body = '') => `
+  <div class="Appl full">
+    <h5>${title}</h5>
+    <button class="Appl__Check" data-appl="${id}" aria-pressed="${isOn(id)}">
+      <span class="Box ${isOn(id) ? 'is-on' : ''}">${isOn(id) ? ic('check') : ''}</span><b>Aplicável</b><span>${desc}</span>
+    </button>
+    ${isOn(id) ? body : ''}
+  </div>`
+const NA = (label) => `<div><b>${label}</b> Não aplicável.</div>`
+
+const prev = (n, title, lines, note = '') => `
+  <aside class="Prev">
+    <div class="Prev__T">Pré-visualização do contrato</div>
+    <p class="Prev__H">Arraste uma informação destacada para antes ou depois de outra palavra do mesmo campo.</p>
+    <div class="Sec"><span>${n}.</span><span>${title}</span></div>
+    <div class="Lines">${lines}</div>${note ? `<p class="Prev__Note">${note}</p>` : ''}
+  </aside>`
+
+const T_ASSOC = 'Associação {i_assoc}, regida de acordo com as Regras da Associação, e cuja finalidade principal é regular a administração e utilização das áreas comuns do Empreendimento. A assinatura deste Contrato já constitui adesão automática do Locatário à Associação, na qualidade de Associada Usuária, e a sua concordância com as Regras da Associação, as quais deverão ser cumpridas pelo Locatário.'
+const T_ANT = 'para o fim único e exclusivo de instalação de equipamentos, estanterias e fit out pelo Locatário, não sendo devido pelo Locatário quaisquer valores de aluguel ou encargos durante este período devendo o Locatário firmar o respectivo Termo de Entrada Antecipada.'
+const T_ATIV = 'O Locatário deverá aprovar previamente com a Goodstorage a coordenação das atividades que pretender desenvolver no Imóvel, estando proibida qualquer realização voltada à atividade fim do Locatário, incluindo a emissão de notas fiscais, movimentação ou armazenagem de produtos, mercadorias ou qualquer outro equipamento relacionados à operação do Locatário, salvo aquelas destinadas aos trabalhos de reforma e adequação que estejam sendo realizados pelo Locatário.'
+const T_SUB = 'aplicável no caso de extinção do Índice de Reajuste indicado. Na impossibilidade de utilização do Índice Substituto, as Partes definirão em conjunto a adoção de outro índice publicado por instituição idônea.'
+const T_MULTA = 'vezes o Aluguel mensal vigente à época da rescisão, desconsiderados quaisquer descontos ou carências, e sendo tal valor reduzido proporcionalmente ao prazo transcorrido da locação, calculado pro rata die, devendo ser paga até a data de devolução do Imóvel.'
+const T_NAOPEC = 'vezes o Aluguel mensal vigente à época da infração ao Contrato ou à legislação vigente, não sanada no Prazo de Cura, exceto em caso de Rescisão Antecipada e se outra penalidade mais específica não for prevista neste Contrato.'
+const T_PARTES = 'Para facilitar o entendimento pelas Partes, este Contrato utiliza as expressões “Goodstorage” para se referir à Locadora e “Partes” para se referir à Goodstorage e ao Locatário, em conjunto.'
+
+const BLOCKS = [
+  { id: 'b1', title: '1. Locadora',
+    form: () => `<div class="MForm">${inp('l_nome', 'Nome empresarial', { long: 1, cls: 'full' })}${inp('l_cnpj', 'CNPJ/ME')}${inp('l_cep', 'CEP')}
+      ${inp('l_end', 'Endereço', { long: 1, cls: 'full' })}${inp('l_num', 'Nº')}${inp('l_comp', 'Complemento', { req: false })}
+      <div class="MForm MForm--city full">${inp('l_cid', 'Cidade', { long: 1 })}${inp('l_uf', 'UF')}</div></div>`,
+    prev: () => prev(1, 'Locadora', `<div class="r2"><span>Nome Empresarial: ${v('l_nome')}</span><span>CNPJ/ME: ${v('l_cnpj')}</span></div>
+      <div class="r3"><span>Endereço: ${v('l_end')}</span><span>Nº ${v('l_num')}</span><span>Complemento: ${mval('l_comp') ? v('l_comp') : ''}</span></div>
+      <div class="r3"><span>CEP: ${v('l_cep')}</span><span>Cidade: ${v('l_cid')}</span><span>UF: ${v('l_uf')}</span></div>
+      <div>Representada nos termos de seu Contrato/Estatuto Social.</div>`.replace(/<div/g, '<div style="font-weight:700"')) },
+  { id: 'b2', title: '2. Locatário',
+    form: () => `<div class="MForm">${inp('t_nome', 'Nome empresarial', { long: 1, cls: 'full' })}${inp('t_cnpj', 'CNPJ/ME')}${inp('t_cep', 'CEP')}
+      ${inp('t_end', 'Endereço', { long: 1, cls: 'full' })}${inp('t_num', 'Nº')}<div><label class="MLabel">Complemento</label><input class="MInput" placeholder="${PH_SHORT}" /></div>
+      <div class="MForm MForm--city full">${inp('t_cid', 'Cidade', { long: 1 })}${inp('t_uf', 'UF')}</div>
+      ${inp('t_rep', 'Representante(s) legal(is)')}${inp('t_cpf', 'CPF do representante')}
+      <p class="MHint full" style="margin-top:-8px">Mais de um: separe por ";".</p>
+      ${inp('t_email', 'E-mail para cadastro no "Meu Espaço"', { long: 1, cls: 'full' })}</div>`,
+    prev: () => prev(2, 'Locatário', `<div class="r2"><span>Nome Empresarial: ${v('t_nome')}</span><span>CNPJ/ME: ${v('t_cnpj')}</span></div>
+      <div class="r3"><span>Endereço: ${v('t_end')}</span><span>Nº ${v('t_num')}</span><span>Complemento:</span></div>
+      <div class="r3"><span>CEP: ${v('t_cep')}</span><span>Cidade: ${v('t_cid')}</span><span>UF: ${v('t_uf')}</span></div>
+      <div class="r2"><span>Representante(s) Legal: ${v('t_rep')}.</span><span>CPF: ${v('t_cpf')}</span></div>
+      <div>E-mail para cadastro no “Meu Espaço”: ${v('t_email')}.</div>`.replace(/<div/g, '<div style="font-weight:700"'), T_PARTES) },
+  { id: 'b3', title: '3. Imóvel',
+    form: () => `<div class="MForm">${inp('i_emp', '3.1 Empreendimento')}${inp('i_mod', '3.2 Módulo(s) / galpão(ões)')}
+      ${inp('i_end', '3.3 Endereço do imóvel', { long: 1, cls: 'full' })}${inp('i_iptu', '3.4 Contribuinte IPTU')}${inp('i_mat', '3.5 Matrícula')}
+      ${inp('i_area', '3.6 Área locada total', { long: 1, cls: 'full' })}${ta('3.7 Administração do empreendimento', T_ASSOC, undefined, 8)}</div>`,
+    prev: () => prev(3, 'Imóvel Objeto da Locação', `<div class="r2"><span><b>3.1. Empreendimento:</b> ${v('i_emp')}</span><span><b>3.2. Módulo(s)/ Galpão(ões):</b> ${v('i_mod')}</span></div>
+      <div><b>3.3. Endereço:</b> ${v('i_end')}</div>
+      <div class="r2"><span><b>3.4. Contribuinte IPTU:</b> ${v('i_iptu')}</span><span><b>3.5. Matrícula:</b> ${v('i_mat')}</span></div>
+      <div><b>3.6. Área Locada Total:</b> ${v('i_area')}</div>
+      <div><b>3.7. Administração do Empreendimento:</b> Associação ${v('i_assoc')}, regida de acordo com as Regras da Associação, e cuja finalidade principal é regular a administração e utilização das áreas comuns do Empreendimento. A assinatura deste Contrato já constitui adesão automática do Locatário à Associação, na qualidade de Associada Usuária, e a sua concordância com as Regras da Associação, as quais deverão ser cumpridas pelo Locatário.</div>`) },
+  { id: 'b4', title: '4. Prazo',
+    form: () => `<div class="MForm"><div><label class="MLabel">4.1 Prazo locatício<span class="Req">*</span></label><input class="MInput" value="${esc(tpl('{p_prazo} meses'))}" readonly /></div>
+      ${inp('p_ini', '4.2 Data de início do prazo (posse)')}${inp('p_fim', '4.3 Data de término')}<div></div>
+      ${appl('p44', '4.4 Entrada antecipada pelo locatário', 'Desmarcado, o item sai como "Não aplicável", e as atividades da entrada também.', ta('Texto do item', 'A partir de {p_ant}, ' + T_ANT, undefined, 6))}
+      ${isOn('p44') ? appl('p45', '4.5 Atividades durante a entrada antecipada', 'Desmarcado, o item sai como "Não aplicável".', ta('Texto do item', T_ATIV, '', 10)) : ''}</div>`,
+    prev: () => prev(4, 'Prazo da Locação', `<div><b>4.1. Prazo Locatício:</b> ${v('p_prazo')} meses.</div>
+      <div><b>4.2. Data de Início do Prazo Locatício (posse pelo Locatário):</b> ${v('p_ini')}.</div>
+      <div><b>4.3. Data de Término:</b> ${v('p_fim')}</div>
+      ${isOn('p44') ? `<div><b>4.4. Entrada Antecipada pelo Locatário:</b> A partir de ${v('p_ant')}, ${T_ANT}</div>` : NA('4.4. Entrada Antecipada pelo Locatário:')}
+      ${isOn('p44') && isOn('p45') ? `<div><b>4.5. Atividades Durante a Entrada Antecipada:</b> ${T_ATIV}</div>` : NA('4.5. Atividades Durante a Entrada Antecipada:')}`) },
+  { id: 'b5', title: '5. Finalidade',
+    form: () => `<div class="MForm"><div class="full"><label class="MLabel">5.1 Atividades permitidas no imóvel<span class="Req">*</span></label>
+      <input class="MInput" value="${esc(tpl('Logística e armazenagem de {f_ativ}'))}" readonly /><p class="MHint">Defina precisamente o tipo de produtos.</p></div></div>`,
+    prev: () => prev(5, 'Finalidade da Locação', `<div><b>5.1. Atividades Permitidas no Imóvel:</b> Logística e armazenagem de ${v('f_ativ')}.</div>
+      <div><b>5.2. Atividades Proibidas no Imóvel:</b> Manter, usar, gerar, produzir, emitir, armazenar ou descarregar no Imóvel, ou em seu entorno, material perigoso, explosivo, inflamável, de alto risco, de origem ou natureza desconhecida, contaminado e/ou controlado (...)</div>`) },
+  { id: 'b6', title: '6. Aluguel e reajuste',
+    form: () => `<div class="MForm">${ta('6.1 Valor do aluguel', '{a_valor} por mês, a partir da Data de Início do Prazo Locatício.', undefined, 2)}
+      ${appl('a62', '6.2 Carência', 'Desmarcado, o item sai como "Não aplicável".', ta('Texto do item', 'De {a_car1} à {a_car2}, somente do Aluguel (não sendo aplicável, portanto, aos Encargos ou outros valores), e desde que seja observado o Prazo Locatício.', undefined, 3))}
+      ${appl('a63', '6.3 Desconto', 'Desmarcado, o item sai como "Não aplicável".', ta('Texto do item', '{a_desc}, aplicável de {a_d1} à {a_d2}, somente sobre o valor do Aluguel (não sendo aplicável, portanto, aos Encargos ou outros valores), e desde que seja observado o Prazo Locatício.', undefined, 4))}
+      ${appl('a64', '6.4 Data-base para o primeiro reajuste', 'Desmarcado, o item sai como "Não aplicável".', ta('Texto do item', '{a_base1}/{a_base2}. O período a ser considerado será aquele entre a data-base aqui indicada e o Mês de Aplicação dos Reajustes dos anos subsequentes.', undefined, 3))}
+      ${inp('a_mes', '6.5 Mês de aplicação dos reajustes')}
+      <div><label class="MLabel">6.6 Dia de pagamento do aluguel<span class="Req">*</span></label><input class="MInput" value="${esc(tpl('{a_dia}, sempre com relação ao mês vencido.'))}" readonly /></div>
+      ${inp('a_ind', '6.7 Índice de reajuste', { cls: 'full' })}${ta('6.8 Índice substitutivo', '{a_sub} ' + T_SUB, undefined, 4)}</div>`,
+    prev: () => prev(6, 'Valor do Aluguel e Demais Condições de Pagamento e Reajuste', `<div><b>6.1. Valor do Aluguel:</b> ${v('a_valor')} por mês, a partir da Data de Início do Prazo Locatício.</div>
+      ${isOn('a62') ? `<div><b>6.2. Carência:</b> De ${v('a_car1')} à ${v('a_car2')}, somente do Aluguel (não sendo aplicável, portanto, aos Encargos ou outros valores), e desde que seja observado o Prazo Locatício.</div>` : NA('6.2. Carência:')}
+      ${isOn('a63') ? `<div><b>6.3. Desconto:</b> ${v('a_desc')}, aplicável de ${v('a_d1')} à ${v('a_d2')}, somente sobre o valor do Aluguel (não sendo aplicável, portanto, aos Encargos ou outros valores), e desde que seja observado o Prazo Locatício.</div>` : NA('6.3. Desconto:')}
+      ${isOn('a64') ? `<div><b>6.4. Data-base para o Primeiro Reajuste:</b> ${v('a_base1')} / ${v('a_base2')}. O período a ser considerado será aquele entre a data-base aqui indicada e o Mês de Aplicação dos Reajustes dos anos subsequentes.</div>` : NA('6.4. Data-base para o Primeiro Reajuste:')}
+      <div><b>6.5. Mês de Aplicação dos Reajustes:</b> ${v('a_mes')}.</div>
+      <div><b>6.6. Dia de Pagamento do Aluguel:</b> ${v('a_dia')}, sempre com relação ao mês vencido.</div>
+      <div><b>6.7. Índice de Reajuste:</b> ${v('a_ind')}</div>
+      <div><b>6.8. Índice Substitutivo:</b> ${v('a_sub')} ${T_SUB}</div>`) },
+  { id: 'b7', title: '7. Penalidades',
+    form: () => `<div class="MForm">${tin('7.1 Prazo de aviso prévio à rescisão antecipada', '{pe_aviso} meses de antecedência à rescisão pretendida.')}
+      ${ta('7.2 Multa por rescisão antecipada pelo locatário', '{pe_multa} ' + T_MULTA, undefined, 5)}
+      ${ta('7.5 Multa por descumprimento de obrigação não pecuniária', '{pe_nao} ' + T_NAOPEC, undefined, 4)}</div>`,
+    prev: () => prev(7, 'Penalidades e Restituições', `<div><b>7.1. Prazo de Aviso Prévio à Rescisão Antecipada:</b> ${v('pe_aviso')} meses de antecedência à rescisão pretendida.</div>
+      <div><b>7.2. Multa por Rescisão Antecipada pelo Locatário:</b> ${v('pe_multa')} ${T_MULTA}</div>
+      <div><b>7.5. Multa por Descumprimento de Obrigação Não Pecuniária:</b> ${v('pe_nao')} ${T_NAOPEC}</div>`) },
+  { id: 'b9a', title: '9. Contatos · Goodstorage',
+    form: () => `<div class="MForm">${inp('cg_nome', 'Nome(s) da(s) pessoa(s)', { long: 1, cls: 'full' })}${inp('cg_end', 'Endereço', { long: 1, cls: 'full' })}
+      ${inp('cg_email', 'E-mail(s)')}${inp('cg_tel', 'Telefone')}<p class="MHint full" style="margin-top:-8px">Um ou mais, separados por " / ".</p></div>`,
+    prev: () => prev(9, 'Pessoas para Contato e Notificações', `<div><b>9.1. GOODSTORAGE:</b></div><div>${v('cg_nome')}</div>
+      <div>Endereço: ${v('cg_end')}</div><div>E-mail(s): ${v('cg_email')}</div><div>Telefone: ${v('cg_tel')}</div>`) },
+  { id: 'b9b', title: '9. Contatos · Locatário',
+    form: () => `<div class="MForm">${inp('cl_nome', 'Nome(s) da(s) pessoa(s)', { long: 1, cls: 'full' })}${inp('cl_end', 'Endereço', { long: 1, cls: 'full' })}
+      ${inp('cl_email', 'E-mail(s)')}${inp('cl_tel', 'Telefone')}<p class="MHint full" style="margin-top:-8px">Um ou mais, separados por " / ".</p></div>`,
+    prev: () => prev(9, 'Pessoas para Contato e Notificações', `<div><b>9.2. LOCATÁRIO:</b></div><div>${v('cl_nome')}</div>
+      <div>Endereço: ${v('cl_end')}</div><div>E-mail(s): ${v('cl_email')}</div><div>Telefone: ${v('cl_tel')}</div>`) },
+  { id: 'b10', title: '10. Disposições adicionais',
+    form: () => `<div class="MForm">
+      ${appl('d101', '10.1 Disposição adicional', 'Marque só quando o caso pedir uma disposição própria.', `<div class="full"><label class="MLabel">Texto do item<span class="Req">*</span></label><textarea class="MText" rows="3" placeholder="${PH_LONG}"></textarea></div>`)}
+      ${appl('d102', '10.2 Substituição do contrato anterior', 'Marque só quando esta minuta substitui um contrato vigente com o locatário.', `<div class="full"><label class="MLabel">Contrato substituído<span class="Req">*</span></label><input class="MInput" placeholder="${PH_SHORT}" /></div>`)}</div>`,
+    prev: () => prev(10, 'Disposições Adicionais', `<div><b>10.1.</b> ${isOn('d101') ? 'Conforme texto da disposição adicional.' : 'Não aplicável.'}</div>
+      <div><b>10.2. Substituição do Contrato Anterior.</b> ${isOn('d102') ? 'Este contrato substitui o contrato anterior indicado.' : 'Não aplicável.'}</div>`) },
+]
+
+function minutaBuild() {
+  const allClosed = BLOCKS.every((b) => S.closed[b.id])
+  return `
+    <div class="Info">${ic('info')}<span>Em qualquer campo, Ctrl + . abre as variáveis do contrato ${S.contract.id}. Na pré-visualização, arraste um valor destacado para mudar a posição dele no texto.</span></div>
+    <div class="ActBar">
+      <button data-act="fillvars">${ic('label')}Preencher com as variáveis do contrato</button>
+      <button data-act="collapseall">${ic(allClosed ? 'chev-d' : 'chev-u')}${allClosed ? 'Expandir todas' : 'Recolher todas'}</button>
+    </div>
+    ${BLOCKS.map((b) => `
+      <section class="Block ${S.closed[b.id] ? 'is-closed' : ''}">
+        <button class="Block__Head" data-block="${b.id}" aria-expanded="${!S.closed[b.id]}">${b.title}${ic(S.closed[b.id] ? 'chev-d' : 'chev-u')}</button>
+        <div class="Block__Body">${b.form()}${b.prev()}</div>
+      </section>`).join('')}`
+}
+
+/* Folhas A4 — texto da minuta como sai no contrato */
+const sec = (n, t) => `<div class="Sec"><span>${n}.</span><span>${t}</span></div>`
+const lines = (html, bold) => `<div class="Lines ${bold ? 'Lines--bold' : ''}">${html}</div>`
+function sheetPages() {
+  return [
+    `<span class="A4__Sub">PRINCIPAIS CONDIÇÕES DA LOCAÇÃO</span>
+     ${sec(1, 'Locadora')}${lines(`<div class="r2"><span>Nome Empresarial: ${v('l_nome')}</span><span>CNPJ/ME: ${v('l_cnpj')}</span></div>
+       <div class="r3"><span>Endereço: ${v('l_end')}</span><span>Nº ${v('l_num')}</span><span>Complemento: ${mval('l_comp') ? v('l_comp') : ''}</span></div>
+       <div class="r3"><span>CEP: ${v('l_cep')}</span><span>Cidade: ${v('l_cid')}</span><span>UF: ${v('l_uf')}</span></div>
+       <div>Representada nos termos de seu Contrato/Estatuto Social.</div>`, 1)}
+     ${sec(2, 'Locatário')}${lines(`<div class="r2"><span>Nome Empresarial: ${v('t_nome')}</span><span>CNPJ/ME: ${v('t_cnpj')}</span></div>
+       <div class="r3"><span>Endereço: ${v('t_end')}</span><span>Nº ${v('t_num')}</span><span>Complemento:</span></div>
+       <div class="r3"><span>CEP: ${v('t_cep')}</span><span>Cidade: ${v('t_cid')}</span><span>UF: ${v('t_uf')}</span></div>
+       <div class="r2"><span>Representante(s) Legal: ${v('t_rep')}.</span><span>CPF: ${v('t_cpf')}</span></div>
+       <div>E-mail para cadastro no “Meu Espaço”: ${v('t_email')}.</div>`, 1)}
+     <p class="par">${T_PARTES}</p>
+     ${sec(3, 'Imóvel Objeto da Locação')}${lines(`<div class="r2"><span><b>3.1. Empreendimento: ${v('i_emp')}</b></span><span><b>3.2 Módulo(s)/ Galpão(ões): ${v('i_mod')}</b></span></div>
+       <div><b>3.3. Endereço: ${v('i_end')}</b></div>
+       <div class="r2"><span><b>3.4. Contribuinte IPTU: ${v('i_iptu')}</b></span><span><b>3.5. Matrícula: ${v('i_mat')}</b></span></div>
+       <div><b>3.6. Área Locada Total: ${v('i_area')}</b></div>
+       <div><b>3.7. Administração do Empreendimento:</b> Associação ${v('i_assoc')}, regida de acordo com as Regras da Associação, e cuja finalidade principal é regular a administração e utilização das áreas comuns do Empreendimento. A assinatura deste Contrato já constitui adesão automática do Locatário à Associação, na qualidade de Associada Usuária, e a sua concordância com as Regras da Associação, as quais deverão ser cumpridas pelo Locatário.</div>`)}
+     ${sec(4, 'Prazo da Locação')}${lines(`<div><b>4.1. Prazo Locatício:</b> ${v('p_prazo')} meses.</div>
+       <div><b>4.2. Data de Início do Prazo Locatício (posse pelo Locatário):</b> ${v('p_ini')}.</div>
+       <div><b>4.3. Data de Término:</b> ${v('p_fim')}</div>`)}`,
+    `${lines(`${isOn('p44') ? `<div><b>4.4. Entrada Antecipada pelo Locatário:</b> A partir de ${v('p_ant')}, ${T_ANT}</div>` : NA('4.4. Entrada Antecipada pelo Locatário:')}
+       ${isOn('p44') && isOn('p45') ? `<div><b>4.5. Atividades Durante a Entrada Antecipada:</b> ${T_ATIV}</div>` : NA('4.5. Atividades Durante a Entrada Antecipada:')}`)}
+     ${sec(5, 'Finalidade da Locação')}${lines(`<div><b>5.1. Atividades Permitidas no Imóvel:</b> Logística e armazenagem de ${v('f_ativ')}.</div>
+       <div><b>5.2. Atividades Proibidas no Imóvel:</b> Manter, usar, gerar, produzir, emitir, armazenar ou descarregar no Imóvel, ou em seu entorno, material perigoso, explosivo, inflamável, de alto risco, de origem ou natureza desconhecida, contaminado e/ou controlado, ou qualquer tipo de material que possa modificar as condições ambientais do Imóvel ou prejudicar eventual procedimento ambiental que o Imóvel esteja sujeito. Estes materiais proibidos incluem combustíveis em geral, armamento, fogos de artifício ou semelhantes, exceto se com as devidas licenças legais e a expressa autorização da Goodstorage. Será proibida, ainda, qualquer utilização em desacordo com as Atividades Permitidas no Imóvel, ou não prevista no objeto social do Locatário, ou que infrinja as Regras da Associação, qualquer legislação aplicável ou os termos das licenças concedidas ao Locatário ou ao Empreendimento (incluindo AVCB e Licença de Funcionamento).</div>`)}
+     ${sec(6, 'Valor do Aluguel e Demais Condições de Pagamento e Reajuste')}${lines(`
+       <div class="r2"><span><b>6.1. Valor do Aluguel:</b> ${v('a_valor')} por mês, a partir da Data de Início do Prazo Locatício.</span>
+         <span>${isOn('a62') ? `<b>6.2. Carência:</b> De ${v('a_car1')} à ${v('a_car2')}, somente do Aluguel (não sendo aplicável, portanto, aos Encargos ou outros valores), e desde que seja observado o Prazo Locatício.` : '<b>6.2. Carência:</b> Não aplicável.'}</span></div>
+       <div class="r2"><span>${isOn('a63') ? `<b>6.3. Desconto:</b> ${v('a_desc')}, aplicável de ${v('a_d1')} à ${v('a_d2')}, somente sobre o valor do Aluguel (não sendo aplicável, portanto, aos Encargos ou outros valores), e desde que seja observado o Prazo Locatício.` : '<b>6.3. Desconto:</b> Não aplicável.'}</span>
+         <span>${isOn('a64') ? `<b>6.4. Data-base para o Primeiro Reajuste:</b> ${v('a_base1')}/${v('a_base2')}. O período a ser considerado será aquele entre a data-base aqui indicada e o Mês de Aplicação dos Reajustes dos anos subsequentes.` : '<b>6.4. Data-base para o Primeiro Reajuste:</b> Não aplicável.'}</span></div>
+       <div><b>6.5. Mês de Aplicação dos Reajustes:</b> ${v('a_mes')}</div>
+       <div><b>6.6. Dia de Pagamento do Aluguel:</b> ${v('a_dia')}, sempre com relação ao mês vencido.</div>
+       <div><b>6.7. Índice de Reajuste:</b> ${v('a_ind')}</div>
+       <div><b>6.8. Índice Substitutivo:</b> ${v('a_sub')} ${T_SUB}</div>`)}`,
+    `${lines(`<div><b>6.9. Forma de Reajuste:</b> Automaticamente e anualmente, ou no menor prazo que venha a ser permitido em lei, pela variação positiva acumulada do Índice de Reajuste ou do Índice Substituto. Caso, na data de cálculo do reajuste, o número índice do mês imediatamente anterior não tenha sido divulgado, o Aluguel será reajustado tomando-se por base a variação acumulada positiva do período de 12 meses imediatamente anteriores, partindo-se do último índice divulgado na data de emissão do boleto.</div>
+       <div><b>6.10. Aluguel Líquido de Tributos:</b> O Aluguel Mensal devido pelo Locatário, corresponde ao valor indicado no item 6.1 das Principais Condições da Locação, líquido de quaisquer tributos, contribuições ou encargos que incidam ou venham a incidir sobre a receita decorrente desta locação, devendo os respectivos valores ser acrescidos ao valor do Aluguel Mensal e cobrados do Locatário de forma a assegurar que a Goodstorage perceba integralmente o valor do Aluguel Mensal originalmente pactuado.</div>
+       <div><b>6.10.1.</b> Para os fins desta cláusula, incluem-se, sem limitação, os tributos, contribuições, encargos ou obrigações que venham a ser instituídos, exigidos ou alterados em decorrência da Emenda Constitucional nº 132/2023, das Leis Complementares nº 214/2025, nº 227/2026, e respectivas regulamentações infralegais, inclusive CBS, IBS e quaisquer tributos, contribuições ou mecanismos que venham a substituí-los, complementá-los ou sucedê-los, desde que incidentes sobre a locação do Imóvel ou sobre a receita dela decorrente, de modo a manter o valor líquido pactuado.</div>
+       <div><b>6.10.2.</b> Verificada qualquer das hipóteses previstas nesta cláusula, a Goodstorage poderá cobrar os respectivos valores mediante comunicação escrita ao Locatário, indicando a alteração legislativa, regulatória ou tributária aplicável, independentemente da celebração de aditamento contratual.</div>
+       <div><b>6.10.3.</b> Na hipótese de alteração legislativa, regulatória ou tributária que resulte em impacto econômico relevante e comprovado para qualquer das Partes e que não possa ser adequadamente endereçado pelas disposições desta cláusula, as Partes envidarão esforços para negociar os ajustes necessários à preservação do equilíbrio econômico da contratação. Não havendo consenso no prazo de 30 (trinta) dias contados da respectiva notificação, permanecerão válidas e exigíveis as disposições deste Contrato.</div>
+       <div><b>6.11. Forma de Pagamento do Aluguel:</b> Boleto bancário. Os valores serão devidos independentemente do recebimento do boleto bancário correspondente. Em caso de seu não recebimento, o Locatário deverá procurar a Goodstorage em tempo hábil ao envio de segunda via, permanecendo sua obrigação de pagar no prazo estipulado.</div>
+       <div><b>6.12. Encargos:</b> Tributos, taxas ou despesas relativas ao Imóvel, tais como água, energia, gás, lixo, prêmio de seguro patrimonial e de perda de aluguel, Imposto Predial e Territorial Urbano (IPTU), e outras taxas e custos eventualmente aplicáveis, além da taxa associativa relativa à manutenção das áreas comuns do Empreendimento.</div>
+       <div><b>6.13. Forma de Pagamento dos Encargos.</b> Os Encargos serão devidos pelo Locatário mensalmente e a partir da Data de Início do Prazo Locatício, devendo ser pagos diretamente à Associação ou às concessionárias, conforme indicado pela Goodstorage e de acordo com a fração ideal ocupada pelo Locatário no Empreendimento.</div>
+       <div><b>6.14. Pagamento a Menor:</b> Caso, por qualquer razão, os valores relacionados à esta locação (Aluguel, Encargos ou outros) sejam cobrados, ou sejam pagos pelo Locatário, em montante inferior ao que a Goodstorage deveria ter recebido, a Goodstorage terá o direito de exigir a diferença do Locatário.</div>`)}
+     ${sec(7, 'Penalidades e Restituições')}${lines(`<div><b>7.1. Prazo de Aviso Prévio à Rescisão Antecipada:</b> ${v('pe_aviso')} meses de antecedência à rescisão pretendida.</div>`)}`,
+    `${lines(`<div><b>7.2. Multa por Rescisão Antecipada pelo Locatário:</b> ${v('pe_multa')} ${T_MULTA}</div>
+       <div><b>7.3. Restituições por Rescisão Antecipada:</b> Valor integral dos descontos e carências eventualmente concedidos na vigência deste Contrato, devidamente corrigidos pelo Índice de Reajuste, desde a data dos respectivos vencimentos até a data do efetivo pagamento, considerando que tais descontos e carências estão condicionados ao cumprimento integral do Prazo Locatício. Esta restituição deverá ocorrer até a data de devolução do Imóvel, aplicando-se, em caso de atraso, às Penalidades por Descumprimento de Obrigação Pecuniária.</div>
+       <div><b>7.4. Penalidades por Descumprimento de Obrigação Pecuniária:</b> 10% de multa, 1% ao mês de juros e correção pelo Índice de Reajuste, sendo estes últimos calculados desde o dia seguinte ao vencimento até o efetivo pagamento.</div>
+       <div><b>7.5. Multa por Descumprimento de Obrigação Não Pecuniária:</b> ${v('pe_nao')} ${T_NAOPEC}</div>
+       <div><b>7.6. Multa por Atraso do Locatário na Devolução do Imóvel à Goodstorage:</b> 2 dias do Aluguel vigente à época para cada 1 dia de atraso.</div>
+       <div><b>7.7. Prazo de Cura:</b> 15 dias contados do recebimento de notificação nesse sentido pela Parte infratora, exceto nos casos de emergência, nos quais o prazo será de 48 horas.</div>
+       <div><b>7.8. Prazo Global de Pagamento de Penalidades, Restituições e Reembolsos:</b> 10 dias contados do recebimento de notificação nesse sentido pela Parte devedora, exceto se prazo específico diverso for fixado neste Contrato.</div>`)}
+     ${sec(8, 'Garantia Locatícia')}${lines(`<div><b>8.1. Seguro Fiança:</b> garantindo todas as obrigações pecuniárias decorrentes deste Contrato, referentes ao pagamento de aluguéis, seus reajustes e eventuais majorações, multas de mora e indenizatórias, juros, correções monetárias e encargos, de acordo com a Cláusula 5 das Condições Gerais da Locação.</div>`)}
+     ${sec(9, 'Pessoas para Contato e Notificações')}${lines(`<div><b>9.1. GOODSTORAGE:</b></div><div>${v('cg_nome')}</div><div>Endereço: ${v('cg_end')}</div><div>E-mail(s): ${v('cg_email')}</div><div>Telefone: ${v('cg_tel')}</div>
+       <div><b>9.2. LOCATÁRIO:</b></div><div>${v('cl_nome')}</div><div>Endereço: ${v('cl_end')}</div><div>E-mail(s): ${v('cl_email')}</div><div>Telefone: ${v('cl_tel')}</div>`)}
+     ${sec(10, 'Disposições Adicionais')}${lines(`<div><b>10.1.</b> ${isOn('d101') ? 'Conforme texto da disposição adicional.' : 'Não aplicável.'}</div>
+       <div><b>10.2. Substituição do Contrato Anterior.</b> ${isOn('d102') ? 'Este contrato substitui o contrato anterior indicado.' : 'Não aplicável.'}</div>`)}`,
+  ]
+}
+
+function minutaView() {
+  const miss = missingKeys().length
+  PLAIN = true
+  const pages = sheetPages()
+  PLAIN = false
+  return `
+    <div class="DocMeta"><span>Contrato completo como sai da minuta, com os valores do contrato ${S.contract.id}. Só leitura: para mudar, volte à construção do contrato.</span>
+      <span>${pages.length} páginas · ${miss ? `<b class="warn">${miss} ${miss > 1 ? 'informações faltando' : 'informação faltando'}</b>` : 'nenhuma informação faltando'}</span></div>
+    <div class="Sheets">${pages.map((body, i) => `
+      <article class="A4">
+        <div class="A4__Head"><svg class="arr" viewBox="0 0 10 36" fill="none" stroke="currentColor" stroke-width="1.2"><use href="#i-arrows-v"/></svg>
+          <div class="A4__Bar">INSTRUMENTO PARTICULAR DE CONTRATO DE LOCAÇÃO DE IMÓVEL NÃO RESIDENCIAL</div><span class="A4__Stack"></span></div>
+        <div class="A4__Body">${body}</div>
+        <div class="A4__Foot"><span class="logo"><i>G</i>OODSTORAGE</span><span class="ln"></span><span>${i + 1}</span></div>
+      </article>`).join('')}</div>`
+}
+
+function viewMinuta() {
+  const ready = missingKeys().length === 0
+  return header({
+    crumbs: [{ label: 'Contratos', go: 'contratos' }, { label: '···', go: 'detail' }, { label: S.minutaTitle }], title: S.minutaTitle,
+    actions: `<button class="Btn" data-act="cancelminuta">${ic('x')}<span class="t">Cancelar</span></button>
+              <button class="Btn Btn--primary" data-act="saveminuta" ${ready ? '' : 'disabled title="Preencha todas as informações da minuta"'}>${ic('save')}<span class="t">Salvar</span></button>`,
+  }) + `
+  <div class="Body">
+    <nav class="Tabs">
+      <button class="Tab ${S.minutaView === 'build' ? 'is-on' : ''}" data-mview="build">Construção do contrato</button>
+      <button class="Tab ${S.minutaView === 'view' ? 'is-on' : ''}" data-mview="view">Exibição do contrato</button>
+    </nav>
+    ${S.minutaView === 'build' ? minutaBuild() : minutaView()}
+  </div>`
+}
+
+/* ─── Modais ─── */
+const confirmModal = (title, q, text, primary, secondary) => `<div class="Scrim" data-close>
+  <div class="Modal Modal--sm" role="dialog" aria-label="${title}">
+    <div class="Modal__Head"><span>${title}</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+    <div class="Confirm"><span class="Confirm__Ic">${ic('help')}</span><b>${q}</b><p>${text}</p></div>
+    <div class="Modal__Foot Modal__Foot--line">${primary}${secondary}</div></div></div>`
+
+function modal() {
+  if (!S.modal) return ''
+  const t = S.modal.type
+  if (t === 'detail') {
+    const p = PRODUCTS.find((x) => x.id === S.modal.id)
+    const m2 = p.price / parseFloat(p.dim)
+    return `<div class="Scrim" data-close>
+      <div class="Modal" role="dialog" aria-label="${p.name}">
+        <div class="Modal__Head"><span>${p.name}</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+        <div class="Modal__Body Detail">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px">${tag(p.orc, 'outline')}${p.ok ? tag('Disponível', 'lime') : tag('Indisponível', 'orange')}${tag(p.vig === 'Expirado' ? 'Expirado · 14/10/2026' : 'Vigente até 30/12/2026', 'outline')}</div>
+          <section><h4>Unidade</h4><div class="Row">${p.un}</div><div class="Row">${p.addr}</div></section>
+          <section><h4>Produto</h4><div class="Sub"><div class="Row">${p.name}</div><div class="Row">${p.dim}</div></div></section>
+          <section><h4>Valor</h4>
+            <div class="Row"><span>De: ${brl(p.price)}</span><b>${brl(m2)} m²</b></div>
+            <div class="Row"><span>Acréscimo</span><span><em>+ R$ 1,00</em><b>${brl(m2 + 1)} m²</b></span></div>
+            <div class="Row"><span>Desconto 1</span><span><span><em>-15%</em><b>${brl((m2 + 1) * .85)} m²</b></span><small>01/02/2026 até 30/06/2026</small></span></div>
+          </section>
+          <section><h4>Promoções</h4>
+            <div class="Row">De: ${brl(p.price)}</div>
+            <div class="Row"><span>Mês 1</span><span><em>-20%</em><b>${brl(p.price * .8)} /mês</b></span></div>
+            <div class="Row"><span>Mês 2</span><span><em>-20%</em><b>${brl(p.price * .8)} /mês</b></span></div>
+            <div class="Row"><span>A partir mês 3</span><span><b>cheio&nbsp; ${brl(p.price)} /mês</b></span></div>
+          </section>
+        </div>
+      </div></div>`
+  }
+  if (t === 'exit') return confirmModal('Sair da criação do contrato', 'Sair sem finalizar o contrato?',
+    'Salve seu rascunho. Ele estará acessível por 3 dias no Motor de Move-in.',
+    `<button class="Btn Btn--primary" data-act="savedraft">Salvar rascunho</button>`, `<button class="Btn" data-act="exitnosave">Sair sem salvar</button>`)
+  if (t === 'neworc') return confirmModal('Criar novo orçamento', 'Sair para criar um novo orçamento?',
+    'O progresso deste contrato será perdido. Os dados preenchidos até aqui não serão salvos.',
+    `<button class="Btn Btn--primary" data-act="gotoorc">Criar orçamento</button>`, `<button class="Btn" data-act="close">Cancelar</button>`)
+  if (t === 'exitminuta') return confirmModal('Sair da minuta', 'Sair sem salvar a minuta?',
+    'As alterações feitas nesta minuta serão perdidas.',
+    `<button class="Btn Btn--primary" data-act="close">Continuar editando</button>`, `<button class="Btn" data-act="leaveminuta">Sair sem salvar</button>`)
+  if (t === 'done') return confirmModal('Contrato gerado', 'Contrato CTR-10429 criado',
+    'O contrato de Marina Alves Comércio Ltda foi gerado e segue para a minuta e a assinatura eletrônica.',
+    `<button class="Btn Btn--primary" data-act="opennew">Abrir contrato</button>`, `<button class="Btn" data-act="exitlist">Ver contratos</button>`)
+  const f = (l, ph, o = {}) => `<div class="${o.cls || ''}"><span class="Field__L">${l}${o.req === false ? '' : '<span class="Req">*</span>'}</span>
+    ${o.cal ? dateBtn(`c.${l}`, o.val, ph) : `<span class="Input ${o.ro ? 'Input--muted' : ''}"><span class="grow ${o.val ? '' : 'ph'}">${o.val || ph}</span>${o.dd ? ic('chev-d', 'i--sm') : ''}</span>`}${o.hint ? `<p class="Hint">${o.hint}</p>` : ''}</div>`
+  if (t === 'cadloc') return `<div class="Scrim" data-close>
+    <div class="Modal" role="dialog" aria-label="Cadastrar locatário">
+      <div class="Modal__Head"><span>Cadastrar locatário</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+      <div class="Modal__Body">
+        <div class="MSec"><h4>Tipo de locatário</h4><div class="MGrid">${f('Tipo de locatário', '', { val: 'Pessoa física brasileira', dd: 1 })}</div></div>
+        <div class="MSec"><h4>Identificação</h4><div class="MGrid">
+          ${f('CPF', '000.000.000-00')}${f('Data de nascimento', 'dd/mm/aaaa', { cal: 1 })}${f('Nome do locatário', 'Nome do locatário')}
+          ${f('Outros documentos', 'Selecione os documentos', { req: false, dd: 1, cls: 's2' })}${f('E-mail', 'nome@email.com')}
+          <button class="Appl__Check" style="grid-column:1/-1;margin:0;padding:0" data-act="noop-toggle"><span class="Box is-on">${ic('check')}</span><b>Pessoa contribuintes do IBS e da CBS</b></button>
+          ${f('CNPJ', '00.000.000/0000-00')}</div></div>
+        <div class="MSec"><h4>Endereço</h4><div class="MSec"><div style="margin-bottom:12px">${tag('Principal', 'orange')}</div><div class="MGrid">
+          ${f('CEP', '12345-890', { hint: 'O CEP preenche os demais campos.' })}${f('Logradouro', 'Logradouro', { req: false, ro: 1, cls: 's2' })}
+          ${f('Número de endereço', '1234')}${f('Complemento', 'Complemento', { req: false, cls: 's2' })}
+          ${f('País', 'País', { req: false, ro: 1 })}${f('Estado', 'Estado', { req: false, ro: 1 })}${f('Cidade', 'Cidade', { req: false, ro: 1 })}</div></div>
+          <button class="Add" data-act="noop">${ic('plus')}Adicionar endereço</button></div>
+        <div class="MSec"><h4>Contato</h4><div class="MSec"><div style="margin-bottom:12px">${tag('Principal', 'orange')}</div><div class="MGrid">
+          ${f('Nome', 'Nome')}${f('Responsabilidade', 'Responsabilidade', { dd: 1 })}${f('Telefone/WhatsApp', '(15) 99345-8956')}
+          ${f('Email', 'Email', { cls: 's2' })}${f('Usuário do WhatsApp', '@usuário', { req: false })}</div></div>
+          <button class="Add" data-act="noop">${ic('plus')}Adicionar contato</button></div>
+      </div>
+      <div class="Modal__Foot Modal__Foot--line Modal__Foot--end"><button class="Btn Btn--primary" data-act="addloc">Adicionar locatário</button><button class="Btn" data-act="close">Cancelar</button></div>
+    </div></div>`
+  if (t === 'occ') return `<div class="Scrim" data-close>
+    <div class="Modal" style="width:min(620px,100%)" role="dialog" aria-label="Nova ocorrência">
+      <div class="Modal__Head"><span>Nova ocorrência</span><button data-act="close" aria-label="Fechar">${ic('x', 'i--lg')}</button></div>
+      <div class="Modal__Body"><div class="MGrid" style="grid-template-columns:1fr 1fr">
+        ${f('Tipo', '', { val: 'Operacional', dd: 1 })}${f('Subtipo', '', { val: 'Manutenção', dd: 1 })}
+        ${f('Origem', '', { val: 'Loja', dd: 1 })}${f('Data e hora', '', { val: '23/11/2026 · 10:30', cal: 1 })}
+        <div style="grid-column:1/-1"><span class="Field__L">Descrição<span class="Req">*</span></span><textarea class="MText" rows="3">Lâmpada do corredor do box queimada; troca agendada.</textarea></div>
+      </div></div>
+      <div class="Modal__Foot Modal__Foot--line Modal__Foot--end"><button class="Btn Btn--primary" data-act="addocc">Registrar ocorrência</button><button class="Btn" data-act="close">Cancelar</button></div>
+    </div></div>`
+  return ''
+}
+
+/* ─── Render ─── */
+function render() {
+  const view = { list: viewList, movein: viewMovein, wizard: viewWizard, detail: viewDetail, minuta: viewMinuta }[S.view]()
+  const __scroll = document.querySelector('.Scroll'), __top = __scroll ? __scroll.scrollTop : 0
+  document.getElementById('app').innerHTML = `
+    <div class="App ${S.slim ? 'is-slim' : ''}">${sidebar()}
+      <main class="Main"><div class="Scroll">${view}</div><footer class="Foot"><img src="${LOGO}" alt="TARS" /></footer></main>
+    </div>
+    ${S.drawer ? `<div class="Drawer" data-drawer>${sidebar()}</div>` : ''}
+    ${modal()}
+    ${S.toast ? `<div class="Toast" role="status">${ic('check-c')}${S.toast}</div>` : ''}`
+  { const sc = document.querySelector('.Scroll'); if (sc) sc.scrollTop = __top }
+}
+
+const go = (key) => {
+  const base = { drawer: false, menu: null, dd: null, fopen: false, fdd: null }
+  if (key === 'contratos') set({ ...base, view: 'list' })
+  else if (key === 'movein') set({ ...base, view: 'movein' })
+  else if (key === 'detail') set({ ...base, view: 'detail' })
+  else { set(base); toast('Tela fora do fluxo deste protótipo') }
+  scrollTo(0, 0)
+}
+const startWizard = (step = 1, mode = 'new') => {
+  set({ view: 'wizard', mode, step, locatario: step > 1 || mode === 'edit', lead: step > 2 || mode === 'edit', product: step > 2 || mode === 'edit' ? 'p1' : null, menu: null, dd: null, fopen: false })
+  scrollTo(0, 0)
+}
+const openMinuta = (title, filled, base = null) => {
+  set({ view: 'minuta', minutaView: 'build', minutaTitle: title, minutaBase: base, mvals: filled ? { ...MV } : {}, appl: {}, closed: {} })
+  scrollTo(0, 0)
+}
+const SELECTOR = '[data-act],[data-go],[data-contract],[data-tab],[data-mtab],[data-mview],[data-dd],[data-pick],[data-product],[data-detail],[data-menu],[data-resume],[data-enable],[data-close],[data-drawer],[data-fdd],[data-fpick],[data-appl],[data-block],[data-stop],[data-mv]'
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest(SELECTOR)
+  if (!t) {
+    if (S.dd !== null || S.menu !== null || S.fopen) set({ dd: null, menu: null, fopen: false, fdd: null })
+    return
+  }
+  const d = t.dataset
+  if (d.mv !== undefined) return
+  if (d.stop !== undefined && e.target === t) return
+
+  if (d.close !== undefined && e.target === t) return set({ modal: null })
+  if (d.drawer !== undefined && e.target === t) return set({ drawer: false })
+  if (d.go) return go(d.go)
+  if (d.contract) { set({ view: 'detail', contract: CONTRACTS[+d.contract], tab: 'info', fopen: false }); return scrollTo(0, 0) }
+  if (d.tab) return set({ tab: d.tab })
+  if (d.mtab) return set({ minutaTab: d.mtab })
+  if (d.mview) { set({ minutaView: d.mview }); return scrollTo(0, 0) }
+  if (d.dd) return set({ dd: S.dd === d.dd ? null : d.dd })
+  if (d.pick === 'loc') return set({ locatario: true, dd: null })
+  if (d.pick === 'lead') return set({ lead: true, dd: null })
+  if (d.detail) return set({ modal: { type: 'detail', id: d.detail } })
+  if (d.product) return set({ product: d.product })
+  if (d.menu) return set({ menu: S.menu === +d.menu ? null : +d.menu })
+  if (d.resume) { const s = MOVEINS[+d.resume].step; return startWizard(STEP_NAMES.indexOf(s) + 1) }
+  if (d.enable) { S.versions.forEach((v, i) => (v.on = i === +d.enable)); toast(`Minuta ${S.versions[+d.enable].v} habilitada`); return }
+  if (d.fdd) return set({ fdd: S.fdd === d.fdd ? null : d.fdd })
+  if (d.fpick) {
+    const scope = S.view === 'movein' ? 'movein' : 'list', f = { ...S.f[scope] }
+    if (f[d.fpick] === d.val) delete f[d.fpick]; else f[d.fpick] = d.val
+    return set({ f: { ...S.f, [scope]: f }, fdd: null })
+  }
+  if (d.appl) return set({ appl: { ...S.appl, [d.appl]: !isOn(d.appl) } })
+  if (d.block) return set({ closed: { ...S.closed, [d.block]: !S.closed[d.block] } })
+
+  switch (d.act) {
+    case 'slim': return set({ slim: !S.slim })
+    case 'drawer': return set({ drawer: true })
+    case 'ftoggle': return set({ fopen: !S.fopen, fdd: null })
+    case 'fclear': { const scope = S.view === 'movein' ? 'movein' : 'list'; return set({ f: { ...S.f, [scope]: {} }, fdd: null }) }
+    case 'new': return startWizard(1)
+    case 'edit': return startWizard(1, 'edit')
+    case 'cancel':
+      if (S.mode === 'edit') { set({ view: 'detail' }); return scrollTo(0, 0) }
+      return set({ modal: { type: 'exit' } })
+    case 'close': return set({ modal: null })
+    case 'savedraft': set({ modal: null, view: 'movein' }); scrollTo(0, 0); return toast('Rascunho salvo no Motor de Move-in por 3 dias')
+    case 'exitnosave': set({ modal: null, view: 'movein' }); return scrollTo(0, 0)
+    case 'neworc': return set({ modal: { type: 'neworc' } })
+    case 'gotoorc': set({ modal: null }); return toast('Abriria o módulo de Orçamentos (fora deste protótipo)')
+    case 'newloc': return set({ modal: { type: 'cadloc' } })
+    case 'addloc': set({ modal: null, locatario: true }); return toast('Locatário cadastrado e selecionado')
+    case 'newocc': return set({ modal: { type: 'occ' } })
+    case 'addocc':
+      OCC.unshift(['23/11/2026 · 10:30', 'Operacional', 'Manutenção', 'Lâmpada do corredor do box queimada; troca agendada.', 'Loja', 'André'])
+      set({ modal: null }); return toast('Ocorrência registrada')
+    case 'back': set({ step: S.step - 1 }); return scrollTo(0, 0)
+    case 'next':
+      if (!canContinue()) return
+      if (S.step < 4) { set({ step: S.step + 1, dd: null }); return scrollTo(0, 0) }
+      if (S.mode === 'edit') { set({ view: 'detail', tab: 'info' }); scrollTo(0, 0); return toast(`Alterações do ${S.contract.id} salvas`) }
+      return set({ modal: { type: 'done' } })
+    case 'exitlist': set({ modal: null, view: 'list' }); return scrollTo(0, 0)
+    case 'opennew': {
+      const p = PRODUCTS.find((x) => x.id === S.product) || PRODUCTS[0]
+      set({ modal: null, view: 'detail', tab: 'info', contract: { id: 'CTR-10429', loc: 'Marina Alves Comércio Ltda', prod: p.name, mod: p.name.startsWith('Galpão') ? 'Galpão Flexível' : 'Self Storage', un: p.un, st: 'Pré-Move-in' } })
+      return scrollTo(0, 0)
+    }
+    case 'openminuta': return openMinuta('Nova minuta', false)
+    case 'editminuta': { const ver = S.versions[+d.ver]; return openMinuta(`Editar minuta ${ver.v}`, true, ver.v) }
+    case 'fillvars': set({ mvals: { ...MV } }); return toast('Variáveis do contrato preenchidas')
+    case 'collapseall': {
+      const allClosed = BLOCKS.every((b) => S.closed[b.id])
+      return set({ closed: allClosed ? {} : Object.fromEntries(BLOCKS.map((b) => [b.id, true])) })
+    }
+    case 'cancelminuta': return set({ modal: { type: 'exitminuta' } })
+    case 'leaveminuta': set({ modal: null, view: 'detail', tab: 'minuta' }); return scrollTo(0, 0)
+    case 'saveminuta': {
+      if (missingKeys().length) return
+      const n = S.versions.length + 1
+      S.versions.forEach((v) => (v.on = false))
+      S.versions.unshift({ v: 'v' + n, orig: S.minutaBase ? `Editada da ${S.minutaBase}` : 'Nova minuta', date: '23/11/2026', by: 'André', on: true })
+      set({ view: 'detail', tab: 'minuta', minutaTab: 'versoes' }); scrollTo(0, 0)
+      return toast(`Minuta v${n} salva e habilitada`)
+    }
+    case 'fdate': return toast('Seletor de data fora do fluxo deste protótipo')
+    case 'dl': return toast('Download iniciado')
+    case 'noop': case 'noop-toggle': return
+  }
+})
+
+/* Busca: filtra sem redesenhar a tela (mantém o foco no campo) */
+document.addEventListener('input', (e) => {
+  const el = e.target
+  if (el.dataset.search) {
+    S.q[el.dataset.search] = el.value
+    const pos = el.selectionStart
+    render()
+    const again = document.querySelector(`[data-search="${el.dataset.search}"]`)
+    again.focus(); again.setSelectionRange(pos, pos)
+  }
+})
+/* Campos da minuta: o valor atualiza a pré-visualização ao sair do campo */
+document.addEventListener('change', (e) => {
+  const k = e.target.dataset.mv
+  if (k) set({ mvals: { ...S.mvals, [k]: e.target.value.trim() } })
+})
+/* Ctrl + . insere a variável do contrato no campo */
+document.addEventListener('keydown', (e) => {
+  const k = e.target.dataset && e.target.dataset.mv
+  if (k && e.key === '.' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault()
+    set({ mvals: { ...S.mvals, [k]: MV[k] } })
+    const next = document.querySelector(`[data-mv="${k}"]`)
+    if (next) next.focus()
+    return
+  }
+  if (e.key === 'Escape' && (S.modal || S.drawer || S.dd !== null || S.fopen)) set({ modal: null, drawer: false, dd: null, fopen: false })
+})
+
+render()
+</script>
+</body>
+</html>

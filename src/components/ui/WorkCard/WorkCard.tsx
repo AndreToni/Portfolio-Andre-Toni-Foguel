@@ -3,7 +3,7 @@
 import { type FC } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Star } from 'lucide-react'
 import type { Work } from '@/types'
 import { useCardCursor } from '@/hooks/useCardCursor'
 import { CardCursor } from '@/components/ui/CardCursor/CardCursor'
@@ -20,13 +20,14 @@ export const WorkCard: FC<WorkCardProps> = ({
   category,
   image,
   href,
+  featured,
   index,
 }) => {
   const { cursor, cardHandlers } = useCardCursor()
 
   return (
     <article
-      className={styles.WorkCard}
+      className={`${styles.WorkCard} ${featured ? styles['WorkCard--featured'] : ''}`}
       data-analytics={`portfolio_card_${index + 1}`}
       {...cardHandlers}
     >
@@ -48,10 +49,17 @@ export const WorkCard: FC<WorkCardProps> = ({
             src={image}
             alt={title}
             fill
-            sizes="(max-width: 860px) 100vw, 50vw"
+            sizes={featured ? '(max-width: 860px) 100vw, 60vw' : '(max-width: 860px) 100vw, 50vw'}
+            priority={featured ? true : undefined}
             className={styles.WorkCard__Image}
           />
           <div className={styles.WorkCard__Overlay} aria-hidden="true" />
+          {featured && (
+            <span className={styles.WorkCard__Badge}>
+              <Star size={14} aria-hidden="true" />
+              {featured.label}
+            </span>
+          )}
         </div>
       </div>
 
@@ -60,6 +68,17 @@ export const WorkCard: FC<WorkCardProps> = ({
         <Tag label={category} theme="light" />
         <h3 className={styles.WorkCard__Title}>{title}</h3>
         <p className={styles.WorkCard__Description}>{description}</p>
+
+        {featured && (
+          <dl className={styles.WorkCard__Metrics}>
+            {featured.metrics.map((m) => (
+              <div key={m.label} className={styles.WorkCard__Metric}>
+                <dt className={styles.WorkCard__MetricLabel}>{m.label}</dt>
+                <dd className={styles.WorkCard__MetricValue}>{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         {/* Visual indicator only — card link handles navigation */}
         <span className={styles.WorkCard__Link} aria-hidden="true">

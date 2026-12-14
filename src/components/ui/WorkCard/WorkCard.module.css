@@ -125,3 +125,117 @@
 }
 
 /* Title mantém --font-size-lg em todos os breakpoints */
+
+/* ─── Case em destaque ─────────────────────────────────── */
+/* Fundo branco, sem borda de destaque */
+.WorkCard--featured {
+  gap: 0;
+  background: var(--color-neutral-white);
+}
+
+.WorkCard--featured .WorkCard__Body {
+  padding: var(--space-6);
+}
+
+.WorkCard--featured .WorkCard__Description {
+  -webkit-line-clamp: 3;
+}
+
+.WorkCard--featured .WorkCard__Title {
+  font-size: var(--font-size-xl);
+}
+
+/* Selo fixo sobre a imagem, no canto superior esquerdo */
+.WorkCard__Badge {
+  position: absolute;
+  top: var(--space-4);
+  left: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-secondary);
+  color: var(--color-neutral-white);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.WorkCard__Metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-2) 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.1);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+}
+
+.WorkCard__Metric {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.WorkCard__MetricValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--color-secondary-700);
+}
+
+.WorkCard__MetricLabel {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-snug);
+  color: var(--color-muted-on-light);
+}
+
+/* Tablet+: linha inteira, imagem (50%) à esquerda e conteúdo à direita */
+@media (min-width: 860px) {
+  .WorkCard--featured {
+    display: grid;
+    /* Sem gap entre colunas: a imagem ocupa exatamente 50% do card */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    align-items: center;
+  }
+
+  /* Imagem ocupa toda a altura do card */
+  .WorkCard--featured .WorkCard__ImageWrap {
+    align-self: stretch;
+  }
+
+  .WorkCard--featured .WorkCard__ImageInner {
+    height: 100%;
+  }
+
+  .WorkCard--featured .WorkCard__Body {
+    padding: var(--space-8);
+  }
+
+}
+
+@media (min-width: 1200px) {
+  /* Texto em ~1/3 do card (4 de 12 colunas), centralizado na metade direita; alinhamento à esquerda */
+  /* Texto centralizado na metade direita, com respiro maior entre os grupos */
+  .WorkCard--featured .WorkCard__Body {
+    width: 100%;
+    max-width: 78%;
+    justify-self: center;
+    text-align: left;
+    gap: var(--space-4);
+    padding: var(--space-12) 0;
+  }
+
+  .WorkCard--featured .WorkCard__Metrics {
+    margin: var(--space-4) 0;
+    padding: var(--space-6) 0;
+  }
+}

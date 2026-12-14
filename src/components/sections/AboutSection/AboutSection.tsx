@@ -61,31 +61,22 @@ export const AboutSection: FC = () => {
 
           <div className={styles.AboutSection__Manifesto}>
             <p>
-              Sou Product Designer com mais de 5 anos de experiência em UX/UI e
-              Product Design, atuando na concepção e evolução de produtos
-              digitais e sistemas complexos. Sou formado em Ciência da
-              Computação e atualmente curso um MBA em Inovação Orientada à
-              Inteligência Artificial com Experiência do Usuário, aprofundando
-              minha atuação na interseção entre design, tecnologia,
-              inteligência artificial e inovação. Essa combinação me permite
-              trabalhar com proximidade técnica, compreender restrições reais
-              e colaborar de forma eficiente com times de produto e
-              engenharia.
+              Sou Product Designer há mais de 5 anos, com foco em produtos digitais
+              e sistemas complexos. Formado em Ciência da Computação, com MBA em
+              Inovação Orientada à IA com Experiência do Usuário, trabalho com
+              proximidade técnica e colaboro de forma eficiente com Produto e
+              Engenharia.
             </p>
             <p>
-              Ao longo da minha trajetória, atuei em contextos B2B, produtos
-              regulados e ambientes institucionais, lidando com desafios como
-              arquitetura da informação, regras de negócio complexas, design
-              systems e validação de soluções sob restrições de tempo, tecnologia
-              e operação.
+              Atuei em contextos B2B, produtos regulados e ambientes
+              institucionais, lidando com regras de negócio complexas,
+              arquitetura da informação e design systems sob restrições reais de
+              tempo, tecnologia e operação.
             </p>
             <p>
-              Trabalho com foco em clareza, decisão e impacto, utilizando
-              pesquisa, prototipação e validação para reduzir riscos e orientar
-              escolhas de produto. Tenho especial interesse em contextos nos
-              quais design, tecnologia e negócio precisam trabalhar de forma
-              integrada, utilizando o design como ferramenta estratégica para
-              resolver problemas reais e não apenas como camada visual.
+              Uso pesquisa, prototipação e validação para reduzir riscos e
+              orientar decisões de produto, tratando o design como ferramenta
+              estratégica, e não apenas como camada visual.
             </p>
           </div>
 

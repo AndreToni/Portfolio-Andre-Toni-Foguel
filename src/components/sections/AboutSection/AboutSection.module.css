@@ -105,8 +105,8 @@
 }
 
 .AboutSection__Manifesto p:first-child {
+  /* Mesmo tamanho do body — destaque só pela cor */
   color: var(--color-text-on-dark);
-  font-size: var(--font-size-lg);
 }
 
 .AboutSection__Tags {
@@ -190,13 +190,5 @@
 @media (min-width: 1720px) {
   .AboutSection {
     padding: var(--space-32) var(--space-16);
-  }
-
-  .AboutSection__Manifesto p {
-    font-size: var(--font-size-lg);
-  }
-
-  .AboutSection__Manifesto p:first-child {
-    font-size: var(--font-size-xl);
   }
 }

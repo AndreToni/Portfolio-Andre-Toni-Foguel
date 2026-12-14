@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy',         value: 'strict-origin-when-cross-origin' },
         ],
       },
+      /* Protótipos embutidos nos cases: só o próprio site pode exibi-los em iframe */
+      {
+        source: '/prototypes/:path*',
+        headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
+      },
     ]
   },
 }

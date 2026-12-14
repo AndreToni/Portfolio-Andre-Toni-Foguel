@@ -2,6 +2,23 @@ import type { Work } from '@/types'
 
 export const WORKS: Work[] = [
   {
+    id: 'goodstorage-tars',
+    title: 'TARS: ERP proprietário para substituir sistema legado de back-office da GoodStorage',
+    description:
+      'V1 de um ERP para centralizar os processos de back-office, com wireframes e IA no centro da validação das regras de negócio.',
+    category: 'ERP · SELF STORAGE',
+    image: '/works/work-05.webp',
+    href: '/trabalhos/goodstorage-tars',
+    featured: {
+      label: 'Case em destaque',
+      metrics: [
+        { value: '75%', label: 'menos tempo por alteração de regra' },
+        { value: '67%', label: 'menos rodadas de validação' },
+        { value: '90%', label: 'menos dúvidas de alinhamento' },
+      ],
+    },
+  },
+  {
     id: 'automacao-patio',
     title: 'Automação de pátio e gestão de máquinas com múltiplos SKUs',
     description:
