@@ -222,7 +222,7 @@ export default function TarsCasePage() {
                   title: 'Consequências de decisões na alta fidelidade',
                   value: '~4h',
                   unit: 'de ajuste por alteração de regra, no layout de alta fidelidade',
-                  text: 'As regras de negócio eram discutidas na alta fidelidade, e cada alteração exigia revisar fluxos, layouts, responsividade e componentes.',
+                  text: 'As regras de negócio eram discutidas na alta fidelidade, e cada ajuste exigia revisar fluxos e layouts em todas as telas de detalhe.',
                 },
                 {
                   tag: 'Depois',
@@ -323,13 +323,14 @@ export default function TarsCasePage() {
       >
         <RichP>
           O TARS se tornou um laboratório para entender como LLMs podem contribuir ao longo das
-          etapas do Double Diamond. Com a gestão de Operações e Produto, construí métodos e
+          etapas do Double Diamond. Com a Gestão de Operações e Produto, construí métodos e
           automações para um processo mais enxuto.
         </RichP>
         <RichP>
           Com a metodologia BMAD para centralizar o conhecimento do projeto, a IA passou a acessar
-          referências do Design System e os componentes adotados pelo Front-end na geração de
-          wireframes, aproximando o que era definido em Design do que seria implementado.
+          as referências do Design System, as histórias no Azure e os componentes adotados pelo
+          Front-end na geração de wireframes, aproximando o que era definido em Design do que seria
+          implementado.
         </RichP>
         <RichP>
           O processo foi documentado e evoluído continuamente: fluxos testados, resultados

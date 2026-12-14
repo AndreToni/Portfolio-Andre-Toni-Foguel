@@ -327,8 +327,12 @@
   font-family: var(--font-body);
   font-size: var(--font-size-base);
   line-height: var(--line-height-relaxed);
-  /* Contraste máximo sobre o fundo laranja: branco no tema escuro, preto no claro */
+  /* Branco no tema escuro; no fundo claro, o cinza do texto corrido */
   color: var(--rich-title);
+}
+
+.CaseRichSection--light .CaseRichSection__BannerText {
+  color: var(--rich-text);
 }
 
 /* ── Título de grupo na área larga ── */

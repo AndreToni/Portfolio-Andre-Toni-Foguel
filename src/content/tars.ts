@@ -160,7 +160,7 @@ export const TARS_ANGLE_PROBLEMS = [
 /** Resposta de Design aos problemas — exibida como destaque */
 export const TARS_ANGLE_HIGHLIGHT = {
   title: 'Contexto compartilhado e integração entre disciplinas',
-  text: 'Virei referência do produto para Desenvolvimento e QA, resolvendo dúvidas pelo histórico e acionando a Product Owner só quando era preciso escalar.',
+  text: 'Virei referência no projeto para Desenvolvimento e QA, resolvendo dúvidas sobre histórias, layouts, fluxos e regras de negócio, e acionando a Product Owner só quando era preciso escalar.',
 }
 
 /* ─── Impacto ─── */
