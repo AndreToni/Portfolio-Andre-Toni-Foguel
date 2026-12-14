@@ -11,7 +11,7 @@ export const TARS_SLUG = 'goodstorage-tars'
 export const TARS_HERO: CaseHeroData = {
   title: 'Design com IA para Self Storage',
   subtitle:
-    'A primeira versão de um sistema que centraliza o back-office e prepara a operação para crescer, equilibrando velocidade, qualidade e decisões de Design.',
+    'Desenvolver uma plataforma de back-office integrada para gestão operacional do setor de Self Storage, centralizando processos e criando uma estrutura tecnológica preparada para sustentar a expansão do negócio.',
   category: 'ERP · SELF STORAGE',
   kpiLabel: 'Resultado esperado',
   kpi: 'Entrega da primeira versão do TARS, capaz de suportar os principais processos de back-office da operação, priorizando as funcionalidades de maior impacto.',
