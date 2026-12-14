@@ -413,6 +413,33 @@
   }
 }
 
+/* Aviso de visão micro no desktop — faixa laranja fina, igual à do protótipo navegável */
+.Flow__Notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-secondary);
+  color: var(--color-text-on-light);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: var(--font-weight-medium);
+}
+
+.Flow__NoticeIcon {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* A partir do tablet o seletor Macro/Micro já está disponível */
+@media (min-width: 860px) {
+  .Flow__Notice {
+    display: none;
+  }
+}
+
 /* ── Visão macro: as oito fases em sequência ── */
 .MFlow {
   --arrow: var(--color-neutral-600);
