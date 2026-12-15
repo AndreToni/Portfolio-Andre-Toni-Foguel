@@ -180,13 +180,11 @@ select.Input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .Panel.is-wide .Side__Bottom { align-items: stretch; }
 .Side__Bottom hr { width: 40px; border: 0; border-top: 1px solid var(--grey1); }
 .Panel.is-wide .Side__Bottom hr { width: 100%; }
-.Scrim { display: none; }
 .Main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
 .PHead { height: 84px; border-bottom: 1px solid var(--grey1); display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 66px 0 24px; }
 .PHead__User { text-align: right; }
 .PHead__User b { display: block; font-weight: 400; font-size: 16px; color: var(--grey3); }
 .PHead__User span { font-size: 12px; color: var(--span); }
-.PHead__Menu { display: none; margin-right: auto; }
 .PMain { flex: 1; width: 100%; max-width: 1052px; margin: 0 auto; padding: 32px 70px 48px; display: flex; flex-direction: column; gap: 32px; }
 .PFoot { border-top: 1px solid var(--grey1); padding: 12px; text-align: center; font-size: 12px; color: var(--span); }
 .PFoot b { color: var(--primary); }
@@ -194,6 +192,15 @@ select.Input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .Crumbs { display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--paragraph); margin-bottom: -8px; flex-wrap: wrap; }
 .Crumbs button { color: var(--info); }
 .SearchRow { display: flex; gap: 16px; }
+.FilterW { position: relative; flex: none; }
+.FMenu { position: absolute; right: 0; top: 56px; z-index: 10; width: 264px; background: #fff; border-radius: 4px; box-shadow: var(--sh-card); padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.FMenu small { display: block; padding: 8px 8px 4px; font-size: 12px; font-weight: 600; color: var(--span); }
+.FMenu .Opt { font-size: 14px; color: var(--paragraph); padding: 8px; }
+.FMenu .Opt:hover { background: var(--grey1); }
+.FTags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -16px; }
+.FTag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; background: var(--secondary); color: #fff; font-size: 12px; line-height: 1.5; }
+.FTag svg { width: 14px; height: 14px; }
+.FTag:hover { background: #7a5b73; }
 .Search { flex: 1; position: relative; }
 .Search svg { position: absolute; left: 8px; top: 12px; color: var(--grey3); }
 .Search input { width: 100%; height: 48px; border: 1px solid var(--grey1); border-radius: 4px; padding: 12px 12px 12px 40px; font-size: 16px; }
@@ -277,16 +284,13 @@ select.Input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 @media (max-width: 760px) {
   .LoginW { grid-template-columns: 1fr; grid-template-rows: 200px 1fr; }
   .LoginW__Form { padding: 32px 24px; justify-content: flex-start; }
-  .Panel, .Panel.is-wide { grid-template-columns: 1fr; }
-  .Side { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s; width: 248px; padding: 32px 16px; z-index: 30; }
-  .Panel.is-drawer .Side { transform: none; }
-  .Panel.is-drawer .Scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(32,34,32,.45); }
-  .Side__Expand { display: none; }
-  .Side__Top, .Side__Bottom { align-items: stretch; }
-  .Side__Item span { display: inline; }
-  .Side__Bottom hr { width: 100%; }
+  .Panel, .Panel.is-wide { grid-template-columns: 64px 1fr; }
+  .Side, .Panel.is-wide .Side { padding: 24px 12px; }
+  .Panel.is-wide .Side { position: fixed; left: 0; top: 0; width: 248px; padding: 24px 16px; box-shadow: 4px 0 16px rgba(57,60,57,.18); }
+  .Side__Expand { top: 28px; left: 50px; width: 28px; height: 28px; }
+  .Panel.is-wide .Side__Expand { left: 234px; }
+  .Panel.is-wide .Main { grid-column: 2; }
   .PHead { padding: 0 16px; height: 72px; }
-  .PHead__Menu { display: inline-grid; }
   .PMain { padding: 24px 16px 40px; gap: 24px; }
   .H1 { font-size: 24px; }
   .Box h2, .FormSec h2 { font-size: 18px; }
@@ -771,7 +775,7 @@ const UC_USERS = [
 ]
 const PST = { enviado: ['Enviado', 'submit'], aguardando: ['Aguardando validação', 'correction'], animador: ['Aprovado por animador', 'concluded'], aprovado: ['Aprovado', 'concluded'], correcao: ['Em correção', 'correction'] }
 const P = {
-  screen: 'login', view: 'ucs', uc: 'Monat', ucTab: 'mapa', fid: null, sel: 0, wide: false, drawer: false, q: '', layer: null, errors: {}, accClosed: false, general: '', ucDone: false,
+  screen: 'login', view: 'ucs', uc: 'Monat', ucTab: 'mapa', fid: null, sel: 0, wide: false, fmenu: false, filters: { ucs: [], equipe: [] }, q: '', layer: null, errors: {}, accClosed: false, general: '', ucDone: false,
   forms: {
     atores: { id: 'Rio Negro', st: 'enviado', items: ORGS().map((o, i) => ({ ...o, ok: false, notes: {} })) },
     infra: { id: 'Barcelos', st: 'aguardando', dot: true, items: COMS().map((c, i) => ({ ...c, familias: c.familias || ['', '18', '24'][i], energia: c.energia.length ? c.energia : ['Gerador'], agua: c.agua.length ? c.agua : ['Rio'], ok: false, notes: {} })) },
@@ -800,7 +804,7 @@ function pLogin() {
 function pShell(content) {
   const nav = [['equipe', 'p-ic-equipe', 'Gestão de equipe'], ['ucs', 'p-ic-ucs', 'Unidades de Conservação']]
   const cur = P.view === 'equipe' ? 'equipe' : 'ucs'
-  return `<div class="Panel ${P.wide ? 'is-wide' : ''} ${P.drawer ? 'is-drawer' : ''}">
+  return `<div class="Panel ${P.wide ? 'is-wide' : ''}">
     <aside class="Side" aria-label="Menu">
       <div class="Side__Top">
         <img class="Side__Logo" src="assets/p-symbol.svg" alt="SOMUC">
@@ -809,9 +813,8 @@ function pShell(content) {
       <div class="Side__Bottom"><hr><button class="Side__Item" data-a="plogout" title="Sair"><img src="assets/p-ic-sair.svg" width="24" height="24" alt=""><span>Sair</span></button></div>
       <button class="Side__Expand" data-a="pwide" aria-label="${P.wide ? 'Recolher' : 'Expandir'} menu"><img src="assets/p-ic-expand.svg" width="16" height="16" alt=""></button>
     </aside>
-    <div class="Scrim" data-a="pdrawer"></div>
     <div class="Main">
-      <header class="PHead"><button class="PHead__Menu Dots" data-a="pdrawer" aria-label="Abrir menu">${I('menu')}</button><div class="PHead__User"><b>Jorge Alencar</b><span>jorge@gmail.com</span></div><span class="Av" style="width:44px;height:44px;font-size:16px">JF</span></header>
+      <header class="PHead"><div class="PHead__User"><b>Jorge Alencar</b><span>jorge@gmail.com</span></div><span class="Av" style="width:44px;height:44px;font-size:16px">JF</span></header>
       <main class="PMain">${content}</main>
       <footer class="PFoot">Feito por <b>IPAM Amazônia</b></footer>
     </div>
@@ -820,10 +823,27 @@ function pShell(content) {
 const pager = `<div class="Pager"><span>Página <b>1</b> até a <b>10</b></span><div><button class="Dots" data-a="toast" data-msg="Só a primeira página tem dados neste protótipo" aria-label="Página anterior">${I('chev-l')}</button><button class="Dots" data-a="toast" data-msg="Só a primeira página tem dados neste protótipo" aria-label="Próxima página">${I('chev-r')}</button></div></div>`
 const ucSit = (u) => u.nome === 'Monat' && P.ucDone ? ['Finalizado', 'concluded'] : u.sit
 const ucRows = (rows) => rows.map((u) => `<tr class="${u.open ? 'is-link' : ''}" ${u.open ? `data-a="openUc" data-id="${esc(u.nome)}" tabindex="0"` : ''}><td>${u.dot ? '<span class="RedDot" aria-label="Pendência"></span>' : ''}${esc(u.nome)}</td><td>${tag(u.anim)}</td><td>${tag(u.mapa)}</td><td>${u.at}</td><td>${tag(ucSit(u))}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center">Nenhuma UC encontrada.</td></tr>'
-const filterUcs = () => UCS.filter((u) => !P.q || u.nome.toLowerCase().includes(P.q.toLowerCase()))
+/* Filtros: botão verde abre o menu; o que for aplicado vira etiqueta removível abaixo da busca (como no Figma) */
+const FILTERS = {
+  ucs: [['Situação', ['Iniciada', 'Não iniciada', 'Desistência', 'Finalizado']], ['Animador', ['Ativo', 'Pendente', 'Rejeitado', 'Sem animador']]],
+  equipe: [['Perfil', ['Animador', 'Colaborador', 'Sem perfil']], ['Organização', ['NossaBio', 'ChicoMendes', 'SBS Amazônia']]],
+}
+const fOn = (k) => P.filters[P.view]?.includes(k)
+function filterBox(view, ph) {
+  const on = P.filters[view]
+  return `<div class="SearchRow"><label class="Search">${I('search')}<input data-q="${view}" value="${esc(P.q)}" placeholder="${ph}" aria-label="${ph}"></label>
+    <div class="FilterW"><button class="Square" data-a="fmenu" aria-label="Filtros" aria-expanded="${P.fmenu}">${I('filter')}</button>
+    ${P.fmenu ? `<div class="FMenu" role="menu">${FILTERS[view].map(([g, opts]) => `<small>${g}</small>${opts.map((o) => `<button class="Opt ${on.includes(o) ? 'is-on' : ''}" data-a="fpick" data-v="${esc(o)}" role="menuitemcheckbox" aria-checked="${on.includes(o)}"><span class="Check">${on.includes(o) ? I('check', 'i i--xs') : ''}</span>${esc(o)}</button>`).join('')}`).join('')}</div>` : ''}</div></div>
+  ${on.length ? `<div class="FTags">${on.map((o) => `<button class="FTag" data-a="fpick" data-v="${esc(o)}" aria-label="Remover filtro ${esc(o)}">${esc(o)}${I('x')}</button>`).join('')}</div>` : ''}`
+}
+function passes(view, vals) {
+  const on = P.filters[view]; if (!on.length) return true
+  return FILTERS[view].every(([g, opts]) => { const sel = on.filter((o) => opts.includes(o)); return !sel.length || sel.some((o) => vals[g].includes(o)) })
+}
+const filterUcs = () => UCS.filter((u) => (!P.q || u.nome.toLowerCase().includes(P.q.toLowerCase())) && passes('ucs', { 'Situação': [ucSit(u)[0]], Animador: [u.anim[0]] }))
 function pUcs() {
   return `<h1 class="H1">Unidades de Conservação</h1>
-  <div class="SearchRow"><label class="Search">${I('search')}<input data-q="ucs" value="${esc(P.q)}" placeholder="Pesquisar por UC" aria-label="Pesquisar por UC"></label><button class="Square" data-a="toast" data-msg="Os filtros estão no Figma, mas ficam fora deste protótipo" aria-label="Filtros">${I('filter')}</button></div>
+  ${filterBox('ucs', 'Pesquisar por UC')}
   <div class="Tbl"><table><thead><tr><th>Nome da UC</th><th>Animador</th><th>Mapa de colaboradores</th><th>Última atualização</th><th>Situação</th><th><button class="Square" style="display:inline-grid" data-a="toast" data-msg="A criação de UC está no Figma, mas fica fora deste protótipo" aria-label="Adicionar UC">${I('plus')}</button></th></tr></thead>
   <tbody id="rows">${ucRows(filterUcs())}</tbody></table></div>${pager}`
 }
@@ -882,10 +902,10 @@ function pReview() {
   ${locked ? `<p style="color:var(--span)">${f.st === 'aprovado' ? 'Este formulário foi aprovado.' : 'Este formulário voltou para o colaborador corrigir.'}</p>` : `<div class="Actions2"><button class="Btn Btn--primary" data-a="askFinal">Finalizar</button><button class="Btn Btn--outline" data-a="askFix">Pedir correção</button></div>`}`
 }
 const userRows = (rows) => rows.map(([n, rs, ucs, o, e]) => `<tr><td>${esc(n)}</td><td><div class="Tags Tags--col">${rs.map(roleTag).join('')}</div></td><td><div class="Tags">${ucs.length ? ucs.map((x) => tag([x, 'form'])).join('') : tag(['Sem vínculo', 'start'])}</div></td><td>${esc(o)}</td><td>(92) 996325-4816</td><td>${esc(e)}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center">Nenhum usuário encontrado.</td></tr>'
-const filterUsers = () => USERS.filter((u) => !P.q || u[0].toLowerCase().includes(P.q.toLowerCase()))
+const filterUsers = () => USERS.filter((u) => (!P.q || u[0].toLowerCase().includes(P.q.toLowerCase())) && passes('equipe', { Perfil: u[1], 'Organização': [u[3]] }))
 function pEquipe() {
   return `<h1 class="H1">Gestão de equipe</h1>
-  <div class="SearchRow"><label class="Search">${I('search')}<input data-q="equipe" value="${esc(P.q)}" placeholder="Pesquisar por usuário" aria-label="Pesquisar por usuário"></label><button class="Square" data-a="toast" data-msg="Os filtros estão no Figma, mas ficam fora deste protótipo" aria-label="Filtros">${I('filter')}</button></div>
+  ${filterBox('equipe', 'Pesquisar por usuário')}
   <div class="Box Box--line"><div class="Box__Row"><p>Caso tenha interesse em adicionar um novo usuário, clique no botão a seguir.</p><button class="Btn Btn--primary" data-a="addUser">Adicionar usuário</button></div></div>
   <div class="Tbl"><table><thead><tr><th>Nome</th><th>Perfil</th><th>UCs</th><th>Organização</th><th>Celular</th><th>Email</th><th><button class="Square" style="display:inline-grid" data-a="addUser" aria-label="Adicionar usuário">${I('plus')}</button></th></tr></thead><tbody id="rows">${userRows(filterUsers())}</tbody></table></div>${pager}`
 }
@@ -925,10 +945,11 @@ function panelAction(a, el, ev) {
     case 'toast': return toast(d.msg)
     case 'ppass': { const s = $('#ps'); s.type = s.type === 'password' ? 'text' : 'password'; return }
     case 'plogin': { const e = $('#pe').value, s = $('#ps').value; if (!/^\S+@\S+\.\S+$/.test(e) || s.length < 6) { P.errors = { login: 'Seu e-mail ou/e senha não foi digitado corretamente.' }; return renderPanel() } P.errors = {}; P.screen = 'app'; return renderPanel() }
-    case 'plogout': P.screen = 'login'; P.drawer = false; return renderPanel()
+    case 'plogout': P.screen = 'login'; P.wide = false; P.fmenu = false; return renderPanel()
     case 'pwide': P.wide = !P.wide; return renderPanel()
-    case 'pdrawer': P.drawer = !P.drawer; return renderPanel()
-    case 'pview': syncNotes(); P.drawer = false; P.view = d.id; P.q = ''; P.errors = {}; return renderPanel()
+    case 'fmenu': P.fmenu = !P.fmenu; return renderPanel()
+    case 'fpick': { const f = P.filters[P.view]; P.filters[P.view] = f.includes(d.v) ? f.filter((x) => x !== d.v) : [...f, d.v]; return renderPanel() }
+    case 'pview': syncNotes(); P.fmenu = false; if (matchMedia('(max-width: 760px)').matches) P.wide = false; P.view = d.id; P.q = ''; P.errors = {}; return renderPanel()
     case 'openUc': syncNotes(); P.uc = d.id; P.view = 'uc'; P.ucTab = 'mapa'; P.errors = {}; return renderPanel()
     case 'ucTab': syncNotes(); P.ucTab = d.id; return renderPanel()
     case 'openForm': syncNotes(); P.fid = d.id; P.sel = 0; P.view = 'review'; P.errors = {}; P.accClosed = false; P.forms[d.id].dot = false; return renderPanel()
@@ -974,6 +995,7 @@ function panelAction(a, el, ev) {
 
 /* ─── Eventos ─── */
 document.addEventListener('click', (ev) => {
+  if (PERFIL === 'cientista' && P.fmenu && !ev.target.closest('.FilterW')) { P.fmenu = false; renderPanel(); if (!ev.target.isConnected) return }
   const el = ev.target.closest('[data-a]'); if (!el) return
   if (el.disabled) return
   if (PERFIL === 'cientista') panelAction(el.dataset.a, el, ev); else appAction(el.dataset.a, el, ev)
@@ -981,7 +1003,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.matches('tr[data-a]')) panelAction(ev.target.dataset.a, ev.target, ev)
   if (ev.key === 'Escape') {
-    if (PERFIL === 'cientista') { if (P.layer || P.drawer) { P.layer = null; P.drawer = false; renderPanel() } }
+    if (PERFIL === 'cientista') { if (P.layer || P.fmenu) { P.layer = null; P.fmenu = false; renderPanel() } }
     else if (A.layer || A.menu) { A.layer = null; A.menu = false; renderApp() }
   }
 })

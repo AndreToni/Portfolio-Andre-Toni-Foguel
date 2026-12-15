@@ -70,8 +70,10 @@ export const IPAM_PROFILES = [
 /** Evolução do projeto: o que o discovery revelou e como o contrato acompanhou */
 export const IPAM_EVOLUTION = [
   {
-    title: 'O discovery revelou o painel',
+    value: 'Painel de gestão',
+    title: 'Revelado pelo discovery',
     text: 'O IPAM precisava de um lugar para acompanhar e validar os dados. O app ficou no celular, onde está o campo, e a gestão ganhou um painel desktop, onde está a análise.',
+    highlight: true,
   },
   {
     value: '2 → 3 meses',
