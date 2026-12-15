@@ -176,6 +176,8 @@
   padding: var(--space-4) 0;
   border-top: 1px solid rgba(10, 10, 10, 0.1);
   border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+  /* Números longos (ex.: "4–6h → 1–2h") se ajustam à largura do card */
+  container-type: inline-size;
 }
 
 .WorkCard__Metric {
@@ -188,10 +190,21 @@
 .WorkCard__MetricValue {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--font-size-2xl);
+  font-size: clamp(1.125rem, 5.5cqi, var(--font-size-2xl));
   font-weight: var(--font-weight-bold);
-  line-height: 1;
+  line-height: 1.1;
   color: var(--color-secondary-700);
+}
+
+.WorkCard__MetricPart {
+  white-space: nowrap;
+}
+
+/* A partir do tablet há espaço para o número inteiro numa linha */
+@media (min-width: 600px) {
+  .WorkCard__MetricValue {
+    white-space: nowrap;
+  }
 }
 
 .WorkCard__MetricLabel {

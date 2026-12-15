@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC } from 'react'
+import { Fragment, type FC } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Star } from 'lucide-react'
@@ -75,7 +75,15 @@ export const WorkCard: FC<WorkCardProps> = ({
             {featured.metrics.map((m) => (
               <div key={m.label} className={styles.WorkCard__Metric}>
                 <dt className={styles.WorkCard__MetricLabel}>{m.label}</dt>
-                <dd className={styles.WorkCard__MetricValue}>{m.value}</dd>
+                <dd className={styles.WorkCard__MetricValue}>
+                  {/* Só quebra nos espaços (ex.: depois da seta), nunca dentro de "1–2h" */}
+                  {m.value.split(' ').map((part, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && ' '}
+                      <span className={styles.WorkCard__MetricPart}>{part}</span>
+                    </Fragment>
+                  ))}
+                </dd>
               </div>
             ))}
           </dl>
