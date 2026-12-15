@@ -9,7 +9,6 @@ import { CaseExplore } from '@/components/sections/case/CaseExplore/CaseExplore'
 import { CaseSectionImage } from '@/components/sections/case/CaseSectionImage/CaseSectionImage'
 import { CaseNav } from '@/components/ui/CaseNav/CaseNav'
 import { BannerSection } from '@/components/sections/BannerSection/BannerSection'
-import { BalqPrototype } from '@/components/sections/case/balq/BalqPrototype'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -74,13 +73,8 @@ export default async function CasePage({ params }: PageProps) {
       {/* ② Seções de conteúdo — tema e layout derivados do índice */}
       {SECTION_ORDER.map(({ id, key }, index) => (
         <div key={id}>
-          <CaseTextSection
-            id={id}
-            data={data[key]}
-            index={index}
-            wide={id === 'solucao' && slug === 'automacao-patio' ? <BalqPrototype /> : undefined}
-          />
-          {id === 'solucao' && slug !== 'automacao-patio' && data.solution.images?.[0] && (
+          <CaseTextSection id={id} data={data[key]} index={index} />
+          {id === 'solucao' && data.solution.images?.[0] && (
             <CaseSectionImage
               src={data.solution.images[0]}
               alt={`${data.company} — solução`}

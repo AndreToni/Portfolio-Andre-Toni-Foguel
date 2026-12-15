@@ -1,6 +1,7 @@
 /**
  * cases.ts — fonte única de verdade para todas as páginas de case.
  * Para mudar o conteúdo de um case, basta editar o objeto correspondente.
+ * Os cases da Balq e do TARS têm página própria (src/content/balq.ts, tarsV2.ts).
  */
 
 export interface CaseSectionContent {
@@ -58,105 +59,6 @@ const NAV_SECTIONS = [
 ]
 
 export const CASES: CaseData[] = [
-  /* ─────────────────────────────────────
-     Case 01 — Balq · Automação de pátio
-  ───────────────────────────────────── */
-  {
-    slug: 'automacao-patio',
-    title: 'Automação de pátio e gestão de máquinas com múltiplos SKUs',
-    subtitle:
-      'Refatoração de produto para viabilizar pitch estratégico e fechar contrato enterprise.',
-    category: 'AUTOMAÇÃO INDUSTRIAL · B2B',
-    year: '2024',
-    company: 'Balq',
-    role: 'Product Designer',
-    segment: 'Automação industrial',
-    platform: 'Web · Tablet',
-    kpi: 'O contrato com a Braskem foi fechado após o pitch, viabilizado diretamente pela solução construída.',
-    tags: ['UX Research', 'Design System', 'Prototipação', 'B2B SaaS', 'Discovery'],
-    coverImage: '/works/Banner-1.png',
-    navSections: NAV_SECTIONS,
-    context: {
-      title: 'Contexto',
-      paragraphs: [
-        'A Balq é um SaaS voltado à automação e gestão de pátio industrial, utilizado por fabricantes de peças plásticas, de itens de alto volume a componentes automotivos.',
-        'Com cerca de um ano de mercado, o produto cresceu de forma acelerada e orientada a demandas pontuais, o que gerou inconsistências estruturais na lógica do sistema e na experiência do usuário.',
-      ],
-    },
-    problem: {
-      title: 'Problema',
-      paragraphs: [
-        'Durante uma negociação com a Braskem, surgiu a necessidade de suportar múltiplos SKUs sendo produzidos simultaneamente em uma mesma máquina. O sistema não estava preparado para esse cenário.',
-        'Sem essa capacidade estrutural, o pitch estratégico não poderia acontecer, colocando em risco a entrada em um cliente enterprise.',
-      ],
-    },
-    restrictions: {
-      title: 'Restrições',
-      paragraphs: [
-        'O projeto possuía restrições severas que impactaram diretamente decisões de design, validação e priorização:',
-      ],
-      items: [
-        'Tempo: duas sprints de 15 dias para entregar a feature funcional.',
-        'Usuários: operadores de fábrica com baixa familiaridade digital e, em muitos casos, baixa alfabetização, e gestores em busca de facilitação na leitura do dados.',
-        'Ambiente de teste: testes de usabilidade precisariam acontecer no pátio da fábrica, em ambiente ruidoso, com interrupções constantes e sem possibilidade de gravação.',
-        'Cultura organizacional: parte dos operadores enxergava o sistema como uma ferramenta de vigilância, o que gerava resistência ao uso.',
-      ],
-    },
-    decisionProcess: {
-      title: 'Processo de decisão',
-      paragraphs: [
-        'Nos primeiros dias, mapeamos as jornadas das duas personas centrais: o operador, responsável por configurar e associar SKUs às máquinas, e o gestor, que precisava acompanhar a produção em tempo real por meio de um grid consolidado.',
-        'A decisão foi priorizar os fluxos críticos para viabilizar o pitch, focando no que sustentava a nova lógica de múltiplos SKUs.',
-      ],
-    },
-    errorsAdjustments: {
-      title: 'Erros e ajustes',
-      paragraphs: [
-        'Inicialmente, subestimamos o impacto sistêmico da mudança. A introdução de múltiplos SKUs exigia ajustes em status de máquina, relatórios, alertas e publicação de problemas.',
-        'Como o prazo era limitado, reorganizamos o roadmap, priorizando o essencial para o pitch e deixando refinamentos e microinterações para sprints posteriores.',
-      ],
-    },
-    solution: {
-      title: 'Solução',
-      paragraphs: [
-        'A solução envolveu uma refatoração estrutural do produto para suportar múltiplos SKUs por máquina sem comprometer a clareza operacional. Priorizamos simplicidade e redução de carga cognitiva, considerando o contexto industrial e o perfil dos operadores.',
-        'A validação ocorreu por meio de testes de usabilidade de guerrilha no ambiente real de trabalho. Estruturei um framework de testes documentado no Notion, que passou a ser utilizado como padrão pela empresa — antes disso, nenhum teste era conduzido com usuários reais.',
-      ],
-      images: ['/works/Telas-1.png'],
-    },
-    deliverables: {
-      title: 'Principais entregas',
-      paragraphs: [],
-      items: [
-        'Redesenho do fluxo de criação e gestão de SKUs',
-        'Associação de múltiplos SKUs a uma mesma máquina',
-        'Nova visualização de status e estatísticas de produção',
-        'Ajustes de copy, iconografia e feedback visual após testes em campo',
-      ],
-    },
-    impact: {
-      title: 'Impacto',
-      paragraphs: [
-        'Garantimos um nível de usabilidade adequado mesmo em um contexto industrial complexo.',
-        'Introduzimos uma cultura de testes com usuários na empresa, que passou a ser aplicada em evoluções futuras do produto.',
-      ],
-    },
-    learnings: {
-      title: 'Aprendizados',
-      paragraphs: [],
-      items: [
-        'Features de alta complexidade exigem mapeamento sistêmico mais profundo, mesmo sob pressão de tempo.',
-        'O uso de wireframes de baixa fidelidade antes da UI final se mostrou essencial para validar decisões rapidamente.',
-        'Microinterações ignoradas no curto prazo sempre retornam como dívida de UX — hoje esse aprendizado orienta melhor o planejamento de roadmap.',
-      ]
-    },
-    numbers: [
-      { value: 'Braskem', label: 'cliente enterprise', detail: 'fechado após o redesenho' },
-      { value: '2', label: 'sprints', detail: 'de 15 dias para a feature funcional' },
-      { value: '2', label: 'perfis', detail: 'personas mapeadas: operador e gestor' },
-    ],
-  },
-
   /* ─────────────────────────────────────
      Case 02 — Angeplus / Prever · Planos funerários
   ───────────────────────────────────── */
