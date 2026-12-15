@@ -35,19 +35,19 @@ export const TARS_V2_PEOPLE = [
   {
     title: 'Quem participou',
     text: 'Os únicos interlocutores disponíveis eram os times do cliente.',
-    chips: ['Tecnologia', 'Negócios'],
+    chips: ['TI', 'Gestão'],
   },
   {
     title: 'Quem ficou de fora',
     text: 'Quem opera o sistema no dia a dia não participou da construção.',
-    chips: ['Operação', 'Financeiro', 'Vendas', 'TI', 'Gestão', 'Retenção'],
+    chips: ['Operação', 'Financeiro', 'Vendas', 'Retenção'],
   },
 ]
 
 /** Abordagem: o caminho até o wireframe, em sequência */
 export const TARS_V2_APPROACH = [
   { title: 'Desk research', text: 'Análise do material de briefing entregue no início do projeto.' },
-  { title: 'Entrevistas exploratórias', text: 'Conversas com os times de TI e de negócios do cliente.' },
+  { title: 'Entrevistas exploratórias', text: 'Conversas com os times de TI e de gestão do cliente.' },
   { title: 'Brainstorm com a PO', text: 'Alinhamento das soluções antes de ir para o wireframe.' },
   { title: 'Wireframe navegável', text: 'As regras de negócio validadas pelo cliente antes da alta fidelidade.' },
 ]

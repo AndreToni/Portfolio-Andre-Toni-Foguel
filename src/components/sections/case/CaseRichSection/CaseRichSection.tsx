@@ -206,19 +206,28 @@ export const RichCards: FC<{
  * Banner de destaque — mesma anatomia dos cards (ícone, título, texto),
  * em largura total e com fundo de acento, para marcar uma resposta/insight.
  */
-export const RichBanner: FC<{ title: string; text: string; icon?: ReactNode; label?: string }> = ({
-  title,
-  text,
-  icon,
-  label,
-}) => (
+export const RichBanner: FC<{
+  title: string
+  text: string
+  icon?: ReactNode
+  label?: string
+  /** Link opcional abaixo do texto */
+  link?: { href: string; label: string }
+}> = ({ title, text, icon, label, link }) => (
   <div className={styles.CaseRichSection__Banner}>
     <div className={styles.CaseRichSection__BannerHead}>
       {icon && <span className={styles.CaseRichSection__CardIcon} aria-hidden="true">{icon}</span>}
       {label && <span className={styles.CaseRichSection__BannerLabel}>{label}</span>}
       <span className={styles.CaseRichSection__BannerTitle}>{title}</span>
     </div>
-    <p className={styles.CaseRichSection__BannerText}>{text}</p>
+    {link ? (
+      <div className={styles.CaseRichSection__BannerBody}>
+        <p className={styles.CaseRichSection__BannerText}>{text}</p>
+        <RichLink href={link.href}>{link.label}</RichLink>
+      </div>
+    ) : (
+      <p className={styles.CaseRichSection__BannerText}>{text}</p>
+    )}
   </div>
 )
 

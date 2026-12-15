@@ -274,6 +274,7 @@
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--rich-title);
+  text-wrap: balance; /* evita palavra sozinha na última linha */
 }
 
 .CaseRichSection__CardText {
@@ -329,6 +330,12 @@
   line-height: var(--line-height-relaxed);
   /* Branco no tema escuro; no fundo claro, o cinza do texto corrido */
   color: var(--rich-title);
+}
+
+.CaseRichSection__BannerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .CaseRichSection--light .CaseRichSection__BannerText {

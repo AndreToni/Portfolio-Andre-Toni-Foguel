@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/content/share'
-import { CalendarClock, CircleCheck, Compass, FileSearch, Handshake, LayoutTemplate, Lightbulb, MessagesSquare, RotateCcw, UserX } from 'lucide-react'
+import { CalendarClock, CircleCheck, Compass, FileSearch, Handshake, LayoutTemplate, Lightbulb, MessagesSquare, PenTool, RotateCcw, UserX } from 'lucide-react'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import {
   CaseRichSection,
   RichCards,
   RichBanner,
-  RichLink,
   RichNote,
   RichP,
 } from '@/components/sections/case/CaseRichSection/CaseRichSection'
@@ -129,10 +128,19 @@ export default function TarsCasePage() {
         title="Abordagem"
         heading="Discutir regras no wireframe, não no Figma"
         wide={
-          <RichCards
-            columns={4}
-            items={TARS_V2_APPROACH.map((a, i) => ({ ...a, icon: APPROACH_ICONS[i] }))}
-          />
+          <>
+            <RichCards
+              columns={4}
+              items={TARS_V2_APPROACH.map((a, i) => ({ ...a, icon: APPROACH_ICONS[i] }))}
+            />
+            <RichBanner
+              icon={<PenTool size={20} />}
+              label="O papel do Figma"
+              title="Menos regras, mais refinamento"
+              text="O Figma deixou de ser o lugar de decidir regras e passou a cuidar do refinamento visual e da documentação."
+              link={{ href: `/trabalhos/${DESIGN_IA_SLUG}`, label: 'Como esse processo com IA funciona' }}
+            />
+          </>
         }
       >
         <RichP>
@@ -146,11 +154,6 @@ export default function TarsCasePage() {
         <RichP>
           Essas telas eram publicadas em uma URL para o cliente navegar e validar.
         </RichP>
-        <RichP>
-          O Figma deixou de ser o lugar de decidir regras e passou a cuidar do refinamento visual e
-          da documentação.
-        </RichP>
-        <RichLink href={`/trabalhos/${DESIGN_IA_SLUG}`}>Como esse processo com IA funciona</RichLink>
       </CaseRichSection>
 
       <CaseRichSection
