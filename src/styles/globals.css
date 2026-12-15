@@ -69,7 +69,8 @@
   --color-text-on-dark: #F9F7F4;
   --color-text-on-light: #0A0A0A;
   --color-text-on-red: #FFFFFF;
-  --color-muted-on-dark: #989898;
+  /* Cinza claro e quente para texto corrido no escuro: contraste alto sem ser branco */
+  --color-muted-on-dark: #CFCCC7;
   --color-muted-on-light: #585858;
 
   /* ─── Espaçamento ─── */
