@@ -5,19 +5,35 @@ import { TarsPrototype } from '@/components/sections/case/tars/TarsPrototype'
 
 const URL = '/prototypes/balq/index.html'
 
-/** Entradas do protótipo: a visão do gestor (grid de máquinas) e a do operador (uma máquina) */
+/** Entradas do protótipo: cada módulo abre uma tela; dentro dele, a navegação lateral leva às demais */
 const MODULES = [
   { id: 'producao', label: 'Produção (gestor)' },
   { id: 'maquina', label: 'Máquina (operador)' },
+  { id: 'opNew', label: 'Criar OP (múltiplos SKUs)' },
+  { id: 'moldeNew', label: 'Criar molde' },
+  { id: 'molde', label: 'Gestão do molde' },
+  { id: 'paradas', label: 'Paradas de máquina' },
+  { id: 'oee', label: 'Relatórios (OEE)' },
 ] as const
 
+const screen = (tela?: string) => {
+  const url = tela ? `${URL}?tela=${tela}` : URL
+  return { desktop: url, tablet: url }
+}
+
 const SCREENS = {
-  producao: { desktop: URL, tablet: URL },
-  maquina: { desktop: `${URL}?tela=maquina`, tablet: `${URL}?tela=maquina` },
+  producao: screen(),
+  maquina: screen('maquina'),
+  opNew: screen('opNew'),
+  moldeNew: screen('moldeNew'),
+  molde: screen('molde'),
+  paradas: screen('paradas'),
+  oee: screen('oee'),
 }
 
 /**
- * BalqPrototype — protótipo navegável das telas de múltiplas OPs (SKUs) por máquina.
+ * BalqPrototype — protótipo navegável da Balq: múltiplas OPs (SKUs) por máquina, moldes,
+ * paradas, linha do tempo da OP e relatórios.
  * Mesmo modelo do protótipo do TARS, só com desktop e tablet (o produto não tinha versão mobile).
  */
 export const BalqPrototype: FC = () => (

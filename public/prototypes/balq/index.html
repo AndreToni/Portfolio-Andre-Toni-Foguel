@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="ext.css" rel="stylesheet" />
 <style>
 /* ─── Tokens (variáveis do Figma: [BALQ] Web) ─── */
 :root {
@@ -268,21 +269,11 @@ svg.i--xs { width: 12px; height: 12px; }
 <body>
 <div class="App">
   <!-- Navegação lateral (desktop) -->
-  <nav class="Side" aria-label="Navegação">
-    <button class="Side__Btn Side__Search" aria-label="Buscar"><svg class="i"><use href="#ic-search"/></svg></button>
-    <button class="Side__Btn" aria-label="Início"><svg class="i"><use href="#ic-home"/></svg></button>
-    <button class="Side__Btn is-active" aria-label="Produção" data-go="producao"><svg class="i"><use href="#ic-grid"/></svg></button>
-    <button class="Side__Btn" aria-label="Relatórios"><svg class="i"><use href="#ic-pie"/></svg></button>
-    <button class="Side__Btn" aria-label="Operadores"><svg class="i"><use href="#ic-users"/></svg></button>
-    <span class="Side__Spacer"></span>
-    <button class="Side__Btn" aria-label="Ajuda"><svg class="i"><use href="#ic-help"/></svg></button>
-    <button class="Side__Btn" aria-label="Configurações"><svg class="i"><use href="#ic-gear"/></svg></button>
-    <span class="Avatar" aria-label="Rodrigo Galvez">RG</span>
-  </nav>
+  <nav class="Side" id="side" aria-label="Navegação"></nav>
 
   <!-- Cabeçalho (tablet) -->
   <header class="Top">
-    <button class="Top__Burger" aria-label="Menu"><svg class="i"><use href="#ic-menu"/></svg></button>
+    <button class="Top__Burger" aria-label="Menu" data-xdrawer><svg class="i"><use href="#ic-menu"/></svg></button>
     <div class="Top__User">
       <svg class="i" style="color: var(--text-900)"><use href="#ic-bell"/></svg>
       <span class="Avatar">RG</span>
@@ -295,6 +286,7 @@ svg.i--xs { width: 12px; height: 12px; }
 
 <div class="Toast" id="toast" role="status" aria-live="polite"><svg class="i i--sm"><use href="#ic-check-circle"/></svg><span></span></div>
 <div id="modal-root"></div>
+<div id="drawer-root"></div>
 
 <!-- Ícones (traço, estilo Untitled UI) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -322,8 +314,37 @@ svg.i--xs { width: 12px; height: 12px; }
   <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
   <symbol id="ic-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="ic-alarm" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="ic-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="ic-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14l3-3M10 3h4"/></symbol>
+  <symbol id="ic-mold" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/></symbol>
+  <symbol id="ic-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-2a2 2 0 0 0-4 0"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="ic-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></symbol>
+  <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 19h16"/></symbol>
+  <symbol id="ic-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
+  <symbol id="ic-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+  <symbol id="ic-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 10a1 1 0 0 0 .9 1.5h12.2a1 1 0 0 0 .9-1.5L14 9V3"/></symbol>
+  <symbol id="ic-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+  <symbol id="ic-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="ic-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="ic-drop" viewBox="0 0 24 24"><path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="ic-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="ic-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="ic-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+  <symbol id="ic-cal-check" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="ic-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 21h14M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4"/></symbol>
+  <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 </svg>
 
+<script src="ext.js"></script>
 <script>
 /* ─── Dados fictícios: várias máquinas, cada uma produzindo N OPs (SKUs) ao mesmo tempo ─── */
 const SKUS = {
@@ -393,7 +414,7 @@ const opCardGrid = (o) => {
     <div class="Op__Body">
       ${f.termino ? `<div><div class="Field__Label">Término previsto</div><div class="Field__Value">${o.end}</div></div>` : ''}
       ${f.ciclo ? `<div><div class="Field__Label">Média de ciclo</div><div class="Field__Value">${o.cycle}s</div></div>` : ''}
-      ${f.molde ? `<div><div class="Field__Label">Molde</div><div class="Field__Value">${o.mold} <span class="Chip">${o.cav}</span></div></div>` : ''}
+      ${f.molde ? `<div><div class="Field__Label">Molde</div><div class="Field__Value"><a class="Mold" data-xgo="molde" data-xid="${o.mold}">${o.mold}</a> <span class="Chip">${o.cav}</span></div></div>` : ''}
       ${f.calc ? bar('Prod. Calculada', o.calc, o.total) : ''}
       ${f.conf ? bar('Prod. Confirmada', o.conf, o.total) : ''}
       ${f.indicadores ? `<div class="Gauges">${gauge(o.oee, 'OEE')}${gauge(o.disp, 'Disponibilidade')}${gauge(o.perf, 'Performance')}${gauge(o.qual, 'Qualidade')}</div>` : ''}
@@ -458,7 +479,7 @@ function opCardMachine(o, seg) {
       <div class="Op__Body">
         <div><div class="Field__Label">Início planejado</div><div class="Field__Value">${o.start}</div></div>
         <div><div class="Field__Label">Término planejado</div><div class="Field__Value">${o.end}</div></div>
-        <div><div class="Field__Label">Molde</div><div class="Field__Value"><span class="Mold">(${o.cav}) - ${o.mold}</span>${icon('ext', 'i i--xs')}</div></div>
+        <div><div class="Field__Label">Molde</div><div class="Field__Value"><a class="Mold" data-xgo="molde" data-xid="${o.mold}" title="Abrir a página do molde">(${o.cav}) - ${o.mold}</a>${icon('ext', 'i i--xs')}</div></div>
         <div><div class="Field__Label">Total de peças</div><div class="Field__Value">${o.pieces}</div></div>
       </div></div></div>`
   }
@@ -466,10 +487,10 @@ function opCardMachine(o, seg) {
     <div class="Op__Head"><div class="Op__No">OP${o.no}</div><div class="Op__Sku" title="${o.sku}">${o.sku}</div></div>
     <div class="Op__Body">
       <div><div class="Field__Label">Média de ciclo</div><div class="Field__Value">${o.cycle}s <span class="Chip">Ótimo 6.5 s</span></div></div>
-      <div><div class="Field__Label">Molde</div><div class="Field__Value"><span class="Mold">(${o.cav}) - ${o.mold}</span>${icon('ext', 'i i--xs')}</div></div>
+      <div><div class="Field__Label">Molde</div><div class="Field__Value"><a class="Mold" data-xgo="molde" data-xid="${o.mold}" title="Abrir a página do molde">(${o.cav}) - ${o.mold}</a>${icon('ext', 'i i--xs')}</div></div>
       ${bar('Prod. Calculada', o.calc, o.total)}
       ${bar('Prod. Confirmada', o.conf, o.total)}
-      <button class="More" data-toast="Detalhes da OP${o.no} ficam fora deste protótipo">Ver mais</button>
+      <button class="More" data-xgo="opDetail" data-xid="${o.no}">Ver mais</button>
     </div>
   </div>`
 }
@@ -500,11 +521,9 @@ function renderMaquina() {
       ${actions}
       <div class="Ops">${ops.length ? ops.map((o) => opCardMachine(o, seg)).join('') : '<p class="Empty">Nenhuma OP nesta situação.</p>'}</div>`
   } else if (STATE.tab === 'paradas') {
-    body = `<div class="List">
-      <div class="List__Row"><span>Motivo</span><span>Duração</span><span>Início</span><span>OPs afetadas</span></div>
-      <div class="List__Row"><span>Troca de molde</span><span>38 min</span><span>28/08, 09:12</span><span>${m.active.map((o) => 'OP' + o.no).join(', ')}</span></div>
-      <div class="List__Row"><span>Falta de matéria-prima</span><span>22 min</span><span>28/08, 06:40</span><span>${m.active.slice(0, 1).map((o) => 'OP' + o.no).join(', ')}</span></div>
-      <div class="List__Row"><span>Setup</span><span>15 min</span><span>28/08, 00:17</span><span>Todas as OPs</span></div></div>`
+    body = renderParadas(m)
+  } else if (STATE.tab === 'ajuda') {
+    body = renderAjuda(m)
   } else {
     body = `<div class="List">
       <div class="List__Row"><span>Alerta</span><span>Gravidade</span><span>Horário</span><span>Descrição</span></div>
@@ -525,7 +544,7 @@ function renderMaquina() {
     <div class="Summary__Dates"><span>28/08/2024, 00:17</span><span>28/08/2024, 12:17</span></div>
   </section>
   <div class="Tabs" role="tablist">
-    ${[['ops', 'Ordens de produção'], ['paradas', 'Parada de máquina'], ['alertas', 'Alertas']].map(([k, l]) =>
+    ${[['ops', 'Ordens de produção'], ['paradas', 'Parada de máquina'], ['alertas', 'Alertas'], ['ajuda', 'Solicitação de ajuda']].map(([k, l]) =>
       `<button class="Tab ${STATE.tab === k ? 'is-active' : ''}" role="tab" aria-selected="${STATE.tab === k}" data-tab="${k}">${l}</button>`).join('')}
   </div>
   ${body}`
@@ -615,16 +634,19 @@ function toast(msg) {
 }
 
 function render() {
-  $('#view').innerHTML = STATE.view === 'producao' ? renderProducao() : renderMaquina()
+  const fn = (window.VIEWS && VIEWS[STATE.view]) || (STATE.view === 'maquina' ? renderMaquina : renderProducao)
+  $('#view').innerHTML = fn()
+  if (window.afterRender) afterRender()
 }
 function go(view, id) {
-  STATE.view = view; STATE.dropdown = null
+  STATE.view = view; STATE.dropdown = null; if (window.X) X.ms = null
   if (id) { STATE.machineId = id; STATE.seg = 'active'; STATE.tab = 'ops'; STATE.planSel = [] }
   render(); window.scrollTo(0, 0)
 }
 
 /* ─── Eventos (delegação) ─── */
 document.addEventListener('click', (e) => {
+  if (window.extClick && extClick(e)) return
   if (e.target.matches('[data-close-bg]')) { modal = null; return renderModal() }
   const t = e.target.closest('button, a, [data-plan]')
   if (!t) { if (STATE.dropdown) { STATE.dropdown = null; render() } return }
@@ -651,7 +673,8 @@ document.addEventListener('click', (e) => {
     if (!d.plan) return toast('O molde desta OP está em uso por outra OP ativa')
     const n = +d.plan; STATE.planSel = STATE.planSel.includes(n) ? STATE.planSel.filter((x) => x !== n) : [...STATE.planSel, n]; return render()
   }
-  if (d.start !== undefined) {
+  if (d.start !== undefined) return openIniciar()
+  if (d.startNow !== undefined) {
     const m = machine(); const sel = STATE.planSel
     m.active.push(...m.planned.filter((o) => sel.includes(o.no)).map((o) => ({ ...o, calc: 1, conf: 0 })))
     m.planned = m.planned.filter((o) => !sel.includes(o.no))
@@ -670,6 +693,7 @@ document.addEventListener('keydown', (e) => {
 /* Tela inicial pela URL (?tela=maquina abre a visão do operador) */
 const params = new URLSearchParams(location.search)
 if (params.get('tela') === 'maquina') { STATE.view = 'maquina'; STATE.machineId = params.get('maquina') || 'INJ35' }
+if (window.initRoute) initRoute(params)
 render()
 </script>
 </body>
