@@ -7,9 +7,9 @@
 import type { CaseHeroData } from '@/components/sections/case/CaseHero/CaseHero'
 
 export const TARS_V2_HERO: CaseHeroData = {
-  title: 'Design com IA para Self Storage',
+  title: 'ERP para uma operação de self-storage em expansão',
   subtitle:
-    'A substituição de um back-office legado, com regras de negócio e conexões entre áreas validadas no wireframe, antes da alta fidelidade.',
+    'Um ERP próprio para substituir o sistema legado e sustentar a expansão do negócio, com as regras validadas no wireframe antes da alta fidelidade.',
   category: 'ERP · SELF STORAGE',
   company: 'levva',
   keepCompanyCase: true,
@@ -73,12 +73,13 @@ export const TARS_V2_METRICS = [
 /** Evolução do projeto: prazo e homologações */
 export const TARS_V2_TIMELINE = [
   {
-    title: 'Prazo revisto, time maior',
-    text: 'O prazo inicial foi revisto e o time cresceu: o tamanho real do ERP só ficou claro quando as regras começaram a ser validadas.',
+    title: 'Prazo revisto e estendido',
+    text: 'O prazo inicial foi revisto e estendido: o tamanho real do ERP só ficou claro quando as regras começaram a ser validadas.',
   },
   {
     title: 'Uma troca que não pesou na homologação',
-    text: 'Nos módulos validados em homologação, os usuários-chave usaram a nova interface sem sentir a ruptura da troca de sistema. A confirmação definitiva só virá com o produto em operação, assim como os indicadores de negócio.',
+    text: 'Nos módulos validados em homologação, os usuários-chave usaram a nova interface sem sentir a ruptura da troca de sistema.',
+    notice: 'A confirmação definitiva só virá com o produto em operação, assim como os indicadores de negócio.',
   },
 ]
 

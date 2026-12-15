@@ -77,8 +77,8 @@ export default function TarsCasePage() {
           <RichBanner
             icon={<Compass size={20} />}
             label="O desafio"
-            title="Trocar de sistema sem que a operação sentisse"
-            text="Fazer a transição de forma que todos os times envolvidos sentissem o mínimo possível a troca no dia a dia, inclusive áreas com baixa receptividade à mudança."
+            title="Construir o novo sistema sem perder o que a operação já fazia"
+            text="Levar para o novo ERP as regras que cada área usava no dia a dia, para que todos os times sentissem o mínimo possível a troca, inclusive os mais resistentes à mudança."
           />
         }
       >
@@ -88,8 +88,8 @@ export default function TarsCasePage() {
           onboarding para qualquer pessoa nova.
         </RichP>
         <RichP>
-          Ele também já não permitia as personalizações necessárias para escalar. Até mudanças
-          simples de cadastro precisavam ser feitas pelo TI direto no banco de dados.
+          Depois de anos de customizações, nem o próprio fornecedor dominava mais o sistema, e ele
+          já não permitia as personalizações necessárias para escalar.
         </RichP>
         <RichP>
           A decisão foi construir um ERP próprio. Mas entregar um sistema novo não bastava.
@@ -199,10 +199,6 @@ export default function TarsCasePage() {
           Levar as regras de negócio para o wireframe mudou onde o esforço acontecia: os ajustes
           ficaram mais baratos, as aprovações mais rápidas e a Engenharia ganhou uma referência
           funcional mais cedo.
-        </RichP>
-        <RichP>
-          A dor do TI também ganhou resposta própria: um módulo de dados mestres para editar
-          cadastros sem mexer no banco de dados.
         </RichP>
       </CaseRichSection>
 

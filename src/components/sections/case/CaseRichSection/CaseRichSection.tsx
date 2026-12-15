@@ -1,6 +1,6 @@
 import { Children, Fragment, isValidElement, type FC, type ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Info } from 'lucide-react'
 import { SectionReveal } from '@/components/ui/SectionReveal/SectionReveal'
 import styles from './CaseRichSection.module.css'
 
@@ -146,6 +146,8 @@ export interface RichCardItem {
   tag?: string
   /** Etiquetas abaixo do texto (ex.: áreas envolvidas) */
   chips?: string[]
+  /** Aviso curto em destaque no pé do card (ex.: ressalva sobre um resultado) */
+  notice?: string
 }
 
 export const RichCards: FC<{
@@ -194,6 +196,12 @@ export const RichCards: FC<{
               {c.chips.map((chip) => (
                 <span key={chip} className={styles.CaseRichSection__CardChip}>{chip}</span>
               ))}
+            </span>
+          )}
+          {c.notice && (
+            <span className={styles.CaseRichSection__CardNotice}>
+              <Info size={16} aria-hidden="true" />
+              <span>{c.notice}</span>
             </span>
           )}
         </li>
