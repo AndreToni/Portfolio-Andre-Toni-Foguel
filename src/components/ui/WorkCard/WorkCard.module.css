@@ -61,7 +61,6 @@
   inset: 0;
   background: rgba(10, 10, 10, 0);
   transition: background var(--transition-slow);
-  border-radius: var(--radius-md);
 }
 
 .WorkCard:hover .WorkCard__Overlay {
