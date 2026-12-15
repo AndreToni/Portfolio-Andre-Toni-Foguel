@@ -26,6 +26,8 @@ interface TarsPrototypeProps {
   modules?: readonly { id: string; label: string }[]
   /** Dispositivos disponíveis — padrão: desktop, tablet e mobile */
   devices?: PrototypeDevice[]
+  /** Dispositivos por módulo, quando um módulo só existe em parte deles (ex.: app só mobile) */
+  moduleDevices?: Partial<Record<string, PrototypeDevice[]>>
   /** Mostra o seletor de tema (light/dark) — padrão: sim */
   themes?: boolean
   /** Endereço exibido na barra do navegador */
@@ -62,7 +64,8 @@ const deviceForWidth = (w: number): PrototypeDevice =>
 export const TarsPrototype: FC<TarsPrototypeProps> = ({
   screens = {},
   modules = PROTOTYPE_MODULES,
-  devices = ['desktop', 'tablet', 'mobile'],
+  devices: allDevices = ['desktop', 'tablet', 'mobile'],
+  moduleDevices,
   themes = true,
   url = 'tars.goodstorage.com.br',
   product = 'TARS',
@@ -75,6 +78,7 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({
   const [theme, setTheme] = useState<PrototypeTheme>('light')
   const ThemeIcon = THEMES.find((t) => t.id === theme)!.Icon
   const moduleLabel = modules.find((m) => m.id === moduleId)!.label
+  const devices = moduleDevices?.[moduleId] ?? allDevices
   const deviceOptions = DEVICES.filter((d) => devices.includes(d.id))
   const widths = { ...BASE_WIDTH, ...baseWidth }
 
@@ -88,7 +92,8 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({
   const canSwitch = native === 'desktop' && deviceOptions.length > 1
   /* Sem versão para o dispositivo de quem visita, usa a menor disponível (ex.: tablet no celular) */
   const fallback = devices.includes(native) ? native : devices[devices.length - 1]
-  const device = native === 'desktop' ? chosen : fallback
+  /* No desktop, mantém a escolha se o módulo tiver esse dispositivo; senão, o primeiro dele */
+  const device = native === 'desktop' ? (devices.includes(chosen) ? chosen : devices[0]) : fallback
   const src = screens[moduleId]?.[device]
 
   return (
@@ -126,10 +131,10 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({
             <Select
               label="Dispositivo"
               icon={(() => {
-                const D = DEVICES.find((d) => d.id === chosen)!
+                const D = DEVICES.find((d) => d.id === device)!
                 return <D.Icon size={16} aria-hidden="true" />
               })()}
-              value={chosen}
+              value={device}
               options={deviceOptions.map(({ id, label, Icon }) => ({
                 id,
                 label,

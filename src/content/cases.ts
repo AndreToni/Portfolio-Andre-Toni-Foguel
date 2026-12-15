@@ -1,7 +1,7 @@
 /**
  * cases.ts — fonte única de verdade para todas as páginas de case.
  * Para mudar o conteúdo de um case, basta editar o objeto correspondente.
- * Os cases da Balq e do TARS têm página própria (src/content/balq.ts, tarsV2.ts).
+ * Os cases da Balq, do IPAM e do TARS têm página própria (src/content/balq.ts, ipam.ts, tarsV2.ts).
  */
 
 export interface CaseSectionContent {
@@ -276,120 +276,6 @@ export const CASES: CaseData[] = [
       { value: '+50%', label: 'redução no tempo', detail: 'de produção, revisão e QA de novas telas' },
       { value: '100+', label: 'componentes', detail: 'documentados e publicados no Figma' },
       { value: '1', label: 'designer', detail: 'mantendo o sistema após ganho de eficiência' },
-    ],
-  },
-
-  /* ─────────────────────────────────────
-     Case 04 — IPAM · Dados em campo
-  ───────────────────────────────────── */
-  {
-    slug: 'sistemas-institucionais-campo',
-    title: 'Reestruturação de coleta e gestão de dados em contexto de infraestrutura limitada',
-    subtitle:
-      'Organização da arquitetura da informação e fluxos para apoiar tomada de decisão institucional.',
-    category: 'SISTEMA INSTITUCIONAL · CAMPO',
-    year: '2023',
-    company: 'IPAM Amazônia',
-    role: 'Product Designer',
-    segment: 'Pesquisa ambiental',
-    platform: 'Web · Mobile',
-    kpi: 'Mesmo sem métricas quantitativas formais, o feedback qualitativo indicou ganho real em organização e confiabilidade da informação.',
-    tags: ['UX Research', 'Campo', 'Offline First', 'Arquitetura de Informação', 'Android'],
-    coverImage: '/works/Banner-4.png',
-    navSections: NAV_SECTIONS,
-    context: {
-      title: 'Contexto',
-      paragraphs: [
-        'O IPAM Amazônia atua com pesquisa e monitoramento ambiental, lidando com grandes volumes de dados sobre produção familiar, indicadores sociais e gestão de unidades de conservação. Essas informações sustentam decisões estratégicas em contextos institucionais complexos.',
-        'Antes do projeto, a coleta era feita majoritariamente via Google Forms. O diagnóstico revelou que o problema não era apenas coletar dados, mas estruturar um sistema confiável de gestão e visualização para diferentes perfis internos.',
-      ],
-    },
-    problem: {
-      title: 'Problema',
-      paragraphs: [
-        'Os principais problemas identificados eram:',
-      ],
-      items: [
-        'O contrato previa apenas um app de coleta, mas o diagnóstico mostrou a necessidade de um sistema completo de gestão e análise.',
-        'Falta de controle de autoria: formulários permitiam múltiplas respostas com o mesmo e-mail, sem controle real de quem enviava os dados.',
-        'Dados inconsistentes: informações divergentes para o mesmo contexto dificultavam validação e comprometiam análises.',
-        'Consolidação manual e fragmentada: ausência de estrutura central tornava o processo lento e pouco escalável.',
-        'Sem visão estratégica: faltava painel de gestão para leitura consolidada e apoio à tomada de decisão.',
-      ],
-    },
-    restrictions: {
-      title: 'Restrições',
-      paragraphs: [
-        'O projeto apresentava restrições importantes que impactaram diretamente as decisões de UX, exigindo priorização estratégica e clareza de escopo:',
-      ],
-      items: [
-        'Contexto institucional, com processos já estabelecidos e baixa flexibilidade para mudanças radicais.',
-        'Múltiplos stakeholders, incluindo equipes técnicas e gestores com expectativas distintas.',
-        'Perfis de usuários com diferentes níveis de escolaridade, exigindo adaptação de linguagem e tom.',
-        'Limitação de infraestrutura nas unidades de conservação (acesso precário a internet e dispositivos).',
-        'Alta densidade de informação, demandando arquitetura clara e hierarquia rigorosa.',
-        'Prazo definido em contrato, com escopo inicialmente limitado à criação do app.',
-      ],
-    },
-    decisionProcess: {
-      title: 'Processo de decisão',
-      paragraphs: [
-        'Antes de propor qualquer solução, mergulhei no fluxo real de coleta e uso dos dados (não apenas no modelo ideal documentado). Mapeei jornadas de campo e gestão, revisei a taxonomia existente e validei hipóteses com stakeholders.',
-        'Durante essa imersão, ficou evidente que um app de coleta isolado não resolveria o problema estrutural. A decisão estratégica foi ampliar o escopo e incluir um painel de gestão para consolidar e dar sentido às informações.',
-      ],
-    },
-    errorsAdjustments: {
-      title: 'Erros e ajustes',
-      paragraphs: [
-        'Nas primeiras versões, algumas telas tentavam atender todos os perfis ao mesmo tempo, concentrando informação demais e aumentando a carga cognitiva. Isso tornava a navegação confusa.',
-        'Ajustamos a abordagem segmentando fluxos por tipo de usuário e reorganizando a arquitetura da informação. O foco passou a ser clareza e priorização, não volume de dados.',
-      ],
-    },
-    solution: {
-      title: 'Solução',
-      paragraphs: [
-        'A solução consistiu na criação de um ecossistema digital composto por um aplicativo de coleta de dados, pensado para contexto de campo e limitações de infraestrutura, e um painel de gestão para usuários internos, permitindo visualização consolidada, organização e análise estratégica das informações.',
-        'O foco não foi apenas substituir formulários, mas estruturar um sistema confiável de coleta e gestão institucional de dados.',
-      ],
-      images: ['/works/Telas-4.png'],
-    },
-    deliverables: {
-      title: 'Principais entregas',
-      paragraphs: [],
-      items: [
-        'Reestruturação completa da arquitetura da informação',
-        'Definição de fluxos segmentados por perfil de usuário',
-        'Criação de fluxogramas e protótipos interativos',
-        'Organização de taxonomia e hierarquia de dados',
-        'Interfaces focadas em clareza e eficiência',
-      ],
-    },
-    impact: {
-      title: 'Impacto',
-      paragraphs: [],
-      items: [
-        'Maior controle sobre autoria e consistência das informações coletadas.',
-        'Redução de inconsistências e duplicidade de dados.',
-        'Melhoria significativa na clareza de navegação e compreensão dos fluxos.',
-        'Alinhamento mais eficiente entre equipes técnicas e gestores.',
-        'Base estruturada para evolução futura do sistema.',
-      ],
-    },
-    learnings: {
-      title: 'Aprendizados',
-      paragraphs: [],
-      items: [
-        'Projetos institucionais exigem entendimento profundo do contexto antes de qualquer decisão visual.',
-        'Escopo inicial nem sempre resolve o problema real — é preciso coragem para propor ajustes estratégicos.',
-        'Arquitetura da informação é determinante quando se lida com dados sensíveis e volumosos.',
-        'Clareza e segmentação de fluxos reduzem drasticamente a sobrecarga cognitiva em sistemas complexos.',
-        'Infraestrutura limitada deve ser considerada como insumo central no design da solução.',
-      ],
-    },
-    numbers: [
-      { value: '2', label: 'plataformas', detail: 'app de campo e painel de gestão integrados' },
-      { value: '0', label: 'formulários em papel', detail: 'no fluxo de coleta após a entrega' },
-      { value: 'Offline', label: 'app projetado', detail: 'para funcionar sem conexão à internet' },
     ],
   },
 ]

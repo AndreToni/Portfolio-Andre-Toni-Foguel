@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SOMUC · IPAM Amazônia (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* Tokens do Figma (SOMUC app + Painel de gestão) */
+:root {
+  --primary: #43ac43; --primary-light: #7edb7e; --secondary: #906e88; --secondary-light: #c69bbd;
+  --display: #202220; --title: #2b2e2b; --paragraph: #3d403d; --span: #5a5e5a; --disabled: #c4c9c4;
+  --grey1: #ededed; --grey2: #a0a5a0; --grey3: #272927;
+  --bg-aux: #f7f7f7; --bg-main: #f4f4f4;
+  --st-start: #9895a1; --st-continue: #9379ed; --st-submit: #e9ec44; --st-correction: #f59337; --st-approved: #46b633; --st-concluded: #269f11;
+  --error: #ff5454; --warning: #fa7d0a; --info: #60a5fa;
+  --sh-card: 0 2px 4px 2px rgba(57,60,57,.15); --sh-button: 0 4px 4px rgba(57,60,57,.15);
+  --sh-card-desk: 0 1px 1px 1px rgba(57,60,57,.15); --sh-menu: 1px 0 2px rgba(57,60,57,.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body { font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: var(--paragraph); background: #fff; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+img { display: block; }
+.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.i--sm { width: 16px; height: 16px; } .i--xs { width: 14px; height: 14px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ── Componentes comuns ── */
+.Btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 11px 16px; border-radius: 4px; font-weight: 600; font-size: 16px; line-height: 1.5; text-align: center; }
+.Btn--primary { background: var(--primary); color: #fff; box-shadow: var(--sh-button); }
+.Btn--primary:hover { background: #3b9a3b; }
+.Btn--primary:disabled { opacity: .6; cursor: not-allowed; background: var(--primary); }
+.Btn--outline { border: 1px solid var(--primary); color: var(--title); font-size: 14px; min-height: 40px; padding: 8px 12px; }
+.Btn--outline:hover { background: #f3faf3; }
+.Btn--ghost { color: var(--secondary); }
+.Btn--sm { min-height: 34px; padding: 6px 12px; font-size: 12px; }
+.Link { color: var(--secondary); font-weight: 600; }
+.Field { display: flex; flex-direction: column; gap: 8px; }
+.Field__Top { display: flex; justify-content: space-between; font-size: 12px; color: var(--span); }
+.Field__Top em { font-style: normal; color: var(--disabled); }
+.Input { width: 100%; min-height: 48px; padding: 12px; border: 1px solid transparent; border-radius: 4px; background: var(--bg-aux); font-size: 16px; color: var(--paragraph); }
+.Input::placeholder { color: var(--paragraph); opacity: .85; }
+.Input:focus { outline: none; border: 1.5px solid var(--primary); background: #fff; }
+textarea.Input { min-height: 128px; resize: vertical; }
+select.Input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23272927' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 44px; }
+.Field.is-err .Input { border: 1.5px solid var(--error); }
+.Err { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: var(--error); }
+.Err svg { margin-top: 1px; }
+.Pass { position: relative; } .Pass .Input { padding-right: 48px; } .Pass button { position: absolute; right: 12px; top: 12px; }
+.Tag { display: inline-flex; align-items: center; padding: 2px 4px; border-radius: 4px; font-size: 12px; line-height: 1.5; color: #fff; white-space: nowrap; }
+.Tag--start { background: var(--st-start); } .Tag--continue { background: var(--st-continue); }
+.Tag--submit { background: var(--st-submit); color: var(--title); } .Tag--correction { background: var(--st-correction); }
+.Tag--approved { background: var(--st-approved); } .Tag--concluded { background: var(--st-concluded); }
+.Tag--error { background: var(--error); } .Tag--form { background: var(--secondary-light); }
+.Check { width: 20px; height: 20px; flex: none; border: 2px solid var(--title); border-radius: 3px; display: grid; place-items: center; color: #fff; margin-top: 1px; }
+.is-on > .Check, .Check.is-on { background: var(--primary); border-color: var(--primary); }
+.Radio { width: 20px; height: 20px; flex: none; border: 2px solid var(--title); border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+.is-on > .Radio { border-color: var(--primary); } .is-on > .Radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.Opt { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 8px; border-radius: 4px; font-size: 14px; color: var(--title); }
+.Opt.is-on { background: var(--bg-aux); }
+.Opt small { color: var(--disabled); font-style: italic; font-size: 12px; }
+.Overlay { position: fixed; inset: 0; z-index: 50; background: rgba(32,34,32,.55); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.Modal { width: min(345px, 100%); background: var(--bg-aux); border-radius: 4px; box-shadow: var(--sh-card); padding: 16px; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+.Modal__Ill { width: 180px; height: 180px; display: grid; place-items: center; }
+.Modal__Ill img { max-width: 100%; max-height: 100%; }
+.Modal h2 { font-family: Poppins, Inter, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.4; color: var(--display); }
+.Modal p { font-size: 14px; color: var(--span); }
+.Toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: var(--grey3); color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; transition: .25s; max-width: calc(100% - 32px); text-align: center; }
+.Toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── App SOMUC (375 de largura no Figma) ── */
+.App { min-height: 100vh; display: flex; flex-direction: column; background: #fff; }
+.App__Body { flex: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 32px 25px 40px; display: flex; flex-direction: column; gap: 24px; }
+.Splash { flex: 1; min-height: 100vh; display: grid; place-items: center; background: #fff url(assets/bg-splash.svg) center top / cover no-repeat; }
+.Splash img { width: 190px; height: auto; }
+.Top { display: flex; align-items: center; justify-content: space-between; }
+.Top__Btn { width: 32px; height: 32px; display: grid; place-items: center; position: relative; }
+.Top__Btn .Dot { position: absolute; top: 3px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--error); }
+.Display { font-family: Poppins, Inter, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.4; color: var(--display); }
+.H2 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.4; color: var(--title); }
+.Forms { display: flex; flex-direction: column; gap: 16px; }
+.Tabs { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.Tabs::-webkit-scrollbar { display: none; }
+.Tabs::after { content: ''; position: absolute; left: 0; right: 0; top: 23px; height: 1px; background: var(--grey1); }
+.Tab { flex: none; width: 64px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--span); text-align: center; position: relative; z-index: 1; }
+.Tab i { display: block; height: 3px; border-radius: 4px; background: transparent; }
+.Card { position: relative; background: #fff; border-radius: 4px; box-shadow: var(--sh-card); padding: 16px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.Card__Flag { position: absolute; top: 0; right: 16px; width: 32px; height: 32px; background: var(--secondary); border-radius: 0 0 4px 4px; display: grid; place-items: center; }
+.Card__Flag img { width: 24px; height: auto; }
+.Card__Title { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 18px; line-height: 1.4; color: var(--title); padding-right: 32px; }
+.Card__Text { color: var(--paragraph); }
+.Orient { width: 100%; display: flex; gap: 12px; padding: 16px; border-radius: 4px; background: #fdf3ea; }
+.Orient svg { color: var(--warning); margin-top: 2px; }
+.Orient b { display: block; font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 16px; color: var(--title); }
+.Orient ul { padding-left: 18px; font-size: 12px; color: var(--paragraph); }
+.Info { display: flex; gap: 12px; padding: 16px; border-radius: 4px; background: #eaf3ff; }
+.Info svg { color: var(--info); margin-top: 2px; }
+.Info b { display: block; font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 16px; color: var(--title); }
+.Info p { font-size: 12px; color: var(--paragraph); }
+.Empty { padding: 24px 0; text-align: center; color: var(--span); font-size: 14px; }
+.Back { width: 40px; height: 40px; margin: -8px 0 -8px -16px; display: grid; place-items: center; border-radius: 100px; }
+.Back:hover { background: var(--bg-aux); }
+.Steps { display: flex; gap: 8px; }
+.Steps i { flex: 1; height: 4px; border-radius: 4px; background: var(--grey1); }
+.Steps i.is-on { background: var(--primary); }
+.Head { display: flex; flex-direction: column; gap: 16px; }
+.Head h1 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.4; color: var(--title); }
+.Head p { font-size: 14px; color: var(--paragraph); }
+.Head p b { font-weight: 700; }
+.Foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.Items { display: flex; flex-direction: column; gap: 12px; }
+.Item { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px 6px 12px; border-radius: 4px; background: var(--bg-aux); border: 1px solid transparent; }
+.Item.is-warn { background: #fff; border-color: var(--warning); }
+.Item__Main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 14px; color: var(--title); padding: 6px 0; }
+.Item__Main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.Item__Main svg { color: var(--primary); }
+.Item.is-warn .Item__Main svg { color: var(--warning); }
+.Item__Act { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; color: var(--grey3); }
+.Item__Act:hover { background: var(--grey1); }
+.Item__Act--del { color: var(--error); }
+.Cover { flex: 1; min-height: 100vh; background: #fff url(assets/bg-splash.svg) center top / cover no-repeat; display: flex; flex-direction: column; }
+.Cover .App__Body { align-items: center; text-align: center; }
+.Cover__Logo { width: 114px; height: 48px; }
+.Cover__Ill { width: 200px; height: 200px; display: grid; place-items: center; }
+.Cover__Ill img { max-width: 100%; max-height: 100%; }
+.Cover__Meta { font-size: 12px; color: var(--span); }
+.Summary { display: flex; flex-direction: column; gap: 8px; }
+.Summary h3 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 14px; color: var(--title); margin-top: 8px; }
+.Summary p { font-size: 12px; color: var(--paragraph); }
+.Summary ul { list-style: none; display: flex; flex-direction: column; }
+.Summary li { padding: 8px 0 8px 12px; border-bottom: 1px solid var(--grey1); font-size: 12px; color: var(--paragraph); position: relative; }
+.Summary li::before { content: '•'; position: absolute; left: 0; }
+.Summary li ul li { border: 0; padding: 2px 0 2px 14px; font-size: 10px; color: var(--span); }
+.Summary li ul li::before { content: '└'; }
+.Sub { margin: 4px 0 0 32px; display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--span); }
+.AddRow { display: flex; gap: 8px; align-items: center; }
+.AddRow .Input { flex: 1; min-height: 40px; padding: 8px 12px; font-size: 14px; }
+.AddBtn { width: 32px; height: 32px; flex: none; border-radius: 4px; background: var(--primary); color: #fff; display: grid; place-items: center; box-shadow: var(--sh-button); }
+.Sheet { width: min(345px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 4px; box-shadow: var(--sh-card); padding: 16px 8px 16px 16px; display: flex; flex-direction: column; gap: 16px; align-self: start; margin-top: 40px; }
+.Sheet__Head { display: flex; justify-content: space-between; align-items: center; padding-right: 8px; }
+.Sheet__Head h2 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 18px; color: var(--title); }
+.Sheet > p { font-size: 12px; color: var(--paragraph); padding-right: 8px; }
+.Sheet .Opts { display: flex; flex-direction: column; gap: 4px; padding-right: 8px; }
+.Sheet .Btn, .Sheet .AddRow { margin-right: 8px; width: calc(100% - 8px); }
+.Drawer { position: fixed; inset: 0; z-index: 40; background: rgba(32,34,32,.45); }
+.Drawer__Panel { width: min(300px, 82%); height: 100%; background: #fff; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; }
+.Drawer__User { display: flex; gap: 12px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--grey1); }
+.Drawer__User b { display: block; font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 14px; color: var(--title); }
+.Drawer__User span span { font-size: 12px; color: var(--span); }
+.Drawer__Nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.Drawer__Item { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 4px; font-size: 14px; color: var(--paragraph); }
+.Drawer__Item.is-on { background: var(--bg-aux); }
+.Drawer__Out { border-top: 1px solid var(--grey1); padding-top: 16px; border-radius: 0; }
+.Av { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-light); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
+.Notif { display: flex; flex-direction: column; }
+.Notif li { list-style: none; display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--grey1); }
+.Notif img { width: 32px; height: 32px; object-fit: contain; flex: none; }
+.Notif p { font-size: 14px; color: var(--paragraph); }
+.Notif small { font-size: 10px; color: var(--span); }
+
+/* ── Painel de gestão (1280 no Figma) ── */
+.Panel { min-height: 100vh; display: grid; grid-template-columns: 88px 1fr; background: #fff; }
+.Panel.is-wide { grid-template-columns: 248px 1fr; }
+.Side { position: sticky; top: 0; height: 100vh; background: var(--bg-aux); box-shadow: var(--sh-menu); padding: 32px 24px; display: flex; flex-direction: column; justify-content: space-between; z-index: 3; }
+.Panel.is-wide .Side { padding: 32px 16px; }
+.Side__Top { display: flex; flex-direction: column; gap: 32px; align-items: center; }
+.Panel.is-wide .Side__Top { align-items: stretch; }
+.Side__Logo { width: 40px; height: 40px; }
+.Side__Expand { position: absolute; top: 32px; left: 71px; width: 32px; height: 32px; border-radius: 100px; background: var(--grey1); display: grid; place-items: center; }
+.Panel.is-wide .Side__Expand { left: 231px; transform: scaleX(-1); }
+.Side__Nav { display: flex; flex-direction: column; gap: 16px; }
+.Side__Item { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 4px; font-size: 14px; color: var(--grey3); white-space: nowrap; }
+.Side__Item.is-on { background: #fff; }
+.Side__Item span { display: none; }
+.Panel.is-wide .Side__Item span { display: inline; }
+.Side__Bottom { display: flex; flex-direction: column; gap: 32px; align-items: center; }
+.Panel.is-wide .Side__Bottom { align-items: stretch; }
+.Side__Bottom hr { width: 40px; border: 0; border-top: 1px solid var(--grey1); }
+.Panel.is-wide .Side__Bottom hr { width: 100%; }
+.Scrim { display: none; }
+.Main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+.PHead { height: 84px; border-bottom: 1px solid var(--grey1); display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 66px 0 24px; }
+.PHead__User { text-align: right; }
+.PHead__User b { display: block; font-weight: 400; font-size: 16px; color: var(--grey3); }
+.PHead__User span { font-size: 12px; color: var(--span); }
+.PHead__Menu { display: none; margin-right: auto; }
+.PMain { flex: 1; width: 100%; max-width: 1052px; margin: 0 auto; padding: 32px 70px 48px; display: flex; flex-direction: column; gap: 32px; }
+.PFoot { border-top: 1px solid var(--grey1); padding: 12px; text-align: center; font-size: 12px; color: var(--span); }
+.PFoot b { color: var(--primary); }
+.H1 { font-family: Poppins, Inter, sans-serif; font-weight: 700; font-size: 32px; line-height: 1.4; color: var(--title); }
+.Crumbs { display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--paragraph); margin-bottom: -8px; flex-wrap: wrap; }
+.Crumbs button { color: var(--info); }
+.SearchRow { display: flex; gap: 16px; }
+.Search { flex: 1; position: relative; }
+.Search svg { position: absolute; left: 8px; top: 12px; color: var(--grey3); }
+.Search input { width: 100%; height: 48px; border: 1px solid var(--grey1); border-radius: 4px; padding: 12px 12px 12px 40px; font-size: 16px; }
+.Search input::placeholder { color: var(--disabled); }
+.Search input:focus { outline: none; border-color: var(--primary); }
+.Square { width: 48px; height: 48px; flex: none; border-radius: 4px; background: var(--primary); color: #fff; display: grid; place-items: center; box-shadow: var(--sh-button); }
+.Square:hover { background: #3b9a3b; }
+.Box { background: var(--bg-aux); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.Box--line { background: #fff; border: 1px solid var(--grey1); }
+.Box__Row { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.Box__Row p { flex: 1; min-width: 240px; font-size: 16px; color: var(--paragraph); }
+.Box__Row .Btn { width: auto; min-width: 200px; }
+.Box h2 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .04em; color: var(--title); }
+.Data { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.Data small { display: block; font-size: 12px; color: var(--span); margin-bottom: 8px; }
+.Data span { font-size: 12px; color: var(--paragraph); }
+.PTabs { display: flex; gap: 8px; border-bottom: 1px solid var(--grey1); margin-bottom: -8px; }
+.PTab { font-size: 12px; color: var(--paragraph); padding-bottom: 2px; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.PTab.is-on { border-color: var(--secondary); }
+.Tbl { border: 1px solid var(--grey1); border-radius: 4px; overflow-x: auto; }
+.Tbl table { width: 100%; border-collapse: collapse; min-width: 760px; }
+.Tbl th { background: var(--bg-main); text-align: left; padding: 24px 16px; font-weight: 600; font-size: 16px; color: var(--grey3); vertical-align: middle; }
+.Tbl th:last-child { text-align: right; width: 80px; }
+.Tbl td { padding: 24px 16px; border-top: 1px solid var(--grey1); font-size: 12px; color: var(--paragraph); vertical-align: middle; position: relative; }
+.Tbl td:last-child { text-align: right; }
+.Tbl tr.is-link { cursor: pointer; } .Tbl tr.is-link:hover td { background: #fafafa; }
+.Tbl .Tags { display: flex; flex-wrap: wrap; gap: 6px; max-width: 120px; }
+.Tbl .Tags--col { flex-direction: column; align-items: flex-start; }
+.RedDot { position: absolute; left: 8px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--error); }
+.Dots { width: 32px; height: 32px; border-radius: 4px; display: inline-grid; place-items: center; color: var(--grey3); }
+.Dots:hover { background: var(--grey1); }
+.Pager { display: flex; justify-content: space-between; align-items: center; margin-top: -16px; color: var(--paragraph); }
+.Pager div { display: flex; gap: 24px; }
+.FormSec { border: 1px dashed var(--grey2); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.FormSec h2 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .04em; color: var(--title); }
+.FormCard { position: relative; width: 100%; display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr)); gap: 16px; align-items: center; padding: 16px; background: #fff; border-radius: 4px; box-shadow: var(--sh-card-desk); text-align: left; }
+.FormCard:hover { box-shadow: 0 2px 6px rgba(57,60,57,.18); }
+.FormCard__Ic { width: 48px; height: 48px; border-radius: 50%; background: var(--bg-aux); box-shadow: var(--sh-card-desk); display: grid; place-items: center; }
+.FormCard__Ic img { width: 28px; height: 28px; object-fit: contain; }
+.FormCard small, .HeadCard small { display: block; font-weight: 700; font-size: 12px; color: var(--title); margin-bottom: 8px; }
+.FormCard span span, .HeadCard span span { font-size: 12px; color: var(--paragraph); }
+.FormCard .RedDot { left: 8px; top: 8px; }
+.Review { display: grid; grid-template-columns: 248px 1fr; gap: 24px; align-items: start; }
+.RList { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
+.RItem { position: relative; display: flex; gap: 8px; align-items: center; padding: 12px; border-radius: 4px; border: 1px solid var(--grey1); font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .02em; color: var(--title); text-align: left; background: #fff; }
+.RItem.is-on { border: 2px solid var(--primary); }
+.RItem.is-done { background: var(--bg-aux); }
+.RItem svg { color: var(--primary); }
+.RItem .RedDot { left: 6px; top: 6px; }
+.RPanel { border: 1px solid var(--grey1); border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 16px; }
+.RPanel h2 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 22px; color: var(--title); }
+.RPanel h3 { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 18px; color: var(--title); }
+.Acc { border: 1px solid var(--grey1); border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.Acc__Head { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.Acc__Head svg { transition: transform .2s; }
+.Acc.is-closed .Acc__Head svg { transform: rotate(180deg); }
+.Acc.is-closed .Acc__Body { display: none; }
+.Acc__Body { display: flex; flex-direction: column; gap: 12px; }
+.Tema { border: 1px solid var(--grey1); border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.Tema__Title { padding-bottom: 8px; border-bottom: 1px solid var(--grey1); margin-bottom: 4px; }
+.ROpt { display: flex; gap: 12px; align-items: center; padding: 8px; font-size: 14px; color: var(--paragraph); }
+.ROpt.is-edit { border: 1px solid var(--warning); border-radius: 4px; }
+.ROpt .Check { margin-top: 0; }
+.HeadCard { display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr)); gap: 16px; align-items: center; padding: 12px; border: 1px solid var(--grey1); border-radius: 4px; box-shadow: var(--sh-card-desk); }
+.Actions2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.Actions2 .Btn--outline { color: var(--title); font-size: 16px; min-height: 46px; border-color: var(--title); }
+.PModal { width: min(416px, 100%); background: #fff; border-radius: 4px; box-shadow: var(--sh-card); padding: 24px; display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.PModal h2 { font-family: Poppins, Inter, sans-serif; font-weight: 700; font-size: 24px; color: var(--display); }
+.LoginW { min-height: 100vh; display: grid; grid-template-columns: 692fr 588fr; }
+.LoginW__Art { background: #43ac43 url(assets/p-login-art.jpg) center / cover no-repeat; }
+.LoginW__Form { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 32px 64px; max-width: 588px; width: 100%; justify-self: center; }
+.LoginW__Logo { width: 190px; height: 80px; align-self: center; }
+.LoginW__Form > .Btn { max-width: 440px; align-self: center; }
+
+@media (max-width: 1000px) {
+  .PMain { padding: 32px 24px 48px; }
+  .Review { grid-template-columns: 1fr; }
+  .RList { position: static; flex-direction: row; overflow-x: auto; padding: 2px; }
+  .RItem { flex: none; }
+}
+@media (max-width: 760px) {
+  .LoginW { grid-template-columns: 1fr; grid-template-rows: 200px 1fr; }
+  .LoginW__Form { padding: 32px 24px; justify-content: flex-start; }
+  .Panel, .Panel.is-wide { grid-template-columns: 1fr; }
+  .Side { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s; width: 248px; padding: 32px 16px; z-index: 30; }
+  .Panel.is-drawer .Side { transform: none; }
+  .Panel.is-drawer .Scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(32,34,32,.45); }
+  .Side__Expand { display: none; }
+  .Side__Top, .Side__Bottom { align-items: stretch; }
+  .Side__Item span { display: inline; }
+  .Side__Bottom hr { width: 100%; }
+  .PHead { padding: 0 16px; height: 72px; }
+  .PHead__Menu { display: inline-grid; }
+  .PMain { padding: 24px 16px 40px; gap: 24px; }
+  .H1 { font-size: 24px; }
+  .Box h2, .FormSec h2 { font-size: 18px; }
+  .Data { grid-template-columns: 1fr 1fr; }
+  .FormCard, .HeadCard { grid-template-columns: 48px 1fr 1fr; }
+  .FormCard__Ic, .HeadCard > .Av { grid-row: span 2; }
+  .Actions2 { grid-template-columns: 1fr; gap: 12px; }
+  .Tbl th, .Tbl td { padding: 16px 12px; }
+  .Box__Row .Btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="layer"></div>
+<div class="Toast" id="toast" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="ic-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.5"/></symbol>
+  <symbol id="ic-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2h.01"/></symbol>
+  <symbol id="ic-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5M12 7.8h.01"/></symbol>
+  <symbol id="ic-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 9.5a3.5 3.5 0 0 1 3-2"/></symbol>
+  <symbol id="ic-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></symbol>
+  <symbol id="ic-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.6"/></symbol>
+  <symbol id="ic-chev-r" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="ic-chev-l" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="ic-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="ic-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></symbol>
+  <symbol id="ic-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 3.5v5h5M12 8v4.5l3 2"/></symbol>
+  <symbol id="ic-out" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h14M3 18h10"/></symbol>
+  <symbol id="ic-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5.5 0 10 6 10 6a17 17 0 0 1-3 3.4M6.5 7.6A16.6 16.6 0 0 0 2 12s4.5 6 10 6a9.4 9.4 0 0 0 4.2-1"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/></symbol>
+</svg>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SOMUC · IPAM Amazônia — protótipo navegável feito a partir do Figma
+   ?perfil=morador   → app de campo (colaborador da UC)
+   ?perfil=animador  → app de campo do animador
+   ?perfil=cientista → painel de gestão do IPAM
+   Dados fictícios; tudo roda no navegador.
+   ═══════════════════════════════════════════════════════════════ */
+const $ = (s, el = document) => el.querySelector(s)
+const I = (id, cls = 'i') => `<svg class="${cls}" aria-hidden="true"><use href="#ic-${id}"/></svg>`
+const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const clone = (o) => JSON.parse(JSON.stringify(o))
+let toastT
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 2600) }
+
+const params = new URLSearchParams(location.search)
+const PERFIL = ['morador', 'animador', 'cientista'].includes(params.get('perfil')) ? params.get('perfil') : 'morador'
+
+/* ─── Temas e subtemas (do Figma) ─── */
+const TEMAS = [
+  { t: 'Monitoramento (Exceto fiscalização)', subs: [['Biodiversidade, flora e fauna.', 'Inclui populações e recuperação de espécies manejadas'], ['Áreas protegidas e entornos.', 'Inclui atividades legais e ilegais, integridade territorial e gestão'], ['Desmatamento, queimadas, projetos de infraestrutura, mineração e outras ameaças causadas pelo homem.', 'Projetos de infraestrutura incluem estradas, hidrelétricas, etc'], ['Manejo florestal madeireiro e não madeireiro'], ['Manejo de visitação.', 'Inclui turismo e atividades educativas'], ['Socioeconômico e cultural'], ['Políticas públicas'], ['Não sei dizer']] },
+  { t: 'Comando e controle (Fiscalização)' },
+  { t: 'Atividade comercial extrativista', subs: [['Açaí nativo'], ['Borracha nativa (latex)'], ['Cacau nativo'], ['Camarão'], ['Caranguejo'], ['Castanha'], ['Fibras e sementes'], ['Madeira'], ['Mel'], ['Óleo (copaíba, andiroba, etc)'], ['Pescado'], ['Pirarucu'], ['Não sei dizer']] },
+  { t: 'Atividade comercial da agricultura e pecuária', subs: [['Açaí plantado'], ['Banana'], ['Cacau plantado'], ['Café'], ['Criação de pequenos animais.', 'Galinhas, frangos, patos, porcos, etc'], ['Criação de peixes'], ['Criação de gados bovinos'], ['Criação de búfalos'], ['Feijão'], ['Hortifruti'], ['Macaxeira (aipim)'], ['Mandioca (farinha)'], ['Melancia'], ['Milho'], ['Não sei dizer']] },
+  { t: 'Atividade de uso publico ou turístico' },
+  { t: 'Gestão territorial dentro da UC' },
+  { t: 'Liderança de pesquisa e educação universitária ou técnica' },
+  { t: 'Assistência técnica produtiva, extrativista ou de uso publico' },
+  { t: 'Capacitação e formação para produção' },
+  { t: 'Organização comunitária, incluindo capacitação de lideranças' },
+  { t: 'Membro do conselho gestor da UC' },
+  { t: 'Não sei dizer' },
+]
+const temaDef = (t) => TEMAS.find((x) => x.t === t)
+const PRODUTOS = ['Açaí nativo', 'Açaí plantado', 'Borracha nativa', 'Cacau nativo', 'Castanha', 'Farinha de mandioca', 'Mel', 'Óleo de copaíba', 'Pescado', 'Pirarucu']
+
+/* ─── Formulários ─── */
+const FORMS = {
+  atores: { title: 'Rede de atores', panel: 'Formulário de Rede de Atores', desc: 'Mapeamento das organizações que atuaram na UC e seus temas.', flag: 'flag-atores', ill: 'ill-atores',
+    list: 'Organizações', listText: 'Confira se a sigla, nome, temas e subtemas de <b>TODAS</b> as organizações estão corretas e selecione ou adicione novas organizações caso falte alguma.',
+    del: 'essa organização', add: 'Adicionar nova organização', select: 'Selecionar outras organizações' },
+  infra: { title: 'Infraestrutura e políticas públicas', panel: 'Formulário de Infraestrutura e Políticas Públicas', desc: 'Coleta de dados de Infraestrutura de Beneficiamento, Políticas Públicas e Treinamento.', flag: 'flag-infra', ill: 'ill-infra',
+    list: 'Comunidades', listText: 'Confira os dados de infraestrutura de <b>TODAS</b> as comunidades da UC e adicione novas comunidades caso falte alguma.',
+    del: 'essa comunidade', add: 'Adicionar comunidade' },
+  producao: { title: 'Produção', panel: 'Formulário de Produção', cover: 'Produção e comercialização', desc: 'Coleta de dados de produção e comercialização da sociobiodiversidade e agricultura familiar', flag: 'flag-producao', ill: 'ill-producao',
+    list: 'Produção e comercialização', listText: 'Adicione e confirme as informações de produção e comercialização de cada produto no ano passado.',
+    del: 'esse produto', add: 'Adicionar produtos' },
+}
+const ORDER = ['atores', 'infra', 'producao']
+const ST = {
+  iniciar: ['Iniciar', 'start', 'Iniciar formulário'], continuar: ['Continuar', 'continue', 'Continuar respondendo'],
+  enviado: ['Enviado', 'submit'], correcao: ['Correção', 'correction', 'Alterar formulário'], aprovado: ['Aprovado', 'approved'],
+}
+const TAB_COLOR = { iniciar: 'var(--st-start)', continuar: 'var(--st-continue)', enviado: 'var(--st-submit)', correcao: 'var(--st-correction)', aprovado: 'var(--st-approved)' }
+
+const ORGS = () => [
+  { nome: 'Rio Negro Setor Norte', sigla: 'RNSN', temas: { 'Monitoramento (Exceto fiscalização)': ['Biodiversidade, flora e fauna.', 'Socioeconômico e cultural'], 'Gestão territorial dentro da UC': [] }, ok: false },
+  { nome: 'Rio Madeira', sigla: 'RM', temas: { 'Atividade comercial extrativista': ['Cacau nativo', 'Caranguejo', 'Fibras e sementes'] }, ok: false },
+  { nome: 'Amanã', sigla: 'AMN', temas: { 'Organização comunitária, incluindo capacitação de lideranças': [] }, ok: true },
+  { nome: 'Cujubim', sigla: 'CJB', temas: { 'Liderança de pesquisa e educação universitária ou técnica': [] }, ok: true },
+]
+const COMS = () => [
+  { nome: 'São Raimundo', familias: '32', energia: ['Placa solar'], agua: ['Poço'], ok: true },
+  { nome: 'Bom Jesus', familias: '', energia: [], agua: [], ok: false },
+  { nome: 'Santa Luzia', familias: '', energia: [], agua: [], ok: false },
+]
+const PRODS = () => [
+  { nome: 'Borracha nativa', qtd: '', un: '', canal: '', ok: false },
+  { nome: 'Açaí plantado', qtd: '', un: '', canal: '', ok: false },
+  { nome: 'Açaí nativo', qtd: '', un: '', canal: '', ok: false },
+]
+const blank = (fid) => ({ items: fid === 'atores' ? ORGS() : fid === 'infra' ? COMS() : PRODS(), obs: '' })
+
+/* ═════════════════════════════ APP DE CAMPO ═════════════════════════════ */
+const USER = PERFIL === 'animador'
+  ? { first: 'Fernando', name: 'Fernando Lima', email: 'fernandolima@gmail.com', initials: 'FL' }
+  : { first: 'Jardel', name: 'Jardel Fonseca Pires', email: 'jardelalencar@gmail.com', initials: 'JF' }
+const A = {
+  screen: 'splash', tab: null, menu: false, pass: false, loginErr: false, email: USER.email, senha: 'somuc2023',
+  forms: PERFIL === 'animador'
+    ? { atores: { status: 'iniciar', ...blank('atores') }, infra: { status: 'iniciar', ...blank('infra') }, producao: { status: 'aprovado', ...blank('producao') } }
+    : {
+        atores: { status: 'correcao', ...blank('atores'), orient: 'Os subtemas de atividade comercial da organização Rio Madeira estão incompletos. Confira e corrija.' },
+        infra: { status: 'continuar', ...blank('infra') },
+        producao: { status: 'iniciar', ...blank('producao') },
+      },
+  fid: null, idx: null, draft: null, errors: {}, layer: null, notifSeen: false,
+}
+if (PERFIL !== 'animador') A.forms.atores.items.forEach((o) => { o.ok = o.nome !== 'Rio Madeira' })
+const F = () => A.forms[A.fid]
+const tabsWith = () => Object.keys(ST).filter((s) => ORDER.some((f) => A.forms[f].status === s))
+
+function appTop() {
+  return `<div class="Top">
+    <button class="Top__Btn" data-a="menu" aria-label="Abrir menu"><img src="assets/menu.svg" width="21" height="18" alt=""></button>
+    <img src="assets/logo.svg" width="114" height="48" alt="SOMUC">
+    <button class="Top__Btn" data-a="notif" aria-label="Notificações"><img src="assets/bell.svg" width="24" height="24" alt=""></button>
+  </div>`
+}
+const backBtn = (a) => `<button class="Back" data-a="${a}" aria-label="Voltar"><img src="assets/arrow-left.svg" width="24" height="24" alt=""></button>`
+const steps = (n, on) => `<div class="Steps" aria-label="Etapa ${on} de ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'is-on' : ''}"></i>`).join('')}</div>`
+
+function vSplash() { return `<div class="App"><div class="Splash"><img src="assets/logo.svg" alt="SOMUC"></div></div>` }
+function vLogin() {
+  const ready = A.email.trim() && A.senha.trim()
+  return `<div class="App"><div class="App__Body" style="padding-top:48px">
+    <img src="assets/logo.svg" alt="SOMUC" style="align-self:center;width:150px;height:auto">
+    <p style="font-size:14px">Insira os dados para acessar sua conta SOMUC, para ter acesso aos seus formulários.</p>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="Field"><label class="Field__Top" for="email">E-mail</label><input class="Input" id="email" data-f="email" type="email" value="${esc(A.email)}" placeholder="Inserir e-mail"></div>
+      <div class="Field"><label class="Field__Top" for="senha">Senha</label><div class="Pass"><input class="Input" id="senha" data-f="senha" type="${A.pass ? 'text' : 'password'}" value="${esc(A.senha)}" placeholder="Inserir senha"><button data-a="pass" aria-label="${A.pass ? 'Ocultar' : 'Mostrar'} senha">${A.pass ? I('eye-off') : '<img src="assets/eye.svg" width="24" height="24" alt="">'}</button></div></div>
+      ${A.loginErr ? `<p class="Err">${I('x-circle', 'i i--sm')}Seu e-mail ou/e senha não foi digitado corretamente.</p>` : ''}
+      <button style="align-self:flex-end;font-size:14px;color:var(--paragraph)" data-a="toast" data-msg="A recuperação de senha está no Figma, mas fica fora deste protótipo">Esqueci minha senha</button>
+    </div>
+    <button class="Btn Btn--primary" data-a="login" id="loginBtn" ${ready ? '' : 'disabled'}>Entrar na sua conta</button>
+    <button class="Link" style="text-align:center;font-size:14px" data-a="toast" data-msg="O cadastro está no Figma, mas fica fora deste protótipo">Criar uma nova conta</button>
+  </div></div>`
+}
+function card(fid) {
+  const f = FORMS[fid], s = A.forms[fid], st = ST[s.status]
+  return `<article class="Card">
+    <span class="Tag Tag--${st[1]}">${st[0]}</span>
+    <h3 class="Card__Title">${f.title}</h3>
+    <p class="Card__Text">${f.desc}</p>
+    ${s.status === 'correcao' ? `<div class="Orient">${I('alert')}<div><b>Orientações</b><ul><li>${esc(s.orient)}</li></ul></div></div>` : ''}
+    ${st[2] ? `<button class="Btn Btn--primary" data-a="open" data-id="${fid}">${st[2]}</button>` : ''}
+    <span class="Card__Flag"><img src="assets/${f.flag}.svg" alt=""></span>
+  </article>`
+}
+function vHome() {
+  const tabs = tabsWith()
+  if (!tabs.includes(A.tab)) A.tab = tabs[0]
+  return `<div class="App"><div class="App__Body">
+    ${appTop()}
+    <h1 class="Display">Olá, ${USER.first}</h1>
+    ${PERFIL === 'animador' ? `<div class="Info">${I('info')}<div><b>Formulários aguardando validação</b><p>Há três formulários esperando por sua validação. Acesse-os na página administrativa.</p></div></div>` : ''}
+    <section class="Forms">
+      <h2 class="H2">Formulários</h2>
+      <nav class="Tabs" role="tablist">${tabs.map((t) => `<button class="Tab" role="tab" aria-selected="${A.tab === t}" data-a="tab" data-id="${t}">${ST[t][0]}<i style="background:${A.tab === t ? TAB_COLOR[t] : 'transparent'}"></i></button>`).join('')}</nav>
+      ${ORDER.filter((f) => A.forms[f].status === A.tab).map(card).join('')}
+    </section>
+  </div></div>`
+}
+function vNotif() {
+  const N = [['ill-atores', 'Formulário de governança foi aprovado.', '18:45 de 29/05'], ['ill-infra', 'Formulário de infraestrutura aguarda correções.', '18:45 de 28/05'], ['ill-producao', 'Formulário de produção foi aprovado.', '18:45 de 27/05'], ['ill-atores', 'Formulário de governança foi enviado.', '18:45 de 26/05'], ['ill-atores', 'Formulário de governança foi habilitado para ser respondido.', '18:45 de 25/05'], ['ill-producao', 'Formulário de produção foi enviado.', '20:00 de 24/05'], ['ill-producao', 'Formulário de produção foi habilitado para ser respondido.', '18:45 de 24/05']]
+  return `<div class="App"><div class="App__Body">
+    ${backBtn('home')}
+    <h1 class="H2">Notificações</h1>
+    <ul class="Notif">${N.map(([ill, t, d]) => `<li><img src="assets/${ill}.svg" alt=""><div><p>${t}</p><small>${d}</small></div></li>`).join('')}</ul>
+  </div></div>`
+}
+function vCover() {
+  const f = FORMS[A.fid]
+  return `<div class="App"><div class="Cover"><div class="App__Body">
+    <div style="align-self:stretch;text-align:left">${backBtn('home')}</div>
+    <img class="Cover__Logo" src="assets/logo.svg" alt="SOMUC">
+    <div class="Cover__Ill"><img src="assets/${f.ill}.svg" alt=""></div>
+    <div style="display:flex;flex-direction:column;gap:16px;margin-top:auto">
+      <h1 class="H2" style="color:var(--display)">${f.cover || f.title}</h1>
+      <p>${f.desc}</p>
+      <p class="Cover__Meta">Ano: 2022<br>UC: SJAP<br>Região de atuação: Lábrea</p>
+    </div>
+    <button class="Btn Btn--primary" data-a="start" style="margin-top:24px">Iniciar</button>
+  </div></div></div>`
+}
+function itemRow(it, i) {
+  const warn = !it.ok
+  return `<div class="Item ${warn ? 'is-warn' : ''}">
+    <button class="Item__Main" data-a="item" data-id="${i}">${I(warn ? 'alert' : 'check-circle', 'i i--sm')}<span>${esc(it.nome)}</span></button>
+    <button class="Item__Act" data-a="edit" data-id="${i}" aria-label="Editar ${esc(it.nome)}">${I('pen', 'i i--sm')}</button>
+    <button class="Item__Act Item__Act--del" data-a="askDel" data-id="${i}" aria-label="Excluir ${esc(it.nome)}">${I('trash', 'i i--sm')}</button>
+  </div>`
+}
+function vList() {
+  const f = FORMS[A.fid], s = F(), all = s.items.length && s.items.every((x) => x.ok)
+  return `<div class="App"><div class="App__Body">
+    ${backBtn('home')}
+    ${steps(2, 1)}
+    <div class="Head"><h1>${f.list}</h1><p>${f.listText}</p></div>
+    ${s.status === 'correcao' ? `<div class="Orient">${I('alert')}<div><b>Orientações</b><ul><li>${esc(s.orient)}</li></ul></div></div>` : ''}
+    <div class="Items">${s.items.map(itemRow).join('') || '<p class="Empty">Nenhum item adicionado ainda.</p>'}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${f.select ? `<button class="Btn Btn--outline" data-a="selectOthers">${f.select}</button>` : ''}
+      <button class="Btn Btn--outline" data-a="add">${f.add}</button>
+    </div>
+    <div class="Foot"><button class="Btn Btn--primary" data-a="toObs" ${all ? '' : 'disabled'}>Continuar</button></div>
+  </div></div>`
+}
+/* Rede de atores — adicionar/editar organização (3 etapas) */
+function vOrgName() {
+  const d = A.draft, ok = d.nome.trim() && d.sigla.trim()
+  return `<div class="App"><div class="App__Body">
+    ${backBtn('list')}
+    ${steps(3, 1)}
+    <div class="Head"><h1>Nome da organização</h1><p>Informe o nome da organização que pretende ${d.edit ? 'editar' : 'adicionar'}.</p></div>
+    <div class="Field"><label class="Field__Top" for="d-nome">Nome da organização</label><input class="Input" id="d-nome" data-d="nome" value="${esc(d.nome)}" placeholder="Inserir nome da organização"></div>
+    <div class="Field"><label class="Field__Top" for="d-sigla">Sigla da organização</label><input class="Input" id="d-sigla" data-d="sigla" value="${esc(d.sigla)}" placeholder="Inserir sigla da organização"></div>
+    <div class="Foot"><button class="Btn Btn--primary" data-a="toTemas" id="nextBtn" ${ok ? '' : 'disabled'}>Continuar</button></div>
+  </div></div>`
+}
+function vOrgTemas() {
+  const d = A.draft, list = [...TEMAS.map((x) => x.t), ...Object.keys(d.temas).filter((t) => !temaDef(t))]
+  return `<div class="App"><div class="App__Body">
+    ${backBtn('toName')}
+    ${steps(3, 2)}
+    <div class="Head"><h1>Temas da organização</h1><p>Informe os temas e subtemas da organização que pretende ${d.edit ? 'editar' : 'adicionar'}.</p></div>
+    <div style="display:flex;flex-direction:column;gap:4px">${list.map((t) => {
+      const on = t in d.temas, subs = d.temas[t] || []
+      return `<div class="Opt ${on ? 'is-on' : ''}" style="flex-direction:column;gap:0">
+        <button class="Opt" style="padding:0;background:none" data-a="tema" data-v="${esc(t)}" role="checkbox" aria-checked="${on}"><span class="Check ${on ? 'is-on' : ''}">${on ? I('check', 'i i--xs') : ''}</span>${esc(t)}</button>
+        ${on && subs.length ? `<div class="Sub">${subs.map((s) => `<span>└ ${esc(s)}</span>`).join('')}</div>` : ''}
+      </div>`
+    }).join('')}</div>
+    <div class="AddRow"><input class="Input" id="novoTema" placeholder="Inserir outro tema" aria-label="Inserir outro tema"><button class="AddBtn" data-a="addTema" aria-label="Adicionar tema">${I('plus', 'i i--sm')}</button></div>
+    <div class="Foot"><button class="Btn Btn--primary" data-a="toReview" ${Object.keys(d.temas).length ? '' : 'disabled'}>Continuar</button></div>
+  </div></div>`
+}
+function summary(o) {
+  return `<div class="Summary">
+    <h3>Nome da organização</h3><p>${esc(o.nome)}</p>
+    <h3>Sigla da organização</h3><p>${esc(o.sigla)}</p>
+    <h3>Temas da organização</h3>
+    <ul>${Object.entries(o.temas).map(([t, subs]) => `<li>${esc(t)}${subs.length ? `<ul>${subs.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
+  </div>`
+}
+function vOrgReview() {
+  const o = A.draft, editing = o.isNew || o.edit
+  return `<div class="App"><div class="App__Body">
+    ${backBtn(editing ? 'toTemas' : 'list')}
+    ${steps(3, 3)}
+    <div class="Head"><h1>Organização</h1><p>${o.isNew ? 'Nesta etapa é possível conferir todos os dados atribuídos à nova organização que esta sendo criada.' : 'Nesta etapa é possível conferir todos os dados atribuídos a esta organização.'}</p></div>
+    ${summary(o)}
+    <div class="Foot">
+      ${editing ? '' : `<button class="Btn Btn--outline" data-a="edit" data-id="${A.idx}">Editar organização</button>`}
+      <button class="Btn Btn--primary" data-a="saveOrg">Concluir</button>
+    </div>
+  </div></div>`
+}
+/* Infraestrutura e Produção — dados de cada item */
+const ERR = (k) => A.errors[k] ? `<p class="Err">${I('x-circle', 'i i--sm')}${A.errors[k]}</p>` : ''
+function checks(key, opts, val, multi = true) {
+  return `<div style="display:flex;flex-direction:column;gap:4px">${opts.map((o) => {
+    const on = multi ? val.includes(o) : val === o
+    return `<button class="Opt ${on ? 'is-on' : ''}" data-a="pick" data-k="${key}" data-v="${esc(o)}" data-m="${multi ? 1 : ''}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="${on}">${multi ? `<span class="Check">${on ? I('check', 'i i--xs') : ''}</span>` : '<span class="Radio"></span>'}${o}</button>`
+  }).join('')}</div>`
+}
+function vItemForm() {
+  const d = A.draft, infra = A.fid === 'infra'
+  const body = infra
+    ? `${d.isNew ? `<div class="Field ${A.errors.nome ? 'is-err' : ''}"><label class="Field__Top" for="d-nome">Nome da comunidade</label><input class="Input" id="d-nome" data-d="nome" value="${esc(d.nome)}" placeholder="Inserir nome da comunidade">${ERR('nome')}</div>` : ''}
+       <div class="Field ${A.errors.familias ? 'is-err' : ''}"><label class="Field__Top" for="d-familias">Número de famílias</label><input class="Input" id="d-familias" data-d="familias" inputmode="numeric" value="${esc(d.familias)}" placeholder="Inserir número de famílias">${ERR('familias')}</div>
+       <div class="Field"><span class="Field__Top">Energia</span>${checks('energia', ['Rede elétrica', 'Placa solar', 'Gerador', 'Não tem'], d.energia)}${ERR('energia')}</div>
+       <div class="Field"><span class="Field__Top">Água para produção e beneficiamento</span>${checks('agua', ['Poço', 'Rio', 'Chuva', 'Caixa comunitária', 'Não tem'], d.agua)}${ERR('agua')}</div>`
+    : `<div class="Field ${A.errors.qtd ? 'is-err' : ''}"><label class="Field__Top" for="d-qtd">Quantidade produzida no ano passado</label><input class="Input" id="d-qtd" data-d="qtd" inputmode="decimal" value="${esc(d.qtd)}" placeholder="Inserir a quantidade">${ERR('qtd')}</div>
+       <div class="Field ${A.errors.un ? 'is-err' : ''}"><label class="Field__Top" for="d-un">Unidade de medida</label><select class="Input" id="d-un" data-d="un"><option value="">Selecione a unidade de medida</option>${['Lata (18 kg)', 'Rasa (28 kg)', 'Quilo', 'Litro', 'Tonelada'].map((u) => `<option ${d.un === u ? 'selected' : ''}>${u}</option>`).join('')}</select>${ERR('un')}</div>
+       <div class="Field"><span class="Field__Top">Para quem vendeu a maior parte?</span>${checks('canal', ['Cooperativa', 'Atravessador', 'Feira da cidade', 'Não vendeu'], d.canal, false)}${ERR('canal')}</div>`
+  return `<div class="App"><div class="App__Body">
+    ${backBtn('list')}
+    ${steps(2, 1)}
+    <div class="Head"><h1>${d.isNew ? 'Nova comunidade' : esc(d.nome)}</h1><p>${infra ? 'Informe os dados de infraestrutura desta comunidade.' : 'Informe os dados de produção do produto no ano passado.'}</p></div>
+    ${body}
+    <div class="Foot"><button class="Btn Btn--primary" data-a="saveItem">Confirmar dados</button></div>
+  </div></div>`
+}
+function vObs() {
+  return `<div class="App"><div class="App__Body">
+    ${backBtn('list')}
+    ${steps(2, 2)}
+    <div class="Head"><h1>Observações</h1><p>Caso deseje fazer alguma sugestão ou crítica ao formulário, basta inserir no campo abaixo.</p></div>
+    <div class="Field"><label class="Field__Top" for="obs">Sugestão <em>Opcional</em></label><textarea class="Input" id="obs" data-o="obs" placeholder="Inserir sugestão">${esc(F().obs)}</textarea></div>
+    <div class="Foot"><button class="Btn Btn--primary" data-a="send">Enviar</button></div>
+  </div></div>`
+}
+function vDrawer() {
+  if (!A.menu) return ''
+  return `<div class="Drawer" data-a="closeMenu"><nav class="Drawer__Panel" aria-label="Menu">
+    <button class="Back" data-a="closeMenu" aria-label="Fechar menu" style="margin:0">${I('x')}</button>
+    <div class="Drawer__User"><span class="Av">${USER.initials}</span><span><b>${USER.name}</b><span>${USER.email}</span></span></div>
+    <div class="Drawer__Nav">
+      <button class="Drawer__Item is-on" data-a="home">${I('home', 'i i--sm')}Início</button>
+      <button class="Drawer__Item" data-a="toast" data-msg="O perfil está no Figma, mas fica fora deste protótipo">${I('user', 'i i--sm')}Perfil</button>
+      <button class="Drawer__Item" data-a="toast" data-msg="A tela Sobre está no Figma, mas fica fora deste protótipo">${I('doc', 'i i--sm')}Sobre</button>
+      <button class="Drawer__Item" data-a="notif">${I('history', 'i i--sm')}Histórico</button>
+    </div>
+    <button class="Drawer__Item Drawer__Out" data-a="logout">${I('out', 'i i--sm')}Sair da conta</button>
+  </nav></div>`
+}
+function layerApp() {
+  const L = A.layer; if (!L) return ''
+  if (L.type === 'del') return `<div class="Overlay"><div class="Modal" role="alertdialog" aria-modal="true">
+    <div class="Modal__Ill"><img src="assets/ill-excluir.svg" alt=""></div>
+    <h2>Deseja excluir ${FORMS[A.fid].del}?</h2>
+    <button class="Btn Btn--primary" data-a="closeLayer">Não quero excluir</button>
+    <button class="Btn Btn--ghost" data-a="del">Desejo excluir</button></div></div>`
+  if (L.type === 'ok') return `<div class="Overlay"><div class="Modal" role="dialog" aria-modal="true">
+    <div class="Modal__Ill"><img src="assets/ill-sucesso.svg" alt=""></div>
+    <h2>${L.title}</h2>
+    <button class="Btn Btn--primary" data-a="${L.next}">${L.btn}</button></div></div>`
+  if (L.type === 'sheet') return `<div class="Overlay" data-a="closeLayerBg"><div class="Sheet" role="dialog" aria-modal="true">
+    <div class="Sheet__Head"><h2>${L.title}</h2><button data-a="closeLayer" aria-label="Fechar">${I('x')}</button></div>
+    <p>${L.text}</p>
+    <div class="Opts">${L.opts.map(([o, hint]) => { const on = L.sel.includes(o); return `<button class="Opt ${on ? 'is-on' : ''}" data-a="sheetPick" data-v="${esc(o)}" role="checkbox" aria-checked="${on}"><span class="Check">${on ? I('check', 'i i--xs') : ''}</span><span>${esc(o)}${hint ? ` <small>(${hint})</small>` : ''}</span></button>` }).join('')}</div>
+    ${L.addPh ? `<div class="AddRow"><input class="Input" id="sheetNew" placeholder="${L.addPh}" aria-label="${L.addPh}"><button class="AddBtn" data-a="sheetAdd" aria-label="Adicionar">${I('plus', 'i i--sm')}</button></div>` : ''}
+    <button class="Btn Btn--primary" data-a="sheetOk" ${L.sel.length ? '' : 'disabled'}>Confirmar</button>
+  </div></div>`
+  return ''
+}
+function renderApp() {
+  const V = { splash: vSplash, login: vLogin, home: vHome, notif: vNotif, cover: vCover, list: vList, orgName: vOrgName, orgTemas: vOrgTemas, orgReview: vOrgReview, itemForm: vItemForm, obs: vObs }[A.screen]
+  const key = A.screen + (A.fid || '')
+  $('#root').innerHTML = V() + vDrawer()
+  $('#layer').innerHTML = layerApp()
+  if ($('#root').dataset.k !== key) { window.scrollTo(0, 0); $('#root').dataset.k = key }
+}
+function syncDraftInputs() {
+  if (A.draft) document.querySelectorAll('[data-d]').forEach((el) => { A.draft[el.dataset.d] = el.value })
+  const o = $('[data-o]'); if (o) F().obs = o.value
+}
+function appAction(a, el, ev) {
+  const d = el.dataset
+  switch (a) {
+    case 'toast': return toast(d.msg)
+    case 'pass': A.pass = !A.pass; return renderApp()
+    case 'login':
+      if (!/^\S+@\S+\.\S+$/.test(A.email) || A.senha.length < 6) { A.loginErr = true; return renderApp() }
+      A.loginErr = false; A.screen = 'home'; return renderApp()
+    case 'menu': A.menu = true; return renderApp()
+    case 'closeMenu': if (el.classList.contains('Drawer') && ev.target !== el) return; A.menu = false; return renderApp()
+    case 'logout': A.menu = false; A.screen = 'login'; return renderApp()
+    case 'notif': A.menu = false; A.notifSeen = true; A.screen = 'notif'; return renderApp()
+    case 'home':
+      syncDraftInputs(); A.menu = false
+      if (A.fid && A.forms[A.fid].status === 'iniciar' && A.screen !== 'cover') { A.forms[A.fid].status = 'continuar'; A.tab = 'continuar' }
+      A.screen = 'home'; A.fid = null; return renderApp()
+    case 'tab': A.tab = d.id; return renderApp()
+    case 'open': A.fid = d.id; A.screen = A.forms[d.id].status === 'iniciar' ? 'cover' : 'list'; return renderApp()
+    case 'start': A.screen = 'list'; return renderApp()
+    case 'list': syncDraftInputs(); A.errors = {}; A.screen = 'list'; return renderApp()
+    case 'item':
+      A.idx = +d.id; A.errors = {}; A.draft = clone(F().items[A.idx])
+      A.screen = A.fid === 'atores' ? 'orgReview' : 'itemForm'; return renderApp()
+    case 'edit':
+      A.idx = +d.id; A.errors = {}; A.draft = { ...clone(F().items[A.idx]), edit: true }
+      A.screen = A.fid === 'atores' ? 'orgName' : 'itemForm'; return renderApp()
+    case 'askDel': A.idx = +d.id; A.layer = { type: 'del' }; return renderApp()
+    case 'del': F().items.splice(A.idx, 1); A.layer = null; return renderApp()
+    case 'closeLayer': A.layer = null; return renderApp()
+    case 'closeLayerBg': if (ev.target !== el) return; A.layer = null; return renderApp()
+    case 'add':
+      A.idx = null; A.errors = {}
+      if (A.fid === 'atores') { A.draft = { nome: '', sigla: '', temas: {}, isNew: true }; A.screen = 'orgName'; return renderApp() }
+      if (A.fid === 'infra') { A.draft = { nome: '', familias: '', energia: [], agua: [], isNew: true }; A.screen = 'itemForm'; return renderApp() }
+      A.layer = { type: 'sheet', kind: 'prod', title: 'Selecione os produtos', text: 'Selecione os produtos que a família produziu ou comercializou no ano passado.', opts: PRODUTOS.filter((p) => !F().items.some((x) => x.nome === p)).map((p) => [p]), sel: [], addPh: 'Inserir outro produto' }
+      return renderApp()
+    case 'selectOthers': {
+      const pool = ['Fundação Amazônia Sustentável', 'ICMBio', 'Associação dos Moradores (AMORA)', 'Colônia de Pescadores Z-31', 'Cooperativa Mista Agroextrativista']
+      A.layer = { type: 'sheet', kind: 'orgs', title: 'Selecione as organizações', text: 'Selecione outras organizações que atuaram na UC no ano passado.', opts: pool.filter((p) => !F().items.some((x) => x.nome === p)).map((p) => [p]), sel: [] }
+      return renderApp()
+    }
+    case 'toName': A.screen = 'orgName'; return renderApp()
+    case 'toTemas': syncDraftInputs(); A.screen = 'orgTemas'; return renderApp()
+    case 'tema': {
+      const t = d.v, def = temaDef(t)
+      if (t in A.draft.temas) { delete A.draft.temas[t]; return renderApp() }
+      if (def && def.subs) { A.layer = { type: 'sheet', kind: 'subs', tema: t, title: 'Selecione os subtemas', text: `Selecione os subtemas do tema de <b>${esc(t.toLowerCase())}</b>`, opts: def.subs, sel: [], addPh: 'Inserir outro subtema' }; return renderApp() }
+      A.draft.temas[t] = []; return renderApp()
+    }
+    case 'addTema': { const v = $('#novoTema').value.trim(); if (!v) return; A.draft.temas[v] = []; return renderApp() }
+    case 'sheetPick': { const L = A.layer; L.sel = L.sel.includes(d.v) ? L.sel.filter((x) => x !== d.v) : [...L.sel, d.v]; return renderApp() }
+    case 'sheetAdd': { const v = $('#sheetNew').value.trim(); if (!v) return; A.layer.opts.push([v]); A.layer.sel.push(v); return renderApp() }
+    case 'sheetOk': {
+      const L = A.layer
+      if (L.kind === 'subs') A.draft.temas[L.tema] = [...L.sel]
+      if (L.kind === 'prod') L.sel.forEach((p) => F().items.push({ nome: p, qtd: '', un: '', canal: '', ok: false }))
+      if (L.kind === 'orgs') L.sel.forEach((p) => F().items.push({ nome: p, sigla: p.match(/\(([^)]+)\)/)?.[1] || p.split(' ').filter((w) => w.length > 2).map((w) => w[0]).join('').toUpperCase(), temas: { 'Gestão territorial dentro da UC': [] }, ok: false }))
+      A.layer = null; return renderApp()
+    }
+    case 'toReview': A.screen = 'orgReview'; return renderApp()
+    case 'saveOrg': {
+      const o = { nome: A.draft.nome.trim(), sigla: A.draft.sigla.trim(), temas: A.draft.temas, ok: true }
+      if (A.draft.isNew) { F().items.push(o); A.screen = 'list'; A.layer = { type: 'ok', title: 'Organização adicionada com sucesso!', btn: 'Concluir', next: 'closeLayer' }; return renderApp() }
+      F().items[A.idx] = o; A.screen = 'list'; return renderApp()
+    }
+    case 'pick': {
+      syncDraftInputs()
+      if (d.m) { const arr = A.draft[d.k]; A.draft[d.k] = arr.includes(d.v) ? arr.filter((x) => x !== d.v) : [...arr, d.v] } else A.draft[d.k] = d.v
+      delete A.errors[d.k]; return renderApp()
+    }
+    case 'saveItem': {
+      syncDraftInputs(); const x = A.draft, e = {}
+      if (A.fid === 'infra') {
+        if (x.isNew && !x.nome.trim()) e.nome = 'Informe o nome da comunidade.'
+        if (!String(x.familias).trim()) e.familias = 'Informe o número de famílias.'
+        else if (!/^\d+$/.test(String(x.familias).trim())) e.familias = 'Use apenas números.'
+        if (!x.energia.length) e.energia = 'Selecione ao menos uma opção.'
+        if (!x.agua.length) e.agua = 'Selecione ao menos uma opção.'
+      } else {
+        if (!String(x.qtd).trim()) e.qtd = 'Informe a quantidade produzida.'
+        else if (isNaN(Number(String(x.qtd).replace(',', '.')))) e.qtd = 'Use apenas números.'
+        if (!x.un) e.un = 'Selecione a unidade de medida.'
+        if (!x.canal) e.canal = 'Selecione uma opção.'
+      }
+      A.errors = e; if (Object.keys(e).length) return renderApp()
+      const item = { ...x, ok: true }; delete item.isNew; delete item.edit
+      if (x.isNew) F().items.push(item); else F().items[A.idx] = item
+      A.screen = 'list'; return renderApp()
+    }
+    case 'toObs': A.screen = 'obs'; return renderApp()
+    case 'send': syncDraftInputs(); F().status = 'enviado'; A.layer = { type: 'ok', title: 'Formulário enviado com sucesso!', btn: 'Ir para a página inicial', next: 'afterSend' }; return renderApp()
+    case 'afterSend': A.layer = null; A.tab = 'enviado'; A.screen = 'home'; A.fid = null; return renderApp()
+  }
+}
+
+/* ═════════════════════════════ PAINEL DE GESTÃO ═════════════════════════════ */
+const UCS = [
+  { nome: 'Monat', anim: ['Ativo', 'concluded'], mapa: ['Completo', 'concluded'], at: '03/05/2023 as 16h32', sit: ['Iniciada', 'submit'], open: true },
+  { nome: 'Parna', anim: ['Pendente', 'correction'], mapa: ['Completo', 'concluded'], at: '03/05/2023 as 16h32', sit: ['Iniciada', 'submit'], dot: true, open: true },
+  { nome: 'Rabio', anim: ['Rejeitado', 'error'], mapa: ['Completo', 'concluded'], at: '03/05/2023 as 16h32', sit: ['Desistência', 'error'] },
+  ...['APA do Tapajós', 'Arie Javari Buriti', 'Arie Projeto Dinâmica Biológica', 'Arie Seringal Nova Esperança', 'ESEC Alto Maués', 'FLONA do Jamari'].map((n) => ({ nome: n, anim: ['Sem animador', 'start'], mapa: ['Sem mapa', 'start'], at: '03/05/2023 as 16h32', sit: ['Não iniciada', 'start'] })),
+]
+const USERS = [
+  ['Jardel Ferrari', ['Colaborador'], ['Monat', 'Parna', 'Rabio'], 'NossaBio', 'jard@empresa.co'],
+  ['Roger Antonio Fonseca', ['Sem categoria'], [], 'ChicoMendes', 'rogeranto@empresa.co'],
+  ['Leonardo Garcia', ['Animador', 'Colaborador'], ['APA', 'Arie', 'Flona', 'Refau', 'RPPN'], 'NossaBio', 'leo@empresa.co'],
+  ['Vinicius Pereira', ['Colaborador'], ['APA', 'Arie'], 'SBS Amazônia', 'vinipe@empresa.co'],
+  ['André Silva', ['Animador', 'Colaborador'], ['Flona', 'Refau'], 'NossaBio', 'andres@empresa.co'],
+  ['Gabriela Camargo', ['Colaborador'], ['RPPN'], 'NossaBio', 'gabica@empresa.co'],
+  ['Ricardo Paiva', ['Colaborador'], ['APA', 'Arie', 'Flona', 'Refau', 'RPPN'], 'NossaBio', 'ricardop@empresa.co'],
+  ['Vivian Alencar', ['Colaborador'], ['APA', 'Arie', 'Flona'], 'NossaBio', 'vivian@empresa.co'],
+  ['Laiana Azevedo', ['Sem perfil'], ['APA'], 'NossaBio', 'laiani@empresa.co'],
+]
+const UC_USERS = [
+  ['Jardel Ferrari', 'Animador', ['Governança', 'Infraestrutura', 'Produção'], 'NossaBio', 'jard@empresa.co'],
+  ['Roger Antonio Fonseca', 'Colaborador', ['Governança', 'Infraestrutura', 'Produção'], 'ChicoMendes', 'rogeranto@empresa.co'],
+  ['Leonardo Garcia', 'Colaborador', ['Governança', 'Infraestrutura', 'Produção'], 'NossaBio', 'leo@empresa.co'],
+  ['Vinicius Pereira', 'Colaborador', ['Governança', 'Produção'], 'SBS Amazônia', 'vinipe@empresa.co'],
+  ['André Silva', 'Colaborador', ['Governança', 'Produção'], 'NossaBio', 'andres@empresa.co'],
+  ['Gabriela Camargo', 'Colaborador', ['Governança'], 'NossaBio', 'gabica@empresa.co'],
+  ['Laiana Azevedo', 'Colaborador', ['Produção'], 'NossaBio', 'laiani@empresa.co'],
+]
+const PST = { enviado: ['Enviado', 'submit'], aguardando: ['Aguardando validação', 'correction'], animador: ['Aprovado por animador', 'concluded'], aprovado: ['Aprovado', 'concluded'], correcao: ['Em correção', 'correction'] }
+const P = {
+  screen: 'login', view: 'ucs', uc: 'Monat', ucTab: 'mapa', fid: null, sel: 0, wide: false, drawer: false, q: '', layer: null, errors: {}, accClosed: false, general: '', ucDone: false,
+  forms: {
+    atores: { id: 'Rio Negro', st: 'enviado', items: ORGS().map((o, i) => ({ ...o, ok: false, notes: {} })) },
+    infra: { id: 'Barcelos', st: 'aguardando', dot: true, items: COMS().map((c, i) => ({ ...c, familias: c.familias || ['', '18', '24'][i], energia: c.energia.length ? c.energia : ['Gerador'], agua: c.agua.length ? c.agua : ['Rio'], ok: false, notes: {} })) },
+    producao: { id: 'Carauari', st: 'animador', items: PRODS().map((p, i) => ({ ...p, qtd: ['120', '320', '210'][i], un: i ? 'Lata (18 kg)' : 'Quilo', canal: ['Cooperativa', 'Cooperativa', 'Atravessador'][i], ok: false, notes: {} })) },
+  },
+}
+const tag = ([t, k]) => `<span class="Tag Tag--${k}">${t}</span>`
+const roleTag = (r) => tag([r, r === 'Animador' ? 'continue' : r === 'Colaborador' ? 'concluded' : 'start'])
+const hasNote = (x) => Object.values(x.notes || {}).some((v) => v.trim())
+
+function pLogin() {
+  return `<div class="LoginW"><div class="LoginW__Art" role="img" aria-label="SOMUC"></div>
+    <div class="LoginW__Form">
+      <img class="LoginW__Logo" src="assets/p-logo.svg" alt="SOMUC">
+      <p>Faça o login para acessar o painel de gestão do aplicativo SOMUC.</p>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="Field"><label class="Field__Top" for="pe">E-mail</label><input class="Input" id="pe" value="jorge@gmail.com" placeholder="Inserir e-mail"></div>
+        <div class="Field"><label class="Field__Top" for="ps">Senha</label><div class="Pass"><input class="Input" id="ps" type="password" value="ipam2023" placeholder="Inserir senha"><button data-a="ppass" aria-label="Mostrar senha"><img src="assets/eye.svg" width="24" height="24" alt=""></button></div></div>
+        ${P.errors.login ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.login}</p>` : ''}
+        <button style="align-self:flex-end;color:var(--paragraph)" data-a="toast" data-msg="A recuperação de senha está no Figma, mas fica fora deste protótipo">Esqueci minha senha</button>
+      </div>
+      <button class="Btn Btn--primary" data-a="plogin">Entrar na sua conta</button>
+      <button class="Link" style="text-align:center" data-a="toast" data-msg="O cadastro está no Figma, mas fica fora deste protótipo">Criar uma nova conta</button>
+    </div></div>`
+}
+function pShell(content) {
+  const nav = [['equipe', 'p-ic-equipe', 'Gestão de equipe'], ['ucs', 'p-ic-ucs', 'Unidades de Conservação']]
+  const cur = P.view === 'equipe' ? 'equipe' : 'ucs'
+  return `<div class="Panel ${P.wide ? 'is-wide' : ''} ${P.drawer ? 'is-drawer' : ''}">
+    <aside class="Side" aria-label="Menu">
+      <div class="Side__Top">
+        <img class="Side__Logo" src="assets/p-symbol.svg" alt="SOMUC">
+        <nav class="Side__Nav">${nav.map(([v, ic, l]) => `<button class="Side__Item ${cur === v ? 'is-on' : ''}" data-a="pview" data-id="${v}" title="${l}" aria-current="${cur === v}"><img src="assets/${ic}.svg" width="24" height="24" alt=""><span>${l}</span></button>`).join('')}</nav>
+      </div>
+      <div class="Side__Bottom"><hr><button class="Side__Item" data-a="plogout" title="Sair"><img src="assets/p-ic-sair.svg" width="24" height="24" alt=""><span>Sair</span></button></div>
+      <button class="Side__Expand" data-a="pwide" aria-label="${P.wide ? 'Recolher' : 'Expandir'} menu"><img src="assets/p-ic-expand.svg" width="16" height="16" alt=""></button>
+    </aside>
+    <div class="Scrim" data-a="pdrawer"></div>
+    <div class="Main">
+      <header class="PHead"><button class="PHead__Menu Dots" data-a="pdrawer" aria-label="Abrir menu">${I('menu')}</button><div class="PHead__User"><b>Jorge Alencar</b><span>jorge@gmail.com</span></div><span class="Av" style="width:44px;height:44px;font-size:16px">JF</span></header>
+      <main class="PMain">${content}</main>
+      <footer class="PFoot">Feito por <b>IPAM Amazônia</b></footer>
+    </div>
+  </div>`
+}
+const pager = `<div class="Pager"><span>Página <b>1</b> até a <b>10</b></span><div><button class="Dots" data-a="toast" data-msg="Só a primeira página tem dados neste protótipo" aria-label="Página anterior">${I('chev-l')}</button><button class="Dots" data-a="toast" data-msg="Só a primeira página tem dados neste protótipo" aria-label="Próxima página">${I('chev-r')}</button></div></div>`
+const ucSit = (u) => u.nome === 'Monat' && P.ucDone ? ['Finalizado', 'concluded'] : u.sit
+const ucRows = (rows) => rows.map((u) => `<tr class="${u.open ? 'is-link' : ''}" ${u.open ? `data-a="openUc" data-id="${esc(u.nome)}" tabindex="0"` : ''}><td>${u.dot ? '<span class="RedDot" aria-label="Pendência"></span>' : ''}${esc(u.nome)}</td><td>${tag(u.anim)}</td><td>${tag(u.mapa)}</td><td>${u.at}</td><td>${tag(ucSit(u))}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center">Nenhuma UC encontrada.</td></tr>'
+const filterUcs = () => UCS.filter((u) => !P.q || u.nome.toLowerCase().includes(P.q.toLowerCase()))
+function pUcs() {
+  return `<h1 class="H1">Unidades de Conservação</h1>
+  <div class="SearchRow"><label class="Search">${I('search')}<input data-q="ucs" value="${esc(P.q)}" placeholder="Pesquisar por UC" aria-label="Pesquisar por UC"></label><button class="Square" data-a="toast" data-msg="Os filtros estão no Figma, mas ficam fora deste protótipo" aria-label="Filtros">${I('filter')}</button></div>
+  <div class="Tbl"><table><thead><tr><th>Nome da UC</th><th>Animador</th><th>Mapa de colaboradores</th><th>Última atualização</th><th>Situação</th><th><button class="Square" style="display:inline-grid" data-a="toast" data-msg="A criação de UC está no Figma, mas fica fora deste protótipo" aria-label="Adicionar UC">${I('plus')}</button></th></tr></thead>
+  <tbody id="rows">${ucRows(filterUcs())}</tbody></table></div>${pager}`
+}
+function pUc() {
+  const u = UCS.find((x) => x.nome === P.uc)
+  const tabs = `<nav class="PTabs" role="tablist"><button class="PTab ${P.ucTab === 'mapa' ? 'is-on' : ''}" data-a="ucTab" data-id="mapa">Mapa de formulários</button><button class="PTab ${P.ucTab === 'usuarios' ? 'is-on' : ''}" data-a="ucTab" data-id="usuarios">Usuários</button></nav>`
+  const mapa = `<div class="Box"><div class="Box__Row"><p>Caso todos os dados de formulários da unidade de conservação estejam preenchidos corretamente, clique no botão a seguir.</p><button class="Btn Btn--primary" data-a="finalUc" ${P.ucDone ? 'disabled' : ''}>${P.ucDone ? 'UC finalizada' : 'Finalizar UC'}</button></div>${P.errors.uc ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.uc}</p>` : ''}</div>
+    ${ORDER.map((fid) => { const f = P.forms[fid]; return `<section class="FormSec"><h2>${FORMS[fid].panel}</h2>
+      <button class="FormCard" data-a="openForm" data-id="${fid}">${f.dot ? '<span class="RedDot" aria-label="Pendência"></span>' : ''}<span class="FormCard__Ic"><img src="assets/${FORMS[fid].ill}.svg" alt=""></span>
+        <span><small>Identificação</small><span>${f.id}</span></span><span><small>Colaborador</small><span>Jardel Ferrari</span></span><span><small>Organização</small><span>NossaBio</span></span><span><small>Status do formulário</small>${tag(PST[f.st])}</span></button></section>` }).join('')}
+    <div class="Field"><label class="Field__Top" for="gen">Apontamento para correção nos formulários</label><textarea class="Input" id="gen" placeholder="Inserir apontamento de correção">${esc(P.general)}</textarea>${P.errors.gen ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.gen}</p>` : ''}</div>
+    <button class="Btn Btn--primary" style="width:280px;max-width:100%;margin-top:-16px" data-a="genFix">Enviar para correção</button>`
+  const users = `<div class="Tbl"><table><thead><tr><th>Nome</th><th>Perfil</th><th>Formulários</th><th>Organização</th><th>Celular</th><th>Email</th><th><button class="Square" style="display:inline-grid" data-a="addUser" aria-label="Adicionar usuário">${I('plus')}</button></th></tr></thead><tbody>
+    ${UC_USERS.map(([n, r, fs, o, e]) => `<tr><td>${n}</td><td>${roleTag(r)}</td><td><div class="Tags Tags--col">${fs.map((x) => tag([x, 'form'])).join('')}</div></td><td>${o}</td><td>(92) 996325-4816</td><td>${e}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('')}</tbody></table></div>${pager}`
+  return `<nav class="Crumbs"><button data-a="pview" data-id="ucs">Unidades de Conservação</button>${I('chev-r', 'i i--sm')}<span>${esc(u.nome)}</span></nav>
+  <h1 class="H1">${esc(u.nome)}</h1>
+  <div class="Box"><h2>Dados da UC</h2><div class="Data"><div><small>Animador</small>${tag(u.anim)}</div><div><small>Mapa de colaboradores</small>${tag(u.mapa)}</div><div><small>Atualizações</small><span>${u.at}</span></div><div><small>Situação</small>${tag(ucSit(u))}</div></div></div>
+  ${tabs}${P.ucTab === 'mapa' ? mapa : users}`
+}
+function rOpt(label, on) { return `<div class="ROpt"><span class="Check ${on ? 'is-on' : ''}">${on ? I('check', 'i i--xs') : ''}</span><span style="flex:1">${esc(label)}</span></div>` }
+const note = (key, val) => `<div class="Field"><label class="Field__Top" for="n-${esc(key)}">Apontamento para correção</label><textarea class="Input" id="n-${esc(key)}" data-n="${esc(key)}" placeholder="Inserir apontamento de correção">${esc(val || '')}</textarea></div>`
+const RO = (label, val) => `<div class="Field"><span class="Field__Top">${label}</span><div class="Input">${esc(val)}</div></div>`
+function pReview() {
+  const fid = P.fid, f = P.forms[fid], it = f.items[P.sel], n = it.notes
+  let detail
+  if (fid === 'atores') {
+    detail = `<h2>Organização</h2>
+      <h3>Nome da organização</h3>${RO('Nome da organização', it.nome)}
+      <h3>Sigla da organização</h3>${RO('Sigla da organização', it.sigla)}
+      ${note('nome', n.nome)}
+      <div class="Acc ${P.accClosed ? 'is-closed' : ''}"><button class="Acc__Head" data-a="acc" aria-expanded="${!P.accClosed}"><h3>Temas da organização</h3>${I('chev-up')}</button><div class="Acc__Body">
+        ${Object.entries(it.temas).map(([t, subs]) => `<div class="Tema"><div class="Tema__Title">${rOpt(t, true)}</div>${subs.map((s) => rOpt(s, true)).join('')}${note('t-' + t, n['t-' + t])}</div>`).join('')}
+      </div></div>`
+  } else if (fid === 'infra') {
+    detail = `<h2>Comunidade</h2><h3>${esc(it.nome)}</h3>
+      ${RO('Número de famílias', it.familias)}
+      <h3>Energia</h3><div>${['Rede elétrica', 'Placa solar', 'Gerador', 'Não tem'].map((o) => rOpt(o, it.energia.includes(o))).join('')}</div>
+      <h3>Água para produção e beneficiamento</h3><div>${['Poço', 'Rio', 'Chuva', 'Caixa comunitária', 'Não tem'].map((o) => rOpt(o, it.agua.includes(o))).join('')}</div>
+      ${note('item', n.item)}`
+  } else {
+    detail = `<h2>Produto</h2><h3>${esc(it.nome)}</h3>
+      ${RO('Quantidade produzida no ano passado', it.qtd)}${RO('Unidade de medida', it.un)}${RO('Para quem vendeu a maior parte?', it.canal)}
+      ${note('item', n.item)}`
+  }
+  const locked = ['aprovado', 'correcao'].includes(f.st)
+  return `<nav class="Crumbs"><button data-a="pview" data-id="ucs">UCs</button>${I('chev-r', 'i i--sm')}<button data-a="openUc" data-id="${esc(P.uc)}">${esc(P.uc)}</button>${I('chev-r', 'i i--sm')}<span>${FORMS[fid].panel}</span></nav>
+  <h1 class="H1">${FORMS[fid].panel}</h1>
+  <div class="HeadCard"><span class="Av">JF</span><span><small>Identificação</small><span>${f.id}</span></span><span><small>Colaborador</small><span>Jardel Ferrari</span></span><span><small>Organização</small><span>NossaBio</span></span><span><small>Status do formulário</small>${tag(PST[f.st])}</span></div>
+  <div class="Review">
+    <div class="RList">${f.items.map((x, i) => `<button class="RItem ${i === P.sel ? 'is-on' : ''} ${x.ok && i !== P.sel ? 'is-done' : ''}" data-a="rsel" data-id="${i}">${hasNote(x) ? '<span class="RedDot" aria-label="Com apontamento"></span>' : ''}${x.ok ? I('check-circle', 'i i--sm') : ''}${esc(x.nome)}</button>`).join('')}</div>
+    <div class="RPanel">${detail}
+      ${locked ? '' : `<button class="Btn Btn--outline" data-a="rok" ${it.ok ? 'disabled' : ''}>${it.ok ? 'Conferido' : 'Marcar como conferido'}</button>`}
+    </div>
+  </div>
+  ${P.errors.review ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.review}</p>` : ''}
+  ${locked ? `<p style="color:var(--span)">${f.st === 'aprovado' ? 'Este formulário foi aprovado.' : 'Este formulário voltou para o colaborador corrigir.'}</p>` : `<div class="Actions2"><button class="Btn Btn--primary" data-a="askFinal">Finalizar</button><button class="Btn Btn--outline" data-a="askFix">Pedir correção</button></div>`}`
+}
+const userRows = (rows) => rows.map(([n, rs, ucs, o, e]) => `<tr><td>${esc(n)}</td><td><div class="Tags Tags--col">${rs.map(roleTag).join('')}</div></td><td><div class="Tags">${ucs.length ? ucs.map((x) => tag([x, 'form'])).join('') : tag(['Sem vínculo', 'start'])}</div></td><td>${esc(o)}</td><td>(92) 996325-4816</td><td>${esc(e)}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center">Nenhum usuário encontrado.</td></tr>'
+const filterUsers = () => USERS.filter((u) => !P.q || u[0].toLowerCase().includes(P.q.toLowerCase()))
+function pEquipe() {
+  return `<h1 class="H1">Gestão de equipe</h1>
+  <div class="SearchRow"><label class="Search">${I('search')}<input data-q="equipe" value="${esc(P.q)}" placeholder="Pesquisar por usuário" aria-label="Pesquisar por usuário"></label><button class="Square" data-a="toast" data-msg="Os filtros estão no Figma, mas ficam fora deste protótipo" aria-label="Filtros">${I('filter')}</button></div>
+  <div class="Box Box--line"><div class="Box__Row"><p>Caso tenha interesse em adicionar um novo usuário, clique no botão a seguir.</p><button class="Btn Btn--primary" data-a="addUser">Adicionar usuário</button></div></div>
+  <div class="Tbl"><table><thead><tr><th>Nome</th><th>Perfil</th><th>UCs</th><th>Organização</th><th>Celular</th><th>Email</th><th><button class="Square" style="display:inline-grid" data-a="addUser" aria-label="Adicionar usuário">${I('plus')}</button></th></tr></thead><tbody id="rows">${userRows(filterUsers())}</tbody></table></div>${pager}`
+}
+function layerPanel() {
+  const L = P.layer; if (!L) return ''
+  if (L.type === 'confirm') return `<div class="Overlay"><div class="Modal" role="alertdialog" aria-modal="true" style="width:min(416px,100%)">
+    <div class="Modal__Ill"><img src="assets/ill-excluir.svg" alt=""></div><h2>${L.title}</h2><p>${L.text}</p>
+    <button class="Btn Btn--primary" data-a="${L.ok}">${L.okLabel}</button><button class="Btn Btn--ghost" data-a="pclose">Voltar</button></div></div>`
+  if (L.type === 'ok') return `<div class="Overlay"><div class="Modal" role="dialog" aria-modal="true" style="width:min(416px,100%)">
+    <div class="Modal__Ill"><img src="assets/ill-sucesso.svg" alt=""></div><h2>${L.title}</h2>${L.text ? `<p>${L.text}</p>` : ''}
+    <button class="Btn Btn--primary" data-a="${L.next || 'pclose'}">${L.btn || 'Concluir'}</button></div></div>`
+  if (L.type === 'user') return `<div class="Overlay" data-a="pcloseBg"><div class="PModal" role="dialog" aria-modal="true" aria-labelledby="ut">
+    <h2 id="ut">Adicionar usuário</h2>
+    <div class="Field ${P.errors.un ? 'is-err' : ''}"><label class="Field__Top" for="u-n">Nome</label><input class="Input" id="u-n" value="${esc(L.n || '')}" placeholder="Inserir nome">${P.errors.un ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.un}</p>` : ''}</div>
+    <div class="Field ${P.errors.ue ? 'is-err' : ''}"><label class="Field__Top" for="u-e">E-mail</label><input class="Input" id="u-e" value="${esc(L.e || '')}" placeholder="Inserir e-mail">${P.errors.ue ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.ue}</p>` : ''}</div>
+    <div class="Field"><label class="Field__Top" for="u-p">Perfil</label><select class="Input" id="u-p"><option>Colaborador</option><option ${L.p === 'Animador' ? 'selected' : ''}>Animador</option></select></div>
+    <div class="Field"><label class="Field__Top" for="u-o">Organização</label><input class="Input" id="u-o" value="${esc(L.o || '')}" placeholder="Inserir organização"></div>
+    <div class="Actions2" style="gap:12px"><button class="Btn Btn--outline" data-a="pclose">Cancelar</button><button class="Btn Btn--primary" data-a="saveUser">Adicionar</button></div>
+  </div></div>`
+  return ''
+}
+function renderPanel() {
+  const key = P.screen + P.view + (P.fid || '') + (P.uc || '')
+  if (P.screen === 'login') { $('#root').innerHTML = pLogin(); $('#layer').innerHTML = '' }
+  else { $('#root').innerHTML = pShell({ ucs: pUcs, uc: pUc, review: pReview, equipe: pEquipe }[P.view]()); $('#layer').innerHTML = layerPanel() }
+  if ($('#root').dataset.k !== key) { window.scrollTo(0, 0); $('#root').dataset.k = key }
+}
+function syncNotes() {
+  if (P.view === 'uc') { const g = $('#gen'); if (g) P.general = g.value }
+  if (P.view !== 'review') return
+  const it = P.forms[P.fid].items[P.sel]
+  document.querySelectorAll('[data-n]').forEach((el) => { it.notes[el.dataset.n] = el.value })
+}
+function panelAction(a, el, ev) {
+  const d = el.dataset
+  switch (a) {
+    case 'toast': return toast(d.msg)
+    case 'ppass': { const s = $('#ps'); s.type = s.type === 'password' ? 'text' : 'password'; return }
+    case 'plogin': { const e = $('#pe').value, s = $('#ps').value; if (!/^\S+@\S+\.\S+$/.test(e) || s.length < 6) { P.errors = { login: 'Seu e-mail ou/e senha não foi digitado corretamente.' }; return renderPanel() } P.errors = {}; P.screen = 'app'; return renderPanel() }
+    case 'plogout': P.screen = 'login'; P.drawer = false; return renderPanel()
+    case 'pwide': P.wide = !P.wide; return renderPanel()
+    case 'pdrawer': P.drawer = !P.drawer; return renderPanel()
+    case 'pview': syncNotes(); P.drawer = false; P.view = d.id; P.q = ''; P.errors = {}; return renderPanel()
+    case 'openUc': syncNotes(); P.uc = d.id; P.view = 'uc'; P.ucTab = 'mapa'; P.errors = {}; return renderPanel()
+    case 'ucTab': syncNotes(); P.ucTab = d.id; return renderPanel()
+    case 'openForm': syncNotes(); P.fid = d.id; P.sel = 0; P.view = 'review'; P.errors = {}; P.accClosed = false; P.forms[d.id].dot = false; return renderPanel()
+    case 'rsel': syncNotes(); P.sel = +d.id; return renderPanel()
+    case 'acc': syncNotes(); P.accClosed = !P.accClosed; return renderPanel()
+    case 'rok': { syncNotes(); const f = P.forms[P.fid]; f.items[P.sel].ok = true; P.errors = {}; const nx = f.items.findIndex((x) => !x.ok); if (nx >= 0) P.sel = nx; return renderPanel() }
+    case 'askFinal': {
+      syncNotes(); const f = P.forms[P.fid], left = f.items.filter((x) => !x.ok).length
+      if (left) { P.errors = { review: `Confira todos os itens antes de finalizar (${left} ${left > 1 ? 'itens' : 'item'} sem conferência).` }; return renderPanel() }
+      P.layer = { type: 'confirm', title: 'Deseja finalizar este formulário?', text: 'Ele será aprovado e não poderá mais ser alterado pelo colaborador.', ok: 'final', okLabel: 'Finalizar formulário' }; return renderPanel()
+    }
+    case 'final': P.forms[P.fid].st = 'aprovado'; P.layer = { type: 'ok', title: 'Formulário finalizado com sucesso!', btn: 'Voltar para a UC', next: 'backUc' }; return renderPanel()
+    case 'askFix': {
+      syncNotes()
+      if (!P.forms[P.fid].items.some(hasNote)) { P.errors = { review: 'Escreva ao menos um apontamento para correção antes de pedir a correção.' }; return renderPanel() }
+      P.layer = { type: 'confirm', title: 'Deseja pedir a correção?', text: 'O formulário volta para Jardel Ferrari na aba “Correção” do app, com os seus apontamentos.', ok: 'fix', okLabel: 'Pedir correção' }; return renderPanel()
+    }
+    case 'fix': P.forms[P.fid].st = 'correcao'; P.layer = { type: 'ok', title: 'Correção solicitada!', btn: 'Voltar para a UC', next: 'backUc' }; return renderPanel()
+    case 'backUc': P.layer = null; P.view = 'uc'; P.errors = {}; return renderPanel()
+    case 'finalUc':
+      syncNotes()
+      if (!ORDER.every((f) => P.forms[f].st === 'aprovado')) { P.errors = { uc: 'Para finalizar a UC, todos os formulários precisam estar aprovados.' }; return renderPanel() }
+      P.errors = {}; P.ucDone = true; P.layer = { type: 'ok', title: 'UC finalizada com sucesso!' }; return renderPanel()
+    case 'genFix': {
+      syncNotes()
+      if (!P.general.trim()) { P.errors = { gen: 'Escreva o apontamento antes de enviar.' }; return renderPanel() }
+      const sent = ORDER.filter((f) => P.forms[f].st !== 'aprovado')
+      P.errors = {}; sent.forEach((f) => { P.forms[f].st = 'correcao' }); P.general = ''
+      P.layer = { type: 'ok', title: 'Apontamento enviado!', text: sent.length ? 'Os formulários ainda não aprovados voltaram para correção.' : '' }; return renderPanel()
+    }
+    case 'addUser': syncNotes(); P.errors = {}; P.layer = { type: 'user' }; return renderPanel()
+    case 'saveUser': {
+      const L = P.layer; L.n = $('#u-n').value.trim(); L.e = $('#u-e').value.trim(); L.p = $('#u-p').value; L.o = $('#u-o').value.trim()
+      const e = {}; if (!L.n) e.un = 'Informe o nome.'; if (!/^\S+@\S+\.\S+$/.test(L.e)) e.ue = 'Informe um e-mail válido.'
+      P.errors = e; if (Object.keys(e).length) { $('#layer').innerHTML = layerPanel(); return }
+      USERS.unshift([L.n, [L.p], [], L.o || 'Sem organização', L.e])
+      P.layer = { type: 'ok', title: 'Usuário adicionado!', text: `${L.n} já aparece na gestão de equipe.` }; P.view = 'equipe'; P.q = ''; return renderPanel()
+    }
+    case 'pclose': P.layer = null; P.errors = {}; return renderPanel()
+    case 'pcloseBg': if (ev.target !== el) return; P.layer = null; P.errors = {}; return renderPanel()
+  }
+}
+
+/* ─── Eventos ─── */
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-a]'); if (!el) return
+  if (el.disabled) return
+  if (PERFIL === 'cientista') panelAction(el.dataset.a, el, ev); else appAction(el.dataset.a, el, ev)
+})
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.matches('tr[data-a]')) panelAction(ev.target.dataset.a, ev.target, ev)
+  if (ev.key === 'Escape') {
+    if (PERFIL === 'cientista') { if (P.layer || P.drawer) { P.layer = null; P.drawer = false; renderPanel() } }
+    else if (A.layer || A.menu) { A.layer = null; A.menu = false; renderApp() }
+  }
+})
+document.addEventListener('input', (ev) => {
+  const t = ev.target
+  if (PERFIL === 'cientista') {
+    if (t.dataset.q) { P.q = t.value; $('#rows').innerHTML = t.dataset.q === 'ucs' ? ucRows(filterUcs()) : userRows(filterUsers()) }
+    return
+  }
+  if (t.dataset.f) { A[t.dataset.f] = t.value; const b = $('#loginBtn'); if (b) b.disabled = !(A.email.trim() && A.senha.trim()) }
+  if (t.dataset.d && A.draft) {
+    A.draft[t.dataset.d] = t.value
+    if (A.screen === 'orgName') $('#nextBtn').disabled = !(A.draft.nome.trim() && A.draft.sigla.trim())
+    if (A.errors[t.dataset.d]) { delete A.errors[t.dataset.d]; const f = t.closest('.Field'); f.classList.remove('is-err'); f.querySelector('.Err')?.remove() }
+  }
+  if (t.dataset.o) F().obs = t.value
+})
+document.addEventListener('change', (ev) => { if (PERFIL !== 'cientista' && ev.target.dataset.d && A.draft) A.draft[ev.target.dataset.d] = ev.target.value })
+
+if (PERFIL === 'cientista') renderPanel()
+else { renderApp(); setTimeout(() => { if (A.screen === 'splash') { A.screen = 'login'; renderApp() } }, 1400) }
+</script>
+</body>
+</html>
