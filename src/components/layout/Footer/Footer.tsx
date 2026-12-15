@@ -46,10 +46,10 @@ export const Footer: FC = () => {
         <div className={styles.Footer__Top}>
 
           <div className={styles.Footer__Brand}>
-            <Link href="/" aria-label="Ir para o início — Toni Fogue">
+            <Link href="/" aria-label="Ir para o início — Toni Foguel">
               <Image
                 src="/brand/LogoLight.svg"
-                alt="Toni Fogue"
+                alt="Toni Foguel"
                 width={90}
                 height={55}
               />
@@ -84,7 +84,7 @@ export const Footer: FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.Footer__SocialLink}
-              aria-label="Perfil de Toni Fogue no LinkedIn"
+              aria-label="Perfil de Toni Foguel no LinkedIn"
               data-analytics="footer_linkedin_click"
             >
               LinkedIn
@@ -92,7 +92,7 @@ export const Footer: FC = () => {
             <Link
               href="mailto:tonifoguel@gmail.com"
               className={styles.Footer__SocialLink}
-              aria-label="Enviar e-mail para Toni Fogue"
+              aria-label="Enviar e-mail para Toni Foguel"
               data-analytics="footer_contact_click"
             >
               Email
@@ -102,7 +102,7 @@ export const Footer: FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.Footer__SocialLink}
-              aria-label="Conversar com Toni Fogue no WhatsApp"
+              aria-label="Conversar com Toni Foguel no WhatsApp"
               data-analytics="footer_whatsapp_click"
             >
               WhatsApp
@@ -112,7 +112,7 @@ export const Footer: FC = () => {
 
         <div className={styles.Footer__Bottom}>
           <p className={styles.Footer__Credits}>
-            © {currentYear} Toni Fogue — Design e desenvolvimento próprio
+            © {currentYear} Toni Foguel — Design e desenvolvimento próprio
           </p>
           <p className={styles.Footer__Credits}>
             <Link href="/privacidade" className={styles.Footer__PrivacyLink}>

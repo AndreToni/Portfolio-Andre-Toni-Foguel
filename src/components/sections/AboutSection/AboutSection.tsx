@@ -24,7 +24,7 @@ export const AboutSection: FC = () => {
       className={styles.AboutSection}
       data-header-theme="dark"
       id="sobre"
-      aria-label="Sobre Toni Fogue"
+      aria-label="Sobre Toni Foguel"
     >
       <div className={styles.AboutSection__Inner}>
 

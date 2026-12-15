@@ -66,11 +66,11 @@ export const Header: FC = () => {
         <Link
           href="/"
           className={styles.Header__Logo}
-          aria-label="Ir para o início — Toni Fogue"
+          aria-label="Ir para o início — Toni Foguel"
         >
           <Image
             src={logoSrc}
-            alt="Toni Fogue"
+            alt="Toni Foguel"
             width={90}
             height={55}
             priority
