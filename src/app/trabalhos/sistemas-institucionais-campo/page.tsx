@@ -191,8 +191,8 @@ export default function IpamCasePage() {
         }
       >
         <RichP>
-          O contrato previa só o app de coleta. O discovery mostrou que, sem um lugar para
-          acompanhar os dados, o problema dos cientistas continuaria sem resposta.
+          O painel não estava no contrato original. Para que ele existisse, o projeto precisou
+          crescer junto com o problema.
         </RichP>
       </CaseRichSection>
 
@@ -205,18 +205,14 @@ export default function IpamCasePage() {
           <RichBanner
             icon={<Lightbulb size={20} />}
             label="O que funcionou"
-            title="Negociar quando o escopo cresce"
-            text="A capacidade de negociar a expansão do contrato quando o escopo do projeto aumentou."
+            title="Desenhar o fluxo inteiro"
+            text="Mapear do campo à análise, e não só a coleta, foi o que revelou o painel que faltava."
           />
         }
       >
         <RichP>
           O briefing pedia um app de coleta, mas a dor real estava em quem analisava os dados.
           Olhar o fluxo inteiro, do campo à análise, mostrou o que faltava no escopo.
-        </RichP>
-        <RichP>
-          Defender essa mudança foi tão importante quanto desenhá-la: o painel só existiu porque
-          o contrato cresceu junto com o problema.
         </RichP>
       </CaseRichSection>
 
