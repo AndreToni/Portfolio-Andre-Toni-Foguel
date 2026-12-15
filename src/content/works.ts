@@ -32,8 +32,8 @@ export const WORKS: Work[] = [
       label: 'Case em destaque',
       metrics: [
         // Mesmos números e títulos dos cards de Resultado do case
-        { value: '4–6h → 1–2h', label: 'primeira versão em tela' },
-        { value: '~4h → <1h', label: 'por ajuste' },
+        { value: '6h → 1h', label: 'primeira versão em tela' },
+        { value: '4h → 1h', label: 'por ajuste' },
         { value: '−90%', label: 'dúvidas de alinhamento' },
       ],
     },

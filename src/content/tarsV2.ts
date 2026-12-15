@@ -64,7 +64,7 @@ export const TARS_V2_FINDINGS = [
 ]
 
 export const TARS_V2_METRICS = [
-  { value: '−75%', title: 'tempo por alteração', text: 'De ~4h de ajuste em alta fidelidade para menos de 1h nos wireframes com apoio de IA.' },
+  { value: '−75%', title: 'tempo por alteração', text: 'De 4h de ajuste em alta fidelidade para 1h nos wireframes com apoio de IA.' },
   { value: '−67%', title: 'rodadas de validação', text: 'De 5 a 6 rodadas de aprovação em alta fidelidade para cerca de 2, com as regras de negócio discutidas antes.' },
   { value: '−90%', title: 'dúvidas de alinhamento', text: 'Entre histórias e especificações visuais, no desenvolvimento e na homologação.' },
   { value: '~1 sem.', title: 'de início antecipado', text: 'A Engenharia começava pelo wireframe aprovado, sem esperar toda a alta fidelidade.' },
