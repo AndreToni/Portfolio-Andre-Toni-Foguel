@@ -9,6 +9,8 @@ import { CaseExplore } from '@/components/sections/case/CaseExplore/CaseExplore'
 import { CaseSectionImage } from '@/components/sections/case/CaseSectionImage/CaseSectionImage'
 import { CaseNav } from '@/components/ui/CaseNav/CaseNav'
 import { BannerSection } from '@/components/sections/BannerSection/BannerSection'
+import { CaseRichSection, RichP } from '@/components/sections/case/CaseRichSection/CaseRichSection'
+import { BalqPrototype } from '@/components/sections/case/balq/BalqPrototype'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -86,6 +88,23 @@ export default async function CasePage({ params }: PageProps) {
           )}
         </div>
       ))}
+
+      {/* Protótipo navegável — por enquanto só no case da Balq */}
+      {slug === 'automacao-patio' && (
+        <CaseRichSection
+          id="prototipo"
+          index={SECTION_ORDER.length}
+          title="Protótipo"
+          heading="Várias OPs na mesma máquina, na prática"
+          wide={<BalqPrototype />}
+        >
+          <RichP>
+            As telas de múltiplos SKUs, reconstruídas a partir do Figma. Na visão do gestor, cada
+            máquina mostra as OPs em paralelo; na do operador, dá para iniciar, pausar, apontar e
+            finalizar várias OPs de uma vez.
+          </RichP>
+        </CaseRichSection>
+      )}
 
       {/* ③ Números do projeto — fundo var(--color-section-red) */}
       <CaseNumbers numbers={data.numbers} company={data.company} />

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Balq — Múltiplas OPs por máquina (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ─── Tokens (variáveis do Figma: [BALQ] Web) ─── */
+:root {
+  --brand: #ea580c;
+  --brand-dark: #c2410c;
+  --brand-soft: #fff4ed;
+  --text-900: #101828;
+  --text-700: #344054;
+  --text-600: #475467;
+  --text-500: #667085;
+  --text-400: #98a2b3;
+  --border: #eaecf0;
+  --border-strong: #d0d5dd;
+  --bg: #ffffff;
+  --bg-page: #fcfcfd;
+  --bg-subtle: #f9fafb;
+  --bg-muted: #f2f4f7;
+  --success: #17b26a;
+  --warning: #f79009;
+  --error: #f04438;
+  --error-strong: #d92d20;
+  --blue: #2970ff;
+  --gray-head: #98a2b3;
+  --yellow-head: #fdb022;
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow-lg: 0 12px 16px -4px rgba(16, 24, 40, .08), 0 4px 6px -2px rgba(16, 24, 40, .03);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-700);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, select { font: inherit; color: inherit; }
+svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+svg.i--sm { width: 16px; height: 16px; }
+svg.i--xs { width: 12px; height: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ─── Shell ─── */
+.App { display: flex; min-height: 100vh; }
+.Side {
+  position: sticky; top: 0; height: 100vh; width: 80px; flex: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 0 24px;
+}
+.Side__Btn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 8px; color: var(--text-500); }
+.Side__Btn:hover { background: var(--bg-subtle); }
+.Side__Btn.is-active { background: var(--bg-subtle); color: var(--text-700); }
+.Side__Search { margin-bottom: 16px; background: var(--bg-muted); }
+.Side__Spacer { flex: 1; }
+.Avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fde7d8; color: var(--brand-dark); font-weight: 600; font-size: 14px; border: 1px solid rgba(0,0,0,.08); }
+.Top { display: none; }
+
+.Main {
+  flex: 1; min-width: 0; margin-top: 32px;
+  background: var(--bg-page); border: 1px solid var(--border); border-right: 0; border-bottom: 0;
+  border-top-left-radius: 40px; padding: 40px 32px 48px;
+}
+
+/* ─── Cabeçalho da página ─── */
+.Crumbs { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-weight: 600; color: var(--text-700); }
+.Crumbs a { color: var(--brand-dark); text-decoration: none; cursor: pointer; display: inline-flex; }
+.Crumbs a:hover { text-decoration: underline; }
+.Crumbs .sep { color: var(--border-strong); }
+.Crumbs .cur { padding: 4px 8px; border-radius: 6px; background: var(--bg-subtle); }
+.PageTitle { font-size: 30px; line-height: 38px; font-weight: 600; color: var(--text-900); }
+.PageSub { margin-top: 4px; font-size: 16px; line-height: 24px; color: var(--text-600); }
+.PageHead { padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+
+/* ─── Botões ─── */
+.Btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 16px; border-radius: 8px; font-weight: 600; font-size: 16px;
+  border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-700); box-shadow: var(--shadow-xs);
+}
+.Btn:hover { background: var(--bg-subtle); }
+.Btn--sm { height: 40px; font-size: 14px; padding: 0 14px; }
+.Btn--primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.Btn--primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+.Btn--danger { background: var(--error-strong); border-color: var(--error-strong); color: #fff; }
+.Btn--danger:hover { background: #b42318; }
+.Btn--ghost-brand { border-color: #fdba8c; color: var(--brand-dark); }
+.Btn:disabled { opacity: .45; cursor: not-allowed; }
+.Btn--block { width: 100%; }
+
+/* ─── Toolbar da Produção ─── */
+.Toolbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 24px; position: relative; }
+.Drop { position: relative; }
+.Drop__Menu {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; width: 236px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-lg); padding: 6px 0;
+}
+.Drop__Menu--end { left: auto; right: 0; }
+.Drop__Item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 16px; font-size: 14px; color: var(--text-700); text-align: left; }
+.Drop__Item:hover { background: var(--bg-subtle); }
+.Check {
+  width: 16px; height: 16px; flex: none; border-radius: 4px; border: 1px solid var(--border-strong); background: #fff;
+  display: grid; place-items: center;
+}
+.Check svg { display: none; width: 12px; height: 12px; stroke: #fff; stroke-width: 2.4; fill: none; }
+.is-on > .Check, .Check.is-on { background: var(--brand); border-color: var(--brand); }
+.is-on > .Check svg, .Check.is-on svg { display: block; }
+.Radio { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1px solid var(--border-strong); background: #fff; }
+.is-on > .Radio { border: 5px solid var(--brand); }
+
+/* ─── Grid de máquinas ─── */
+.Machines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.Mach { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-xs); overflow: hidden; }
+.Mach__Head {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 14px 16px; text-align: left;
+  font-size: 16px; font-weight: 600; color: #fff;
+}
+.Mach__Head:hover .Mach__Go { opacity: 1; }
+.Mach__Go { margin-left: auto; opacity: .75; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; }
+.Mach--ativa .Mach__Head { background: var(--success); }
+.Mach--parada .Mach__Head { background: var(--error); }
+.Mach--desconhecido .Mach__Head { background: var(--gray-head); }
+.Mach--alerta .Mach__Head { background: var(--yellow-head); }
+.Alarm { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 99px; background: #fff; color: var(--error); font-size: 12px; font-weight: 600; }
+.Mach__Body { padding: 12px 16px 8px; }
+.Pill {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 1px 8px;
+  border: 1px solid var(--border-strong); border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-700); white-space: nowrap;
+}
+.Pill span { overflow: hidden; text-overflow: ellipsis; }
+.Pill--block { display: flex; }
+.Dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: currentColor; }
+.Dot--ativa { color: var(--success); } .Dot--parada { color: var(--error); } .Dot--desconhecido { color: var(--blue); } .Dot--alerta { color: var(--warning); }
+.Timeline { display: flex; gap: 2px; height: 6px; margin: 8px 0 12px; }
+.Timeline i { border-radius: 4px; }
+.t-warn { background: var(--warning); } .t-ok { background: var(--success); } .t-stop { background: var(--error); }
+
+/* Cartão de OP (dentro da máquina e na página da máquina) */
+.Op { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.Op__Head { padding: 14px 16px 12px; background: var(--bg-subtle); }
+.Op__No { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--text-900); }
+.Op__Sku { margin-top: 4px; font-size: 12px; color: var(--text-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Op__Body { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+.Field__Label { font-weight: 500; color: var(--text-700); }
+.Field__Value { font-size: 16px; line-height: 24px; color: var(--text-500); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.Chip { padding: 0 6px; border: 1px solid var(--border-strong); border-radius: 6px; font-size: 14px; color: var(--text-700); }
+.Mold { color: var(--text-500); text-decoration: underline; text-underline-offset: 3px; }
+.Bar { height: 8px; border-radius: 8px; background: var(--border); margin: 6px 0 4px; overflow: hidden; }
+.Bar i { display: block; height: 100%; border-radius: 8px; background: var(--blue); transition: width .4s; }
+.Bar__Text { font-size: 12px; color: var(--text-700); }
+.Gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 4px; padding-top: 4px; }
+.Gauge { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--text-700); }
+.Gauge svg { width: 56px; height: 32px; }
+.Gauge b { margin-top: -18px; font-size: 13px; font-weight: 600; color: var(--text-900); }
+.Gauge span { margin-top: 2px; }
+.Mach__Nav { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 12px; }
+.Mach__Arrow { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--brand); }
+.Mach__Arrow:hover:not(:disabled) { background: var(--brand-soft); }
+.Mach__Arrow:disabled { color: var(--border-strong); cursor: default; }
+.Mach__Dots { display: flex; align-items: center; gap: 6px; }
+.Mach__Dots i { width: 20px; height: 4px; border-radius: 4px; background: var(--border); transition: width .2s, background .2s; }
+.Mach__Dots i.is-on { width: 40px; background: var(--brand); }
+.Mach__Count { font-size: 12px; color: var(--text-500); margin-left: 8px; }
+.Empty { padding: 48px 16px; text-align: center; color: var(--text-500); grid-column: 1 / -1; }
+
+/* ─── Página da máquina ─── */
+.Summary { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 32px; }
+.Summary__Upd { font-size: 12px; color: var(--text-600); margin-bottom: 16px; }
+.Summary__Row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-weight: 500; color: var(--text-700); }
+.Summary .Timeline { height: 6px; margin: 0 0 6px; }
+.Summary__Dates { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-600); }
+.Tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.Tab { padding: 0 4px 12px; font-size: 16px; font-weight: 600; color: var(--text-500); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.Tab.is-active { color: var(--brand-dark); border-color: var(--brand-dark); }
+.Segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.Seg {
+  display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 16px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg); box-shadow: var(--shadow-xs);
+  font-size: 16px; font-weight: 500; color: var(--text-700);
+}
+.Seg.is-active { border-color: var(--brand); color: var(--text-900); }
+.Seg__Icon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.Seg__Icon svg { width: 14px; height: 14px; }
+.Badge { padding: 0 6px; border-radius: 4px; background: var(--bg-muted); font-size: 12px; color: var(--text-700); }
+.Hint { font-size: 16px; line-height: 24px; color: var(--text-600); margin-bottom: 12px; }
+.Actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.Actions--one { grid-template-columns: 1fr; }
+.Ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.OpSel { position: relative; cursor: pointer; }
+.OpSel .Check { width: 24px; height: 24px; border-radius: 6px; }
+.OpSel .Check svg { width: 16px; height: 16px; }
+.OpSel.is-disabled { cursor: not-allowed; }
+.OpSel.is-disabled .Op__Head, .OpSel.is-disabled .Op__Body { opacity: .5; }
+.OpSel.is-on .Op { border-color: var(--brand); }
+.Tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-700); }
+.More { display: block; width: 100%; padding: 10px 0 2px; font-weight: 600; color: var(--text-600); text-align: center; }
+.List { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.List__Row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.4fr; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--border); align-items: center; }
+.List__Row:first-child { border-top: 0; background: var(--bg-subtle); font-size: 12px; font-weight: 500; color: var(--text-600); }
+
+/* ─── Modal ─── */
+.Overlay { position: fixed; inset: 0; z-index: 50; background: rgba(16, 24, 40, .7); display: grid; place-items: center; padding: 24px; }
+.Modal { width: 100%; max-width: 536px; background: #fff; border-radius: 12px; padding: 24px 32px 32px; box-shadow: var(--shadow-lg); }
+.Modal__Head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.Modal__Title { font-size: 18px; line-height: 28px; font-weight: 600; color: var(--text-900); }
+.Modal__Close { color: var(--text-900); margin-top: 2px; }
+.Modal__Text { margin: 6px 0 20px; color: var(--text-600); }
+.Steps { display: flex; align-items: center; justify-content: center; margin: -4px 0 20px; }
+.Steps i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); background: var(--bg-subtle); display: grid; place-items: center; }
+.Steps i::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+.Steps i.is-on { border-color: #fdd6b9; background: var(--brand); box-shadow: 0 0 0 4px #fbe8db; }
+.Steps i.is-on::after { background: #fff; }
+.Steps b { width: 40px; height: 2px; background: var(--border); }
+.Opt { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; text-align: left; }
+.Opt .Check, .Opt .Radio { margin-top: 2px; }
+.Opt.is-on { border-color: #fdba8c; background: var(--brand-soft); }
+.Opt b { display: block; font-weight: 500; color: var(--text-700); }
+.Opt small { display: block; font-size: 14px; color: var(--text-600); }
+.Form { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+.Input label { display: block; font-weight: 500; color: var(--text-700); margin-bottom: 6px; }
+.Input input, .Input select { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 16px; color: var(--text-900); background: #fff; box-shadow: var(--shadow-xs); }
+.Input input:focus, .Input select:focus { outline: none; border-color: #fdba8c; box-shadow: 0 0 0 4px #fbe8db; }
+.Modal__Foot { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ─── Toast ─── */
+.Toast {
+  position: fixed; left: 50%; bottom: 32px; z-index: 60; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; background: var(--text-900); color: #fff; font-weight: 500;
+  box-shadow: var(--shadow-lg); transition: opacity .2s, transform .2s;
+}
+.Toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.Toast svg { color: #47cd89; }
+
+/* ─── Tablet (frames de 600px do Figma) ─── */
+@media (max-width: 899px) {
+  .App { flex-direction: column; }
+  .Side { display: none; }
+  .Top {
+    display: flex; align-items: center; gap: 16px; height: 72px; padding: 0 20px;
+    background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+  }
+  .Top__Burger { color: var(--text-900); }
+  .Top__Burger svg { width: 30px; height: 30px; stroke-width: 2.2; }
+  .Top__User { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--text-900); }
+  .Top__User .Avatar { width: 32px; height: 32px; font-size: 12px; }
+  .Main { margin-top: 32px; padding: 32px 20px 40px; border-top-right-radius: 40px; border-right: 1px solid var(--border); }
+  .PageTitle { font-size: 30px; }
+  .Machines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .Ops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .Seg { padding: 0 12px; font-size: 15px; }
+  .Actions .Btn { font-size: 15px; padding: 0 10px; }
+  .List__Row { grid-template-columns: 1fr 1fr; }
+  .List__Row > :nth-child(n+3) { display: none; }
+  .Modal { padding: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="App">
+  <!-- Navegação lateral (desktop) -->
+  <nav class="Side" aria-label="Navegação">
+    <button class="Side__Btn Side__Search" aria-label="Buscar"><svg class="i"><use href="#ic-search"/></svg></button>
+    <button class="Side__Btn" aria-label="Início"><svg class="i"><use href="#ic-home"/></svg></button>
+    <button class="Side__Btn is-active" aria-label="Produção" data-go="producao"><svg class="i"><use href="#ic-grid"/></svg></button>
+    <button class="Side__Btn" aria-label="Relatórios"><svg class="i"><use href="#ic-pie"/></svg></button>
+    <button class="Side__Btn" aria-label="Operadores"><svg class="i"><use href="#ic-users"/></svg></button>
+    <span class="Side__Spacer"></span>
+    <button class="Side__Btn" aria-label="Ajuda"><svg class="i"><use href="#ic-help"/></svg></button>
+    <button class="Side__Btn" aria-label="Configurações"><svg class="i"><use href="#ic-gear"/></svg></button>
+    <span class="Avatar" aria-label="Rodrigo Galvez">RG</span>
+  </nav>
+
+  <!-- Cabeçalho (tablet) -->
+  <header class="Top">
+    <button class="Top__Burger" aria-label="Menu"><svg class="i"><use href="#ic-menu"/></svg></button>
+    <div class="Top__User">
+      <svg class="i" style="color: var(--text-900)"><use href="#ic-bell"/></svg>
+      <span class="Avatar">RG</span>
+      <span>Rodrigo Galvez</span>
+    </div>
+  </header>
+
+  <main class="Main" id="view" tabindex="-1"></main>
+</div>
+
+<div class="Toast" id="toast" role="status" aria-live="polite"><svg class="i i--sm"><use href="#ic-check-circle"/></svg><span></span></div>
+<div id="modal-root"></div>
+
+<!-- Ícones (traço, estilo Untitled UI) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3"/><path d="M12 3v9h9a9 9 0 0 0-9-9z"/></symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.5a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 1.8 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.4 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h12M3 19h18"/></symbol>
+  <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="ic-chev-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="ic-chev-l" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="ic-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="ic-chev-u" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="ic-filter" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+  <symbol id="ic-power" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/><path d="M8.5 9.5a4.5 4.5 0 1 0 7 0"/></symbol>
+  <symbol id="ic-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="ic-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="ic-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
+  <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="ic-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="ic-alarm" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+</svg>
+
+<script>
+/* ─── Dados fictícios: várias máquinas, cada uma produzindo N OPs (SKUs) ao mesmo tempo ─── */
+const SKUS = {
+  A: '12SK 38/23 S2-18 <*VALVOLINE* VERMELHA P31',
+  B: 'TAMPA 28MM PCO1881 <*AZUL CLARO* LOTE 7',
+  C: 'FRASCO 500ML PEAD <*BRANCO LEITOSO* CX 120',
+  D: 'GALÃO 5L PP <*NATURAL* ALÇA REFORÇADA',
+  E: 'BATOQUE 18MM <*PRETO* REF. 2210',
+  F: 'TAMPA FLIP-TOP 24MM <*VERDE* LINHA PET',
+}
+const op = (no, sku, mold, cav, calc, conf, extra = {}) => ({
+  no, sku: SKUS[sku], mold, cav, calc, conf, total: 100000, cycle: (25 + (no % 9) * 1.3).toFixed(2), end: '24/04/2023 - 15h34',
+  oee: 40 + (no % 5) * 9, disp: 55 + (no % 4) * 10, perf: 48 + (no % 6) * 7, qual: 82 + (no % 3) * 6, ...extra,
+})
+const STATE = {
+  machines: [
+    { id: 'INJ35', status: 'ativa', label: 'Ativa (1h04)', alarms: 0, tl: [[8, 'warn'], [86, 'ok'], [6, 'stop']],
+      active: [op(351, 'A', 'MOLD123', '27/30', 15, 10), op(358, 'B', 'MOLD118', '12/16', 42, 38)],
+      paused: [op(362, 'E', 'MOLD131', '8/8', 61, 55)],
+      planned: [op(371, 'C', 'MOLD140', '4/4', 0, 0, { start: '12/02/2023 - 12h30', pieces: '10.230.000' }), op(372, 'D', 'MOLD123', '27/30', 0, 0, { start: '13/02/2023 - 08h00', pieces: '4.800.000', busy: true })] },
+    { id: 'INJ42', status: 'desconhecido', label: 'Desconhecido (23min)', alarms: 0, tl: [[10, 'warn'], [80, 'ok'], [10, 'stop']],
+      active: [op(402, 'C', 'MOLD140', '4/4', 66, 60)], paused: [], planned: [op(410, 'F', 'MOLD150', '24/24', 0, 0, { start: '14/02/2023 - 06h00', pieces: '2.400.000' })] },
+    { id: 'INJ51', status: 'parada', label: 'Parada (43min)', alarms: 3, tl: [[6, 'warn'], [70, 'ok'], [24, 'stop']],
+      active: [op(511, 'A', 'MOLD123', '27/30', 30, 22), op(514, 'F', 'MOLD150', '20/24', 12, 9), op(517, 'B', 'MOLD118', '16/16', 78, 70)], paused: [], planned: [] },
+    { id: 'INJ67', status: 'alerta', label: 'Rosca avariada (1h04)', alarms: 3, tl: [[12, 'warn'], [74, 'ok'], [14, 'stop']],
+      active: [op(671, 'D', 'MOLD160', '2/2', 51, 47), op(675, 'E', 'MOLD131', '8/8', 23, 20)], paused: [op(679, 'C', 'MOLD140', '4/4', 88, 80)], planned: [] },
+  ],
+  view: 'producao',
+  machineId: 'INJ35',
+  slide: {},          // OP visível no carrossel de cada máquina
+  filter: 'todas',
+  seg: 'active',
+  tab: 'ops',
+  planSel: [],
+  fields: { produto: true, termino: true, ciclo: true, molde: true, calc: true, conf: true, indicadores: true, grafico: true },
+  dropdown: null,
+}
+const FIELDS = [
+  ['produto', 'Produto'], ['termino', 'Término previsto'], ['ciclo', 'Média de ciclo'], ['molde', 'Molde e cavidades'],
+  ['calc', 'Produção calculada'], ['conf', 'Produção confirmada'], ['indicadores', 'OEE e indicadores'], ['grafico', 'Gráfico de status'],
+]
+const FILTERS = [['todas', 'Todas as máquinas'], ['ativa', 'Ativas'], ['parada', 'Paradas'], ['alerta', 'Com alerta'], ['desconhecido', 'Desconhecidas']]
+
+const $ = (s, el = document) => el.querySelector(s)
+const icon = (id, cls = 'i i--sm') => `<svg class="${cls}"><use href="#ic-${id}"/></svg>`
+const check = `<span class="Check">${'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</span>`
+const fmt = (n) => n.toLocaleString('pt-BR')
+const machine = () => STATE.machines.find((m) => m.id === STATE.machineId)
+
+/* ─── Peças ─── */
+const gauge = (v, label) => {
+  const len = Math.PI * 22, off = len * (1 - v / 100)
+  return `<div class="Gauge"><svg viewBox="0 0 56 32" aria-hidden="true">
+    <path d="M6 30a22 22 0 0 1 44 0" fill="none" stroke="#eaecf0" stroke-width="7" stroke-linecap="round"/>
+    <path d="M6 30a22 22 0 0 1 44 0" fill="none" stroke="#2970ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${off}"/>
+  </svg><b>${v}%</b><span>${label}</span></div>`
+}
+const bar = (label, pct, total) => `<div><div class="Field__Label">${label}</div>
+  <div class="Bar"><i style="width:${pct}%"></i></div>
+  <div class="Bar__Text">(${pct}%) ${fmt(Math.round(total * pct / 100))}/${fmt(total)}</div></div>`
+const timeline = (tl) => `<div class="Timeline" aria-hidden="true">${tl.map(([w, c]) => `<i class="t-${c}" style="flex:${w}"></i>`).join('')}</div>`
+
+const opCardGrid = (o) => {
+  const f = STATE.fields
+  return `<div class="Op">
+    <div class="Op__Head"><div class="Op__No">OP${o.no}</div>${f.produto ? `<div class="Op__Sku" title="${o.sku}">${o.sku}</div>` : ''}</div>
+    <div class="Op__Body">
+      ${f.termino ? `<div><div class="Field__Label">Término previsto</div><div class="Field__Value">${o.end}</div></div>` : ''}
+      ${f.ciclo ? `<div><div class="Field__Label">Média de ciclo</div><div class="Field__Value">${o.cycle}s</div></div>` : ''}
+      ${f.molde ? `<div><div class="Field__Label">Molde</div><div class="Field__Value">${o.mold} <span class="Chip">${o.cav}</span></div></div>` : ''}
+      ${f.calc ? bar('Prod. Calculada', o.calc, o.total) : ''}
+      ${f.conf ? bar('Prod. Confirmada', o.conf, o.total) : ''}
+      ${f.indicadores ? `<div class="Gauges">${gauge(o.oee, 'OEE')}${gauge(o.disp, 'Disponibilidade')}${gauge(o.perf, 'Performance')}${gauge(o.qual, 'Qualidade')}</div>` : ''}
+    </div>
+  </div>`
+}
+
+/* ─── Tela: Produção (visão do gestor, grid de máquinas) ─── */
+function renderProducao() {
+  const list = STATE.machines.filter((m) => STATE.filter === 'todas' || m.status === STATE.filter)
+  const dd = STATE.dropdown
+  return `
+  <nav class="Crumbs" aria-label="Caminho">${icon('home', 'i i--sm')}<span class="sep">${icon('chev-r', 'i i--xs')}</span><span class="cur">Produção</span></nav>
+  <div class="PageHead"><h1 class="PageTitle">Produção</h1><p class="PageSub">Visualize as informações gerais de operação das máquinas</p></div>
+  <div class="Toolbar">
+    <div class="Drop">
+      <button class="Btn Btn--sm" data-drop="exibir" aria-expanded="${dd === 'exibir'}">Exibir ${icon(dd === 'exibir' ? 'chev-u' : 'chev-d')}</button>
+      ${dd === 'exibir' ? `<div class="Drop__Menu" role="menu">${FIELDS.map(([k, l]) =>
+        `<button class="Drop__Item ${STATE.fields[k] ? 'is-on' : ''}" role="menuitemcheckbox" aria-checked="${STATE.fields[k]}" data-field="${k}">${check}${l}</button>`).join('')}</div>` : ''}
+    </div>
+    <div class="Drop">
+      <button class="Btn Btn--sm" data-drop="filtros" aria-expanded="${dd === 'filtros'}">${icon('filter')} Filtros</button>
+      ${dd === 'filtros' ? `<div class="Drop__Menu Drop__Menu--end" role="menu">${FILTERS.map(([k, l]) =>
+        `<button class="Drop__Item ${STATE.filter === k ? 'is-on' : ''}" role="menuitemradio" aria-checked="${STATE.filter === k}" data-filter="${k}"><span class="Radio"></span>${l}</button>`).join('')}</div>` : ''}
+    </div>
+  </div>
+  <div class="Machines">
+    ${list.length ? list.map((m) => {
+      const ops = m.active
+      const i = Math.min(STATE.slide[m.id] || 0, Math.max(ops.length - 1, 0))
+      return `<article class="Mach Mach--${m.status}">
+        <button class="Mach__Head" data-open="${m.id}" aria-label="Abrir ${m.id}">${m.id}
+          ${m.alarms ? `<span class="Alarm">${m.alarms} ${icon('alarm', 'i i--xs')}</span>` : ''}
+          <span class="Mach__Go">Ver máquina ${icon('chev-r', 'i i--xs')}</span></button>
+        <div class="Mach__Body">
+          <span class="Pill Pill--block"><i class="Dot Dot--${m.status}"></i><span>${m.label} - atualizada às 15:44</span></span>
+          ${STATE.fields.grafico ? timeline(m.tl) : '<div style="height:12px"></div>'}
+          ${ops.length ? opCardGrid(ops[i]) : '<div class="Op"><div class="Op__Body" style="color:var(--text-500)">Nenhuma OP ativa</div></div>'}
+        </div>
+        <div class="Mach__Nav">
+          <button class="Mach__Arrow" data-slide="${m.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="OP anterior">${icon('chev-l', 'i')}</button>
+          <span class="Mach__Dots" aria-label="OP ${i + 1} de ${ops.length}">${ops.map((_, k) => `<i class="${k === i ? 'is-on' : ''}"></i>`).join('')}</span>
+          <button class="Mach__Arrow" data-slide="${m.id}" data-dir="1" ${i >= ops.length - 1 ? 'disabled' : ''} aria-label="Próxima OP">${icon('chev-r', 'i')}</button>
+        </div>
+      </article>`
+    }).join('') : '<p class="Empty">Nenhuma máquina com esse status.</p>'}
+  </div>`
+}
+
+/* ─── Tela: Máquina (visão do operador, N OPs simultâneas) ─── */
+const SEGS = [
+  ['active', 'Ativas', 'check', 'var(--success)'],
+  ['paused', 'Pausadas', 'pause', 'var(--warning)'],
+  ['planned', 'Planejadas', 'calendar', 'var(--text-400)'],
+]
+function opCardMachine(o, seg) {
+  if (seg === 'planned') {
+    const on = STATE.planSel.includes(o.no)
+    return `<div class="OpSel ${on ? 'is-on' : ''} ${o.busy ? 'is-disabled' : ''}" data-plan="${o.busy ? '' : o.no}" role="checkbox" aria-checked="${on}" aria-disabled="${!!o.busy}" tabindex="${o.busy ? -1 : 0}">
+      <div class="Op"><div class="Op__Head"><div class="Op__No"><span class="Check ${on ? 'is-on' : ''}"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>OP${o.no}
+        ${o.busy ? '<span class="Tag"><i class="Dot Dot--alerta"></i>Molde em uso</span>' : ''}</div><div class="Op__Sku">${o.sku}</div></div>
+      <div class="Op__Body">
+        <div><div class="Field__Label">Início planejado</div><div class="Field__Value">${o.start}</div></div>
+        <div><div class="Field__Label">Término planejado</div><div class="Field__Value">${o.end}</div></div>
+        <div><div class="Field__Label">Molde</div><div class="Field__Value"><span class="Mold">(${o.cav}) - ${o.mold}</span>${icon('ext', 'i i--xs')}</div></div>
+        <div><div class="Field__Label">Total de peças</div><div class="Field__Value">${o.pieces}</div></div>
+      </div></div></div>`
+  }
+  return `<div class="Op">
+    <div class="Op__Head"><div class="Op__No">OP${o.no}</div><div class="Op__Sku" title="${o.sku}">${o.sku}</div></div>
+    <div class="Op__Body">
+      <div><div class="Field__Label">Média de ciclo</div><div class="Field__Value">${o.cycle}s <span class="Chip">Ótimo 6.5 s</span></div></div>
+      <div><div class="Field__Label">Molde</div><div class="Field__Value"><span class="Mold">(${o.cav}) - ${o.mold}</span>${icon('ext', 'i i--xs')}</div></div>
+      ${bar('Prod. Calculada', o.calc, o.total)}
+      ${bar('Prod. Confirmada', o.conf, o.total)}
+      <button class="More" data-toast="Detalhes da OP${o.no} ficam fora deste protótipo">Ver mais</button>
+    </div>
+  </div>`
+}
+function renderMaquina() {
+  const m = machine()
+  const seg = STATE.seg
+  const ops = m[seg]
+  let body = ''
+  if (STATE.tab === 'ops') {
+    const hint = {
+      active: 'Para finalizar, pausar e fazer apontamentos de uma ou mais Ordens de Produção (OP), clique no botão abaixo que representa a ação desejada.',
+      paused: 'Para retomar uma ou mais Ordens de Produção (OP) pausadas, clique no botão abaixo.',
+      planned: "Para iniciar uma ou mais Ordens de Produção (OP), selecione as OPs desejadas e clique no botão 'Iniciar OP'.",
+    }[seg]
+    const actions = {
+      active: `<div class="Actions">
+        <button class="Btn Btn--danger" data-modal="finalizar" ${ops.length ? '' : 'disabled'}>${icon('power', 'i')}Finalizar OP</button>
+        <button class="Btn" data-modal="pausar" ${ops.length ? '' : 'disabled'}>${icon('pause', 'i')}Pausar OP</button>
+        <button class="Btn" data-modal="apontar" ${ops.length ? '' : 'disabled'}>${icon('pen', 'i')}Apontar</button></div>`,
+      paused: `<div class="Actions Actions--one"><button class="Btn Btn--primary" data-modal="retomar" ${ops.length ? '' : 'disabled'}>${icon('play', 'i')}Retomar OP</button></div>`,
+      planned: `<div class="Actions Actions--one"><button class="Btn Btn--primary" data-start ${STATE.planSel.length ? '' : 'disabled'}>${icon('play', 'i')}Iniciar OP${STATE.planSel.length > 1 ? 's' : ''}${STATE.planSel.length ? ` (${STATE.planSel.length})` : ''}</button></div>`,
+    }[seg]
+    body = `
+      <div class="Segs" role="tablist" aria-label="Situação das OPs">${SEGS.map(([k, l, ic, c]) =>
+        `<button class="Seg ${seg === k ? 'is-active' : ''}" role="tab" aria-selected="${seg === k}" data-seg="${k}">
+          <span class="Seg__Icon" style="background:${c}">${icon(ic, 'i')}</span>${l} <span class="Badge">${m[k].length}</span></button>`).join('')}</div>
+      <p class="Hint">${hint}</p>
+      ${actions}
+      <div class="Ops">${ops.length ? ops.map((o) => opCardMachine(o, seg)).join('') : '<p class="Empty">Nenhuma OP nesta situação.</p>'}</div>`
+  } else if (STATE.tab === 'paradas') {
+    body = `<div class="List">
+      <div class="List__Row"><span>Motivo</span><span>Duração</span><span>Início</span><span>OPs afetadas</span></div>
+      <div class="List__Row"><span>Troca de molde</span><span>38 min</span><span>28/08, 09:12</span><span>${m.active.map((o) => 'OP' + o.no).join(', ')}</span></div>
+      <div class="List__Row"><span>Falta de matéria-prima</span><span>22 min</span><span>28/08, 06:40</span><span>${m.active.slice(0, 1).map((o) => 'OP' + o.no).join(', ')}</span></div>
+      <div class="List__Row"><span>Setup</span><span>15 min</span><span>28/08, 00:17</span><span>Todas as OPs</span></div></div>`
+  } else {
+    body = `<div class="List">
+      <div class="List__Row"><span>Alerta</span><span>Gravidade</span><span>Horário</span><span>Descrição</span></div>
+      ${m.alarms ? `<div class="List__Row"><span>${m.label.split(' (')[0]}</span><span style="color:var(--error)">Alta</span><span>12:02</span><span>Máquina sem produção registrada</span></div>
+      <div class="List__Row"><span>Ciclo acima do ideal</span><span style="color:var(--warning)">Média</span><span>11:47</span><span>Média de ciclo 32% acima do ótimo</span></div>
+      <div class="List__Row"><span>Refugo elevado</span><span style="color:var(--warning)">Média</span><span>10:30</span><span>Refugo acima de 3% na última hora</span></div>`
+      : '<div class="List__Row"><span>Sem alertas no momento</span><span></span><span></span><span></span></div>'}</div>`
+  }
+  return `
+  <nav class="Crumbs" aria-label="Caminho">${icon('home', 'i i--sm')}<span class="sep">${icon('chev-r', 'i i--xs')}</span>
+    <a data-go="producao">Produção</a><span class="sep">${icon('chev-r', 'i i--xs')}</span><span class="cur">Máquina</span></nav>
+  <div class="PageHead"><h1 class="PageTitle">Máquina ${m.id}</h1><p class="PageSub">Visualize as informações gerais da máquina</p></div>
+  <section class="Summary">
+    <p class="Summary__Upd">Atualizado em: 28/08/2024, 12:18</p>
+    <div class="Summary__Row">Ciclos <span class="Chip">5.9s</span></div>
+    <div class="Summary__Row">Status <span class="Pill"><i class="Dot Dot--${m.status}"></i><span>${m.label}</span></span></div>
+    ${timeline(m.tl)}
+    <div class="Summary__Dates"><span>28/08/2024, 00:17</span><span>28/08/2024, 12:17</span></div>
+  </section>
+  <div class="Tabs" role="tablist">
+    ${[['ops', 'Ordens de produção'], ['paradas', 'Parada de máquina'], ['alertas', 'Alertas']].map(([k, l]) =>
+      `<button class="Tab ${STATE.tab === k ? 'is-active' : ''}" role="tab" aria-selected="${STATE.tab === k}" data-tab="${k}">${l}</button>`).join('')}
+  </div>
+  ${body}`
+}
+
+/* ─── Modais com seleção de várias OPs ─── */
+let modal = null
+function openModal(type) {
+  const m = machine()
+  const src = type === 'retomar' ? m.paused : m.active
+  modal = { type, step: 1, sel: [], one: null, src, qty: '', scrap: '', reason: 'Troca de molde' }
+  renderModal()
+}
+function renderModal() {
+  const root = $('#modal-root')
+  if (!modal) { root.innerHTML = ''; return }
+  const { type, step, sel, src } = modal
+  const T = {
+    finalizar: ['Finalizar OP', 'Informe abaixo as especificações para finalizar uma ou múltiplas Ordens de Produção (OP).', 'Finalizar'],
+    pausar: ['Pausar OP', 'Selecione uma ou mais Ordens de Produção (OP) e o motivo da pausa.', 'Pausar'],
+    retomar: ['Retomar OP', 'Selecione uma ou mais Ordens de Produção (OP) pausadas para retomar.', 'Retomar'],
+    apontar: ['Apontar produção', 'Informe abaixo as especificações para realizar o apontamento de produção.', step === 1 ? 'Continuar' : 'Registrar'],
+  }[type]
+  const all = sel.length === src.length
+  let content = ''
+  if (type === 'apontar') {
+    content = `<div class="Steps" aria-label="Etapa ${step} de 2"><i class="is-on"></i><b></b><i class="${step === 2 ? 'is-on' : ''}"></i></div>`
+    content += step === 1
+      ? src.map((o) => `<button class="Opt ${modal.one === o.no ? 'is-on' : ''}" data-one="${o.no}" role="radio" aria-checked="${modal.one === o.no}"><span class="Radio"></span><span><b>OP${o.no}</b><small>${o.sku}</small></span></button>`).join('')
+      : `<div class="Form">
+          <div class="Input"><label for="qty">Peças produzidas na OP${modal.one}</label><input id="qty" inputmode="numeric" placeholder="Ex.: 1.200" value="${modal.qty}" /></div>
+          <div class="Input"><label for="scrap">Refugo (peças)</label><input id="scrap" inputmode="numeric" placeholder="Ex.: 15" value="${modal.scrap}" /></div></div>`
+  } else {
+    content = `<button class="Opt ${all ? 'is-on' : ''}" data-all role="checkbox" aria-checked="${all}">${check}<span><b>Selecione todas as OPs</b></span></button>`
+    content += src.map((o) => {
+      const on = sel.includes(o.no)
+      return `<button class="Opt ${on ? 'is-on' : ''}" data-sel="${o.no}" role="checkbox" aria-checked="${on}">${check}<span><b>OP${o.no}</b><small>${o.sku}</small></span></button>`
+    }).join('')
+    if (type === 'pausar') content += `<div class="Form"><div class="Input"><label for="reason">Motivo da pausa</label>
+      <select id="reason">${['Troca de molde', 'Falta de matéria-prima', 'Manutenção', 'Fim de turno'].map((r) => `<option ${r === modal.reason ? 'selected' : ''}>${r}</option>`).join('')}</select></div></div>`
+  }
+  const ready = type === 'apontar' ? (step === 1 ? modal.one != null : modal.qty.trim() !== '') : sel.length > 0
+  root.innerHTML = `<div class="Overlay" data-close-bg>
+    <div class="Modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <div class="Modal__Head"><h2 class="Modal__Title" id="mt">${T[0]}</h2><button class="Modal__Close" data-close aria-label="Fechar">${icon('x', 'i')}</button></div>
+      <p class="Modal__Text">${T[1]}</p>
+      ${content}
+      <div class="Modal__Foot">
+        <button class="Btn Btn--ghost-brand" data-close>${type === 'apontar' && step === 2 ? 'Voltar' : 'Cancelar'}</button>
+        <button class="Btn Btn--primary" data-confirm ${ready ? '' : 'disabled'}>${T[2]}</button>
+      </div>
+    </div></div>`
+  const qty = $('#qty'); if (qty) { qty.focus(); qty.oninput = (e) => { modal.qty = e.target.value; $('[data-confirm]').disabled = !modal.qty.trim() } }
+  const scrap = $('#scrap'); if (scrap) scrap.oninput = (e) => { modal.scrap = e.target.value }
+  const reason = $('#reason'); if (reason) reason.onchange = (e) => { modal.reason = e.target.value }
+}
+function confirmModal() {
+  const m = machine()
+  const { type, sel } = modal
+  const names = (list) => list.map((n) => 'OP' + n).join(', ')
+  if (type === 'apontar') {
+    if (modal.step === 1) { modal.step = 2; return renderModal() }
+    const o = m.active.find((x) => x.no === modal.one)
+    const add = parseInt(modal.qty.replace(/\D/g, ''), 10) || 0
+    o.conf = Math.min(100, o.conf + Math.max(1, Math.round(add / 1000)))
+    toast(`Apontamento de ${fmt(add)} peças registrado na OP${o.no}`)
+  } else if (type === 'finalizar') {
+    m.active = m.active.filter((o) => !sel.includes(o.no))
+    toast(`${sel.length > 1 ? 'OPs finalizadas' : 'OP finalizada'}: ${names(sel)}`)
+  } else if (type === 'pausar') {
+    m.paused.push(...m.active.filter((o) => sel.includes(o.no)))
+    m.active = m.active.filter((o) => !sel.includes(o.no))
+    toast(`${names(sel)} ${sel.length > 1 ? 'pausadas' : 'pausada'} · ${modal.reason}`)
+  } else if (type === 'retomar') {
+    m.active.push(...m.paused.filter((o) => sel.includes(o.no)))
+    m.paused = m.paused.filter((o) => !sel.includes(o.no))
+    STATE.seg = 'active'
+    toast(`${names(sel)} ${sel.length > 1 ? 'retomadas' : 'retomada'}`)
+  }
+  modal = null; renderModal(); render()
+}
+
+let toastTimer
+function toast(msg) {
+  const t = $('#toast'); t.querySelector('span').textContent = msg; t.classList.add('is-on')
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-on'), 2800)
+}
+
+function render() {
+  $('#view').innerHTML = STATE.view === 'producao' ? renderProducao() : renderMaquina()
+}
+function go(view, id) {
+  STATE.view = view; STATE.dropdown = null
+  if (id) { STATE.machineId = id; STATE.seg = 'active'; STATE.tab = 'ops'; STATE.planSel = [] }
+  render(); window.scrollTo(0, 0)
+}
+
+/* ─── Eventos (delegação) ─── */
+document.addEventListener('click', (e) => {
+  if (e.target.matches('[data-close-bg]')) { modal = null; return renderModal() }
+  const t = e.target.closest('button, a, [data-plan]')
+  if (!t) { if (STATE.dropdown) { STATE.dropdown = null; render() } return }
+  const d = t.dataset
+  if (d.close !== undefined) {
+    if (modal?.type === 'apontar' && modal.step === 2 && t.classList.contains('Btn')) { modal.step = 1; return renderModal() }
+    modal = null; return renderModal()
+  }
+  if (d.confirm !== undefined) return confirmModal()
+  if (d.all !== undefined) { modal.sel = modal.sel.length === modal.src.length ? [] : modal.src.map((o) => o.no); return renderModal() }
+  if (d.sel) { const n = +d.sel; modal.sel = modal.sel.includes(n) ? modal.sel.filter((x) => x !== n) : [...modal.sel, n]; return renderModal() }
+  if (d.one) { modal.one = +d.one; return renderModal() }
+  if (d.drop) { STATE.dropdown = STATE.dropdown === d.drop ? null : d.drop; return render() }
+  if (d.field) { STATE.fields[d.field] = !STATE.fields[d.field]; return render() }
+  if (d.filter) { STATE.filter = d.filter; STATE.dropdown = null; return render() }
+  if (STATE.dropdown) STATE.dropdown = null
+  if (d.go) return go(d.go)
+  if (d.open) return go('maquina', d.open)
+  if (d.slide) { const m = STATE.machines.find((x) => x.id === d.slide); STATE.slide[m.id] = Math.max(0, Math.min(m.active.length - 1, (STATE.slide[m.id] || 0) + +d.dir)); return render() }
+  if (d.seg) { STATE.seg = d.seg; STATE.planSel = []; return render() }
+  if (d.tab) { STATE.tab = d.tab; return render() }
+  if (d.modal) return openModal(d.modal)
+  if (d.plan !== undefined) {
+    if (!d.plan) return toast('O molde desta OP está em uso por outra OP ativa')
+    const n = +d.plan; STATE.planSel = STATE.planSel.includes(n) ? STATE.planSel.filter((x) => x !== n) : [...STATE.planSel, n]; return render()
+  }
+  if (d.start !== undefined) {
+    const m = machine(); const sel = STATE.planSel
+    m.active.push(...m.planned.filter((o) => sel.includes(o.no)).map((o) => ({ ...o, calc: 1, conf: 0 })))
+    m.planned = m.planned.filter((o) => !sel.includes(o.no))
+    STATE.planSel = []; STATE.seg = 'active'
+    toast(`${sel.map((n) => 'OP' + n).join(', ')} ${sel.length > 1 ? 'iniciadas' : 'iniciada'} em paralelo na ${m.id}`)
+    return render()
+  }
+  if (d.toast) return toast(d.toast)
+  render()
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (modal) { modal = null; renderModal() } else if (STATE.dropdown) { STATE.dropdown = null; render() } }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-plan]')) { e.preventDefault(); e.target.click() }
+})
+
+/* Tela inicial pela URL (?tela=maquina abre a visão do operador) */
+const params = new URLSearchParams(location.search)
+if (params.get('tela') === 'maquina') { STATE.view = 'maquina'; STATE.machineId = params.get('maquina') || 'INJ35' }
+render()
+</script>
+</body>
+</html>

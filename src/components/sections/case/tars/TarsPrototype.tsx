@@ -21,7 +21,21 @@ export type PrototypeModule = (typeof PROTOTYPE_MODULES)[number]['id']
 
 interface TarsPrototypeProps {
   /** URLs de embed (ex.: protótipo do Figma) por módulo e dispositivo. Sem URL, mostra um placeholder. */
-  screens?: Partial<Record<PrototypeModule, Partial<Record<PrototypeDevice, string>>>>
+  screens?: Partial<Record<string, Partial<Record<PrototypeDevice, string>>>>
+  /** Opções do seletor de módulo — padrão: módulos do TARS */
+  modules?: readonly { id: string; label: string }[]
+  /** Dispositivos disponíveis — padrão: desktop, tablet e mobile */
+  devices?: PrototypeDevice[]
+  /** Mostra o seletor de tema (light/dark) — padrão: sim */
+  themes?: boolean
+  /** Endereço exibido na barra do navegador */
+  url?: string
+  /** Nome do produto no título acessível do iframe */
+  product?: string
+  /** Largura de renderização por dispositivo (largura dos frames do Figma) */
+  baseWidth?: Partial<Record<PrototypeDevice, number>>
+  /** Aviso exibido no celular de quem visita */
+  notice?: string
 }
 
 /** Simulação de tema: o dark segue o layout escuro explorado no Figma */
@@ -45,13 +59,24 @@ const deviceForWidth = (w: number): PrototypeDevice =>
  * Desktop: moldura de desktop + chave para ver tablet e mobile.
  * Tablet e mobile: a moldura acompanha o dispositivo de quem visita (sem chave).
  */
-export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
+export const TarsPrototype: FC<TarsPrototypeProps> = ({
+  screens = {},
+  modules = PROTOTYPE_MODULES,
+  devices = ['desktop', 'tablet', 'mobile'],
+  themes = true,
+  url = 'tars.goodstorage.com.br',
+  product = 'TARS',
+  baseWidth,
+  notice = 'A interface foi pensada para desktop. Aqui você vê a versão mobile; para ver desktop e tablet, acesse pelo computador.',
+}) => {
   const [native, setNative] = useState<PrototypeDevice>('desktop')
   const [chosen, setChosen] = useState<PrototypeDevice>('desktop')
-  const [moduleId, setModuleId] = useState<PrototypeModule>(PROTOTYPE_MODULES[0].id)
+  const [moduleId, setModuleId] = useState<string>(modules[0].id)
   const [theme, setTheme] = useState<PrototypeTheme>('light')
   const ThemeIcon = THEMES.find((t) => t.id === theme)!.Icon
-  const moduleLabel = PROTOTYPE_MODULES.find((m) => m.id === moduleId)!.label
+  const moduleLabel = modules.find((m) => m.id === moduleId)!.label
+  const deviceOptions = DEVICES.filter((d) => devices.includes(d.id))
+  const widths = { ...BASE_WIDTH, ...baseWidth }
 
   useEffect(() => {
     const update = () => setNative(deviceForWidth(window.innerWidth))
@@ -60,8 +85,10 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
     return () => window.removeEventListener('resize', update)
   }, [])
 
-  const canSwitch = native === 'desktop'
-  const device = canSwitch ? chosen : native
+  const canSwitch = native === 'desktop' && deviceOptions.length > 1
+  /* Sem versão para o dispositivo de quem visita, usa a menor disponível (ex.: tablet no celular) */
+  const fallback = devices.includes(native) ? native : devices[devices.length - 1]
+  const device = native === 'desktop' ? chosen : fallback
   const src = screens[moduleId]?.[device]
 
   return (
@@ -77,21 +104,24 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
             label="Módulo"
             icon={<Layers size={16} aria-hidden="true" />}
             value={moduleId}
-            options={PROTOTYPE_MODULES.map((m) => ({ id: m.id, label: m.label }))}
-            onChange={(id) => setModuleId(id as PrototypeModule)}
+            options={modules.map((m) => ({ id: m.id, label: m.label }))}
+            onChange={setModuleId}
+            align={!themes && !canSwitch ? 'end' : 'start'}
           />
-          <Select
-            label="Tema"
-            icon={<ThemeIcon size={16} aria-hidden="true" />}
-            value={theme}
-            options={THEMES.map(({ id, label, Icon }) => ({
-              id,
-              label,
-              icon: <Icon size={16} aria-hidden="true" />,
-            }))}
-            onChange={(id) => setTheme(id as PrototypeTheme)}
-            align={canSwitch ? 'start' : 'end'}
-          />
+          {themes && (
+            <Select
+              label="Tema"
+              icon={<ThemeIcon size={16} aria-hidden="true" />}
+              value={theme}
+              options={THEMES.map(({ id, label, Icon }) => ({
+                id,
+                label,
+                icon: <Icon size={16} aria-hidden="true" />,
+              }))}
+              onChange={(id) => setTheme(id as PrototypeTheme)}
+              align={canSwitch ? 'start' : 'end'}
+            />
+          )}
           {canSwitch && (
             <Select
               label="Dispositivo"
@@ -100,7 +130,7 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
                 return <D.Icon size={16} aria-hidden="true" />
               })()}
               value={chosen}
-              options={DEVICES.map(({ id, label, Icon }) => ({
+              options={deviceOptions.map(({ id, label, Icon }) => ({
                 id,
                 label,
                 icon: <Icon size={16} aria-hidden="true" />,
@@ -115,9 +145,7 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
       {/* Aviso só no mobile (via CSS): a interface foi desenhada para desktop */}
       <p className={styles.Proto__Notice} role="note">
         <Monitor size={16} aria-hidden="true" className={styles.Proto__NoticeIcon} />
-        <span>
-          A interface foi pensada para desktop. Aqui você vê a versão mobile; para ver desktop e tablet, acesse pelo computador.
-        </span>
+        <span>{notice}</span>
       </p>
 
       <div className={styles.Proto__Stage}>
@@ -125,7 +153,7 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
           {device === 'desktop' && (
             <div className={styles.Device__Bar} aria-hidden="true">
               <i /><i /><i />
-              <span className={styles.Device__Url}>tars.goodstorage.com.br</span>
+              <span className={styles.Device__Url}>{url}</span>
             </div>
           )}
 
@@ -135,9 +163,9 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({ screens = {} }) => {
               <ScaledFrame
                 key={`${moduleId}-${device}`}
                 src={src}
-                baseWidth={BASE_WIDTH[device]}
+                baseWidth={widths[device]}
                 theme={theme}
-                title={`Protótipo do TARS — ${moduleLabel} (${device})`}
+                title={`Protótipo do ${product} — ${moduleLabel} (${device})`}
               />
             ) : (
               <Placeholder device={device} module={moduleLabel} />
