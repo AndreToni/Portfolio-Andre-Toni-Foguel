@@ -60,7 +60,7 @@ export const DESIGN_IA_METRICS = [
   { value: '4–6h → 1–2h', title: 'Primeira versão em tela', text: 'O wireframe gerado por IA a partir da história e do Design System tangibilizava a solução em menos tempo e com mais assertividade.' },
   { value: '~4h → <1h', title: 'Ajustes', text: 'De ~4h de ajuste em alta fidelidade para menos de 1h nos wireframes com apoio de IA.' },
   { value: 'Minutos', title: 'Figma', text: 'Para gerar o Figma de uma história aprovada, a partir do wireframe.' },
-  { value: '90%', title: 'Menos dúvidas de alinhamento', text: 'Entre histórias e especificações visuais.' },
+  { value: '−90%', title: 'Dúvidas de alinhamento', text: 'Entre histórias e especificações visuais.' },
 ]
 
 export const DESIGN_IA_LEARNINGS = [

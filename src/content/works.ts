@@ -14,9 +14,9 @@ export const WORKS: Work[] = [
     featured: {
       label: 'Case em destaque',
       metrics: [
-        { value: '75%', label: 'menos tempo por alteração' },
-        { value: '67%', label: 'menos rodadas de validação' },
-        { value: '90%', label: 'menos dúvidas de alinhamento' },
+        { value: '−75%', label: 'tempo por alteração' },
+        { value: '−67%', label: 'rodadas de validação' },
+        { value: '−90%', label: 'dúvidas de alinhamento' },
       ],
     },
   },
@@ -34,7 +34,7 @@ export const WORKS: Work[] = [
         // Mesmos números e títulos dos cards de Resultado do case
         { value: '4–6h → 1–2h', label: 'primeira versão em tela' },
         { value: '~4h → <1h', label: 'por ajuste' },
-        { value: '90%', label: 'menos dúvidas de alinhamento' },
+        { value: '−90%', label: 'dúvidas de alinhamento' },
       ],
     },
   },
