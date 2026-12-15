@@ -68,7 +68,7 @@
   font-family: var(--font-body);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-base);
-  color: var(--color-muted-on-dark);
+  color: var(--color-text-on-red);
 }
 
 /* ── Tablet ── */
