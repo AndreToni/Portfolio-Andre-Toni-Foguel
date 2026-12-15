@@ -131,21 +131,25 @@
 .WorkCard--featured {
   gap: 0;
   background: var(--color-neutral-white);
+  /* Ocupa a altura da linha do grid: os dois destaques ficam sempre do mesmo tamanho */
+  height: 100%;
 }
 
 .WorkCard--featured .WorkCard__Body {
   padding: var(--space-6);
+  flex: 1;
 }
 
 .WorkCard--featured .WorkCard__Description {
   -webkit-line-clamp: 3;
-  /* Linhas mais curtas e equilibradas: evita palavra viúva na última linha */
-  max-width: 52ch;
+  /* Usa toda a largura do card; "pretty" só evita palavra viúva na última linha */
   text-wrap: pretty;
 }
 
 .WorkCard--featured .WorkCard__Title {
   font-size: var(--font-size-xl);
+  /* "balance" encurtava as linhas e deixava sobra à direita */
+  text-wrap: pretty;
 }
 
 /* Selo fixo sobre a imagem, no canto superior esquerdo */
@@ -218,5 +222,13 @@
   .WorkCard--featured .WorkCard__Body {
     padding: var(--space-8);
     gap: var(--space-4);
+  }
+
+  /* Lado a lado: a descrição sempre ocupa as 3 linhas do limite, e o que vem
+     depois (métricas e "Ver mais") vai para a base. Assim as métricas dos dois
+     destaques ficam na mesma altura, mesmo com títulos de tamanhos diferentes. */
+  .WorkCard--featured .WorkCard__Description {
+    min-height: 3lh;
+    margin-bottom: auto;
   }
 }

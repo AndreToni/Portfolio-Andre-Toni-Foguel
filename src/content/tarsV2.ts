@@ -7,7 +7,7 @@
 import type { CaseHeroData } from '@/components/sections/case/CaseHero/CaseHero'
 
 export const TARS_V2_HERO: CaseHeroData = {
-  title: 'ERP para uma operação de self-storage em expansão',
+  title: 'ERP para a operação de self-storage em expansão',
   subtitle:
     'Um ERP próprio para substituir o sistema legado e sustentar a expansão do negócio, com as regras validadas no wireframe antes da alta fidelidade.',
   category: 'ERP · SELF STORAGE',
