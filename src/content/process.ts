@@ -5,13 +5,13 @@ export const PROCESS_STEPS: ProcessStepData[] = [
     number: '01',
     title: 'Discovery',
     description:
-      'Investigo o contexto e sintetizo aprendizados, utilizando IA para transformar insights em artefatos visuais que tangibilizam oportunidades e necessidades.',
+      'Investigo o contexto, sintetizo aprendizados e uso IA para transformar insights em artefatos visuais que tangibilizam oportunidades e necessidades.',
   },
   {
     number: '02',
     title: 'Definição',
     description:
-      'Estruturo problemas e direcionadores estratégicos, utilizando IA para apoiar a construção de narrativas, apresentações e conteúdos de produto.',
+      'Estruturo problemas e direcionadores estratégicos, com apoio de IA na construção de narrativas, apresentações e conteúdos de produto.',
   },
   {
     number: '03',
@@ -29,6 +29,6 @@ export const PROCESS_STEPS: ProcessStepData[] = [
     number: '05',
     title: 'Validação & Delivery',
     description:
-      'Valido soluções com usuários e clientes, utilizando IA para estruturar tags de analytics, acompanhar métricas e orientar melhorias junto a Engenharia e QA.',
+      'Valido soluções com usuários e clientes e uso IA para estruturar tags de analytics, acompanhar métricas e orientar melhorias junto à Engenharia e ao QA.',
   },
 ]
