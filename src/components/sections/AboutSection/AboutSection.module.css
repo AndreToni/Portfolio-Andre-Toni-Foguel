@@ -104,10 +104,6 @@
   margin: 0;
 }
 
-.AboutSection__Manifesto p:first-child {
-  /* Mesmo tamanho do body — destaque só pela cor */
-  color: var(--color-text-on-dark);
-}
 
 .AboutSection__Tags {
   display: flex;
@@ -148,9 +144,11 @@
   .AboutSection__Inner {
     display: grid;
     grid-template-columns: 40% 1fr;
-    grid-template-rows: 1fr auto;
+    /* Botões logo abaixo do texto, não presos ao pé da foto */
+    grid-template-rows: auto 1fr;
     align-items: start;
-    gap: var(--space-16);
+    column-gap: var(--space-16);
+    row-gap: var(--space-8);
   }
 
   .AboutSection__PhotoCol {
