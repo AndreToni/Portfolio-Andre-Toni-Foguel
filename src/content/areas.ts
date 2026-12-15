@@ -15,7 +15,7 @@ export const AREAS: Area[] = [
     title: 'IA no processo de Design',
     description:
       'Estratégias para integrar IA ao Design, antecipando regras de negócio e reduzindo retrabalho.',
-    href: '/trabalhos/goodstorage-tars-legado#ia',
+    href: '/trabalhos/design-com-ia',
   },
   {
     id: '03',

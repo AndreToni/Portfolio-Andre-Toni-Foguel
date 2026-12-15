@@ -45,11 +45,6 @@
   gap: var(--space-12);
 }
 
-/* Case em destaque ocupa a linha inteira */
-.PortfolioSection__Featured {
-  grid-column: 1 / -1;
-}
-
 /* Tablet */
 @media (min-width: 860px) {
   .PortfolioSection {

@@ -201,45 +201,10 @@
   color: var(--color-muted-on-light);
 }
 
-/* Tablet+: linha inteira, imagem (50%) à esquerda e conteúdo à direita */
+/* Tablet+: destaque vertical como os demais cards, com mais respiro */
 @media (min-width: 860px) {
-  .WorkCard--featured {
-    display: grid;
-    /* Sem gap entre colunas: a imagem ocupa exatamente 50% do card */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0;
-    align-items: center;
-  }
-
-  /* Imagem ocupa toda a altura do card */
-  .WorkCard--featured .WorkCard__ImageWrap {
-    align-self: stretch;
-  }
-
-  .WorkCard--featured .WorkCard__ImageInner {
-    height: 100%;
-  }
-
   .WorkCard--featured .WorkCard__Body {
     padding: var(--space-8);
-  }
-
-}
-
-@media (min-width: 1200px) {
-  /* Texto em ~1/3 do card (4 de 12 colunas), centralizado na metade direita; alinhamento à esquerda */
-  /* Texto centralizado na metade direita, com respiro maior entre os grupos */
-  .WorkCard--featured .WorkCard__Body {
-    width: 100%;
-    max-width: 78%;
-    justify-self: center;
-    text-align: left;
     gap: var(--space-4);
-    padding: var(--space-12) 0;
-  }
-
-  .WorkCard--featured .WorkCard__Metrics {
-    margin: var(--space-4) 0;
-    padding: var(--space-6) 0;
   }
 }

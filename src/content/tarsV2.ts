@@ -11,7 +11,8 @@ export const TARS_V2_HERO: CaseHeroData = {
   subtitle:
     'A substituição de um back-office legado, com regras de negócio e conexões entre áreas validadas no wireframe, antes da alta fidelidade.',
   category: 'ERP · SELF STORAGE',
-  company: 'Levva',
+  company: 'levva',
+  keepCompanyCase: true,
   segment: 'Self Storage',
   platform: 'Web, tablet e mobile',
   year: '2026',

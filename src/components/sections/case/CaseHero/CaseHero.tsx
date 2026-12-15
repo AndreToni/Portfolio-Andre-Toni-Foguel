@@ -1,4 +1,4 @@
-import { type FC } from 'react'
+import { type CSSProperties, type FC } from 'react'
 import Image from 'next/image'
 import type { CaseData } from '@/content/cases'
 import { Breadcrumb } from '@/components/ui/Breadcrumb/Breadcrumb'
@@ -16,6 +16,10 @@ export type CaseHeroData = Pick<
   coverImage?: string
   /** Rótulo do card de KPI — padrão "Resultado" */
   kpiLabel?: string
+  /** Rótulo do campo de segmento — padrão "Segmento" */
+  segmentLabel?: string
+  /** Mostra o nome da empresa como escrito (ex.: "levva"), sem caixa alta */
+  keepCompanyCase?: boolean
 }
 
 interface CaseHeroProps {
@@ -28,6 +32,9 @@ interface CaseHeroProps {
  * Layout: meta + título à esquerda · imagem de capa à direita (desktop).
  */
 export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
+  /* Empresa, Ano e Papel sempre aparecem; os demais são opcionais */
+  const metaCount = 3 + [data.segment, data.platform, data.duration].filter(Boolean).length
+
   const breadcrumbs = [
     { label: 'Home', href: '/' },
     { label: 'Trabalhos', href: '/#trabalhos' },
@@ -63,15 +70,22 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
               )}
             </div>
 
-            {/* Grid de meta */}
-            <dl className={styles.CaseHero__Meta}>
+            {/* Grid de meta — uma coluna por item, ocupando toda a largura */}
+            <dl
+              className={styles.CaseHero__Meta}
+              style={{ '--meta-cols': metaCount } as CSSProperties}
+            >
               <div className={styles.CaseHero__MetaItem}>
                 <dt className={styles.CaseHero__MetaLabel}>Empresa</dt>
-                <dd className={styles.CaseHero__MetaValue}>{data.company}</dd>
+                <dd
+                  className={`${styles.CaseHero__MetaValue} ${data.keepCompanyCase ? styles['CaseHero__MetaValue--asIs'] : ''}`}
+                >
+                  {data.company}
+                </dd>
               </div>
               {data.segment && (
                 <div className={styles.CaseHero__MetaItem}>
-                  <dt className={styles.CaseHero__MetaLabel}>Segmento</dt>
+                  <dt className={styles.CaseHero__MetaLabel}>{data.segmentLabel ?? 'Segmento'}</dt>
                   <dd className={styles.CaseHero__MetaValue}>{data.segment}</dd>
                 </div>
               )}

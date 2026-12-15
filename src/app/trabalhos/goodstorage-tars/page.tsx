@@ -14,7 +14,8 @@ import { CaseExplore } from '@/components/sections/case/CaseExplore/CaseExplore'
 import { TarsPrototype } from '@/components/sections/case/tars/TarsPrototype'
 import { CaseNav } from '@/components/ui/CaseNav/CaseNav'
 import { BannerSection } from '@/components/sections/BannerSection/BannerSection'
-import { TARS_LEGACY_HREF, TARS_SLUG } from '@/content/tars'
+import { TARS_SLUG } from '@/content/tars'
+import { DESIGN_IA_SLUG } from '@/content/designIA'
 import {
   TARS_V2_FINDINGS,
   TARS_V2_HERO,
@@ -130,8 +131,7 @@ export default function TarsCasePage() {
           O Figma deixou de ser o lugar de decidir regras e passou a cuidar do refinamento visual e
           da documentação.
         </RichP>
-        {/* Destino provisório até o Case 2 existir: seção de IA da página legado */}
-        <RichLink href={`${TARS_LEGACY_HREF}#ia`}>Como esse processo com IA funciona</RichLink>
+        <RichLink href={`/trabalhos/${DESIGN_IA_SLUG}`}>Como esse processo com IA funciona</RichLink>
       </CaseRichSection>
 
       <CaseRichSection

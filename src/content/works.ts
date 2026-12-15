@@ -1,5 +1,6 @@
 import type { Work } from '@/types'
 import { TARS_V2_HERO } from '@/content/tarsV2'
+import { DESIGN_IA_HERO, DESIGN_IA_SLUG } from '@/content/designIA'
 
 export const WORKS: Work[] = [
   {
@@ -15,6 +16,23 @@ export const WORKS: Work[] = [
       metrics: [
         { value: '75%', label: 'menos tempo por alteração' },
         { value: '67%', label: 'menos rodadas de validação' },
+        { value: '90%', label: 'menos dúvidas de alinhamento' },
+      ],
+    },
+  },
+  {
+    id: DESIGN_IA_SLUG,
+    // Mesmo título e subtítulo da página do case
+    title: DESIGN_IA_HERO.title,
+    description: DESIGN_IA_HERO.subtitle,
+    category: 'PROCESSO · IA APLICADA AO DESIGN',
+    image: '/works/design-com-ia.webp',
+    href: `/trabalhos/${DESIGN_IA_SLUG}`,
+    featured: {
+      label: 'Case em destaque',
+      metrics: [
+        { value: '1–2h', label: 'para a 1ª versão do alta fidelidade' },
+        { value: '<1h', label: 'para gerar o Figma' },
         { value: '90%', label: 'menos dúvidas de alinhamento' },
       ],
     },
