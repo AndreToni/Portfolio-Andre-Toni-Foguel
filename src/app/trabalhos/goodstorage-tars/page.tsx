@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/content/share'
-import { CalendarClock, CircleCheck, Compass, Handshake, Lightbulb, RotateCcw, UserX } from 'lucide-react'
+import { CalendarClock, CircleCheck, Compass, FileSearch, Handshake, LayoutTemplate, Lightbulb, MessagesSquare, RotateCcw, UserX } from 'lucide-react'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import {
   CaseRichSection,
@@ -21,6 +21,7 @@ import {
   TARS_V2_HERO,
   TARS_V2_LEARNINGS,
   TARS_V2_METRICS,
+  TARS_V2_APPROACH,
   TARS_V2_NAV,
   TARS_V2_PEOPLE,
   TARS_V2_TIMELINE,
@@ -41,6 +42,13 @@ export const metadata: Metadata = {
     images: [SHARE_IMAGE],
   },
 }
+
+const APPROACH_ICONS = [
+  <FileSearch key="desk" size={20} />,
+  <MessagesSquare key="entrevistas" size={20} />,
+  <Lightbulb key="brainstorm" size={20} />,
+  <LayoutTemplate key="wireframe" size={20} />,
+]
 
 const PROTOTYPE_SCREENS = Object.fromEntries(
   ['workflows', 'contratos', 'orcamentos', 'locatarios', 'blacklist', 'parametros'].map((file) => {
@@ -85,7 +93,7 @@ export default function TarsCasePage() {
           simples de cadastro precisavam ser feitas pelo TI direto no banco de dados.
         </RichP>
         <RichP>
-          A decisão foi construir um ERP próprio. O desafio ia além de construir.
+          A decisão foi construir um ERP próprio. Mas entregar um sistema novo não bastava.
         </RichP>
       </CaseRichSection>
 
@@ -120,12 +128,23 @@ export default function TarsCasePage() {
         index={2}
         title="Abordagem"
         heading="Discutir regras no wireframe, não no Figma"
+        wide={
+          <RichCards
+            columns={4}
+            items={TARS_V2_APPROACH.map((a, i) => ({ ...a, icon: APPROACH_ICONS[i] }))}
+          />
+        }
       >
         <RichP>
-          Sem acesso a quem opera, era preciso dar ao cliente algo que ele pudesse testar cedo.
-          Transformei o wireframe em instrumento de investigação: telas funcionais geradas com IA a
-          partir das histórias e dos componentes do Design System, publicadas em uma URL para o
-          cliente navegar e validar.
+          Sem acesso a quem opera, aproveitei ao máximo quem estava disponível. Primeiro, organizei
+          o que já existia e ouvi os times do cliente.
+        </RichP>
+        <RichP>
+          Depois, transformei o wireframe em instrumento de investigação: telas funcionais geradas
+          com IA a partir das histórias e dos componentes do Design System.
+        </RichP>
+        <RichP>
+          Essas telas eram publicadas em uma URL para o cliente navegar e validar.
         </RichP>
         <RichP>
           O Figma deixou de ser o lugar de decidir regras e passou a cuidar do refinamento visual e
@@ -177,6 +196,10 @@ export default function TarsCasePage() {
           Levar as regras de negócio para o wireframe mudou onde o esforço acontecia: os ajustes
           ficaram mais baratos, as aprovações mais rápidas e a Engenharia ganhou uma referência
           funcional mais cedo.
+        </RichP>
+        <RichP>
+          A dor do TI também ganhou resposta própria: um módulo de dados mestres para editar
+          cadastros sem mexer no banco de dados.
         </RichP>
       </CaseRichSection>
 

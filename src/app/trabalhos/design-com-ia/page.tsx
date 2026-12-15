@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
 import {
-  Database,
-  GitCompare,
   LayoutTemplate,
   Link2,
   PenTool,
@@ -52,12 +50,7 @@ export const metadata: Metadata = {
 }
 
 const EVOLUTION_ICONS = [<TriangleAlert key="ds" size={20} />, <Unplug key="wire" size={20} />]
-const SOLUTION_ICONS = [
-  <Database key="contexto" size={20} />,
-  <LayoutTemplate key="wireframe" size={20} />,
-  <GitCompare key="alinhamento" size={20} />,
-  <PenTool key="figma" size={20} />,
-]
+const SOLUTION_ICONS = [<LayoutTemplate key="wireframe" size={20} />, <PenTool key="figma" size={20} />]
 const LEARNING_ICONS = [<Workflow key="processo" size={20} />, <Link2 key="elo" size={20} />]
 
 /**
@@ -172,6 +165,11 @@ export default function DesignIACasePage() {
         <RichP>
           Cada artefato passou a nascer do anterior: briefing, história, wireframe e Figma.
         </RichP>
+        <RichP>
+          Um contexto central do módulo garante que trocar de pessoa no projeto não signifique
+          recomeçar do zero, e a IA compara wireframe e história para apontar divergências antes de
+          qualquer tela final.
+        </RichP>
       </CaseRichSection>
 
       <CaseRichSection
@@ -194,7 +192,8 @@ export default function DesignIACasePage() {
       >
         <RichP>
           O tempo antes gasto em produzir e corrigir artefatos passou a ir para as decisões de
-          produto.
+          produto. No fim, a IA passou a atuar do Discovery até a prototipação, com supervisão em
+          cada etapa.
         </RichP>
         <RichP>
           O processo foi definido para este projeto e segue em uso nele. A estrutura, porém, pode

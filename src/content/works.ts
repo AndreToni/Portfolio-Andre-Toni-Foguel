@@ -31,8 +31,8 @@ export const WORKS: Work[] = [
     featured: {
       label: 'Case em destaque',
       metrics: [
-        { value: '1–2h', label: 'para a 1ª versão do alta fidelidade' },
-        { value: '<1h', label: 'para gerar o Figma' },
+        { value: '1–2h', label: 'para a 1ª versão de uma história' },
+        { value: '<1h', label: 'por ajuste' },
         { value: '90%', label: 'menos dúvidas de alinhamento' },
       ],
     },

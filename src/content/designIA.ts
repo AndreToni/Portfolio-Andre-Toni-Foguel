@@ -47,16 +47,8 @@ export const DESIGN_IA_EVOLUTION = [
 /** Solução: o que cada parte do fluxo garante */
 export const DESIGN_IA_SOLUTION = [
   {
-    title: 'Contexto que não se perde',
-    text: 'Transcrições, briefing e sistema legado alimentam um contexto central do módulo. Toda etapa parte dele, então trocar de pessoa no projeto não significa recomeçar do zero.',
-  },
-  {
     title: 'Wireframe funcional a partir da história',
     text: 'A IA gera telas navegáveis a partir da história e dos componentes do Design System dos devs. O resultado é versionado e publicado em uma URL para o cliente validar.',
-  },
-  {
-    title: 'História e wireframe sempre alinhados',
-    text: 'Quando o cliente pede ajustes, a IA compara o wireframe atualizado com a história e aponta as divergências antes de qualquer tela final.',
   },
   {
     title: 'Figma gerado do que já foi aprovado',
@@ -65,9 +57,9 @@ export const DESIGN_IA_SOLUTION = [
 ]
 
 export const DESIGN_IA_METRICS = [
-  { value: '4–6h → 1–2h', title: 'Primeira versão do alta fidelidade', text: 'O wireframe gerado por IA a partir da história e do Design System tangibilizava a solução em menos tempo e com mais assertividade.' },
-  { value: '2–4h → até 1h', title: 'Ajustes', text: 'Simples em menos de 1h; os complexos em até 2h.' },
-  { value: '4h+ → <1h', title: 'Figma', text: 'Gerado em minutos; correções em alta fidelidade em bem menos de 1h.' },
+  { value: '4–6h → 1–2h', title: 'Primeira versão de uma história', text: 'O wireframe gerado por IA a partir da história e do Design System tangibilizava a solução em menos tempo e com mais assertividade.' },
+  { value: '~4h → <1h', title: 'Ajustes', text: 'De ~4h de ajuste em alta fidelidade para menos de 1h nos wireframes com apoio de IA.' },
+  { value: 'Minutos', title: 'Figma', text: 'Para gerar o Figma de uma história aprovada, a partir do wireframe.' },
   { value: '90%', title: 'Menos dúvidas de alinhamento', text: 'Entre histórias e especificações visuais.' },
 ]
 
@@ -83,6 +75,6 @@ export const DESIGN_IA_LEARNINGS = [
 ]
 
 export const DESIGN_IA_NEXT_STEP = {
-  title: 'Agentes de personas antes da validação',
-  text: 'Criar agentes de personas para analisar as telas antes da validação com o cliente, antecipando ajustes que hoje ainda chegam nessa etapa.',
+  title: 'Além da prototipação',
+  text: 'O processo chegou até a prototipação, e daqui em diante as possibilidades ficam abertas. Dois caminhos ainda não explorados: testes de usabilidade com agentes simulando personas, antes da validação com o cliente, e o apoio da IA no handoff.',
 }

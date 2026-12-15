@@ -371,6 +371,11 @@
   gap: var(--space-4);
 }
 
+/* Figuras (fluxo, protótipo) logo após outro bloco ganham mais respiro: 16 + 24 = 40px */
+.CaseRichSection__Wide > * + :has(> figure) {
+  margin-top: var(--space-6);
+}
+
 /* ── Tablet ── */
 @media (min-width: 860px) {
   .CaseRichSection {

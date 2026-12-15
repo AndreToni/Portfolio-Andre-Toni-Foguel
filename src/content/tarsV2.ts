@@ -44,6 +44,14 @@ export const TARS_V2_PEOPLE = [
   },
 ]
 
+/** Abordagem: o caminho até o wireframe, em sequência */
+export const TARS_V2_APPROACH = [
+  { title: 'Desk research', text: 'Análise do material de briefing entregue no início do projeto.' },
+  { title: 'Entrevistas exploratórias', text: 'Conversas com os times de TI e de negócios do cliente.' },
+  { title: 'Brainstorm com a PO', text: 'Alinhamento das soluções antes de ir para o wireframe.' },
+  { title: 'Wireframe navegável', text: 'As regras de negócio validadas pelo cliente antes da alta fidelidade.' },
+]
+
 export const TARS_V2_FINDINGS = [
   {
     title: 'Orçamentos, mais que um envio',
@@ -69,8 +77,8 @@ export const TARS_V2_TIMELINE = [
     text: 'O prazo inicial foi revisto e o time cresceu: o tamanho real do ERP só ficou claro quando as regras começaram a ser validadas.',
   },
   {
-    title: 'Retorno nas homologações',
-    text: 'Como o produto ainda está em desenvolvimento, os indicadores de negócio só virão depois do lançamento. Nas homologações, QA e cliente deram retorno positivo sobre as funcionalidades.',
+    title: 'Uma troca que não pesou na homologação',
+    text: 'Nos módulos validados em homologação, os usuários-chave usaram a nova interface sem sentir a ruptura da troca de sistema. A confirmação definitiva só virá com o produto em operação, assim como os indicadores de negócio.',
   },
 ]
 
