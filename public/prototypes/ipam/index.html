@@ -180,6 +180,7 @@ select.Input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .Panel.is-wide .Side__Bottom { align-items: stretch; }
 .Side__Bottom hr { width: 40px; border: 0; border-top: 1px solid var(--grey1); }
 .Panel.is-wide .Side__Bottom hr { width: 100%; }
+.PHead__Menu, .Side__Close, .Scrim { display: none; }
 .Main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
 .PHead { height: 84px; border-bottom: 1px solid var(--grey1); display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 66px 0 24px; }
 .PHead__User { text-align: right; }
@@ -284,22 +285,40 @@ select.Input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 @media (max-width: 760px) {
   .LoginW { grid-template-columns: 1fr; grid-template-rows: 200px 1fr; }
   .LoginW__Form { padding: 32px 24px; justify-content: flex-start; }
-  .Panel, .Panel.is-wide { grid-template-columns: 64px 1fr; }
-  .Side, .Panel.is-wide .Side { padding: 24px 12px; }
-  .Panel.is-wide .Side { position: fixed; left: 0; top: 0; width: 248px; padding: 24px 16px; box-shadow: 4px 0 16px rgba(57,60,57,.18); }
-  .Side__Expand { top: 28px; left: 50px; width: 28px; height: 28px; }
-  .Panel.is-wide .Side__Expand { left: 234px; }
-  .Panel.is-wide .Main { grid-column: 2; }
-  .PHead { padding: 0 16px; height: 72px; }
-  .PMain { padding: 24px 16px 40px; gap: 24px; }
+  /* Painel no celular, como no Figma: menu no topo abre a gaveta lateral */
+  .Panel, .Panel.is-wide { grid-template-columns: 1fr; }
+  .Side, .Panel.is-wide .Side { position: fixed; left: 0; top: 0; width: min(320px, 86vw); padding: 24px; transform: translateX(-100%); transition: transform .2s; z-index: 30; }
+  .Panel.is-drawer .Side { transform: none; }
+  .Panel.is-drawer .Scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(32,34,32,.45); }
+  .Side__Close { display: grid; place-items: center; width: 32px; height: 32px; margin: -4px 0 0 -4px; color: var(--grey3); }
+  .Side__Expand { display: none; }
+  .Side__Top, .Side__Bottom, .Panel.is-wide .Side__Top, .Panel.is-wide .Side__Bottom { align-items: stretch; }
+  .Side__Logo { width: 96px; height: auto; content: url(assets/p-logo.svg); }
+  .Side__Item span { display: inline; }
+  .Side__Bottom hr { width: 100%; }
+  .PHead { padding: 0 24px; height: 72px; justify-content: space-between; }
+  .PHead__Menu { display: grid; place-items: center; width: 32px; height: 32px; margin-left: -6px; }
+  .PHead__User { display: none; }
+  .PMain { padding: 32px 24px 40px; gap: 24px; }
   .H1 { font-size: 24px; }
   .Box h2, .FormSec h2 { font-size: 18px; }
-  .Data { grid-template-columns: 1fr 1fr; }
-  .FormCard, .HeadCard { grid-template-columns: 48px 1fr 1fr; }
-  .FormCard__Ic, .HeadCard > .Av { grid-row: span 2; }
+  .Data { grid-template-columns: 1fr; }
+  .FormCard, .HeadCard { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
   .Actions2 { grid-template-columns: 1fr; gap: 12px; }
-  .Tbl th, .Tbl td { padding: 16px 12px; }
   .Box__Row .Btn { width: 100%; }
+  /* Tabelas viram cards empilhados */
+  .Tbl table { min-width: 0; }
+  .Tbl thead { display: none; }
+  .Tbl tr { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px 56px 24px 16px; position: relative; border-top: 1px solid var(--grey1); }
+  .Tbl tbody tr:first-child { border-top: 0; }
+  .Tbl td, .Tbl td:last-child { display: block; padding: 0; border: 0; text-align: left; }
+  .Tbl td:last-child { position: absolute; top: 16px; right: 12px; }
+  .Tbl td.m-hide { display: none; }
+  .Tbl .RedDot { left: 8px; top: -14px; }
+  .Tbl .Tags { max-width: none; }
+  .Tbl .Tags--col { flex-direction: row; flex-wrap: wrap; }
+  .RList { flex-direction: column; overflow: visible; }
+  .RItem { flex: auto; }
 }
 </style>
 </head>
@@ -775,7 +794,7 @@ const UC_USERS = [
 ]
 const PST = { enviado: ['Enviado', 'submit'], aguardando: ['Aguardando validação', 'correction'], animador: ['Aprovado por animador', 'concluded'], aprovado: ['Aprovado', 'concluded'], correcao: ['Em correção', 'correction'] }
 const P = {
-  screen: 'login', view: 'ucs', uc: 'Monat', ucTab: 'mapa', fid: null, sel: 0, wide: false, fmenu: false, filters: { ucs: [], equipe: [] }, q: '', layer: null, errors: {}, accClosed: false, general: '', ucDone: false,
+  screen: 'login', view: 'ucs', uc: 'Monat', ucTab: 'mapa', fid: null, sel: 0, wide: false, drawer: false, fmenu: false, filters: { ucs: [], equipe: [] }, q: '', layer: null, errors: {}, accClosed: false, general: '', ucDone: false,
   forms: {
     atores: { id: 'Rio Negro', st: 'enviado', items: ORGS().map((o, i) => ({ ...o, ok: false, notes: {} })) },
     infra: { id: 'Barcelos', st: 'aguardando', dot: true, items: COMS().map((c, i) => ({ ...c, familias: c.familias || ['', '18', '24'][i], energia: c.energia.length ? c.energia : ['Gerador'], agua: c.agua.length ? c.agua : ['Rio'], ok: false, notes: {} })) },
@@ -804,17 +823,19 @@ function pLogin() {
 function pShell(content) {
   const nav = [['equipe', 'p-ic-equipe', 'Gestão de equipe'], ['ucs', 'p-ic-ucs', 'Unidades de Conservação']]
   const cur = P.view === 'equipe' ? 'equipe' : 'ucs'
-  return `<div class="Panel ${P.wide ? 'is-wide' : ''}">
+  return `<div class="Panel ${P.wide ? 'is-wide' : ''} ${P.drawer ? 'is-drawer' : ''}">
     <aside class="Side" aria-label="Menu">
       <div class="Side__Top">
+        <button class="Side__Close" data-a="pdrawer" aria-label="Fechar menu">${I('x')}</button>
         <img class="Side__Logo" src="assets/p-symbol.svg" alt="SOMUC">
         <nav class="Side__Nav">${nav.map(([v, ic, l]) => `<button class="Side__Item ${cur === v ? 'is-on' : ''}" data-a="pview" data-id="${v}" title="${l}" aria-current="${cur === v}"><img src="assets/${ic}.svg" width="24" height="24" alt=""><span>${l}</span></button>`).join('')}</nav>
       </div>
-      <div class="Side__Bottom"><hr><button class="Side__Item" data-a="plogout" title="Sair"><img src="assets/p-ic-sair.svg" width="24" height="24" alt=""><span>Sair</span></button></div>
+      <div class="Side__Bottom"><hr><button class="Side__Item" data-a="plogout" title="Sair"><img src="assets/p-ic-sair.svg" width="24" height="24" alt=""><span>Sair da conta</span></button></div>
       <button class="Side__Expand" data-a="pwide" aria-label="${P.wide ? 'Recolher' : 'Expandir'} menu"><img src="assets/p-ic-expand.svg" width="16" height="16" alt=""></button>
     </aside>
+    <div class="Scrim" data-a="pdrawer"></div>
     <div class="Main">
-      <header class="PHead"><div class="PHead__User"><b>Jorge Alencar</b><span>jorge@gmail.com</span></div><span class="Av" style="width:44px;height:44px;font-size:16px">JF</span></header>
+      <header class="PHead"><button class="PHead__Menu" data-a="pdrawer" aria-label="Abrir menu"><img src="assets/menu.svg" width="21" height="18" alt=""></button><div class="PHead__User"><b>Jorge Alencar</b><span>jorge@gmail.com</span></div><span class="Av" style="width:44px;height:44px;font-size:16px">JF</span></header>
       <main class="PMain">${content}</main>
       <footer class="PFoot">Feito por <b>IPAM Amazônia</b></footer>
     </div>
@@ -857,7 +878,7 @@ function pUc() {
     <div class="Field"><label class="Field__Top" for="gen">Apontamento para correção nos formulários</label><textarea class="Input" id="gen" placeholder="Inserir apontamento de correção">${esc(P.general)}</textarea>${P.errors.gen ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.gen}</p>` : ''}</div>
     <button class="Btn Btn--primary" style="width:280px;max-width:100%;margin-top:-16px" data-a="genFix">Enviar para correção</button>`
   const users = `<div class="Tbl"><table><thead><tr><th>Nome</th><th>Perfil</th><th>Formulários</th><th>Organização</th><th>Celular</th><th>Email</th><th><button class="Square" style="display:inline-grid" data-a="addUser" aria-label="Adicionar usuário">${I('plus')}</button></th></tr></thead><tbody>
-    ${UC_USERS.map(([n, r, fs, o, e]) => `<tr><td>${n}</td><td>${roleTag(r)}</td><td><div class="Tags Tags--col">${fs.map((x) => tag([x, 'form'])).join('')}</div></td><td>${o}</td><td>(92) 996325-4816</td><td>${e}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('')}</tbody></table></div>${pager}`
+    ${UC_USERS.map(([n, r, fs, o, e]) => `<tr><td>${n}</td><td>${roleTag(r)}</td><td><div class="Tags Tags--col">${fs.map((x) => tag([x, 'form'])).join('')}</div></td><td class="m-hide">${o}</td><td class="m-hide">(92) 996325-4816</td><td class="m-hide">${e}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('')}</tbody></table></div>${pager}`
   return `<nav class="Crumbs"><button data-a="pview" data-id="ucs">Unidades de Conservação</button>${I('chev-r', 'i i--sm')}<span>${esc(u.nome)}</span></nav>
   <h1 class="H1">${esc(u.nome)}</h1>
   <div class="Box"><h2>Dados da UC</h2><div class="Data"><div><small>Animador</small>${tag(u.anim)}</div><div><small>Mapa de colaboradores</small>${tag(u.mapa)}</div><div><small>Atualizações</small><span>${u.at}</span></div><div><small>Situação</small>${tag(ucSit(u))}</div></div></div>
@@ -901,7 +922,7 @@ function pReview() {
   ${P.errors.review ? `<p class="Err">${I('x-circle', 'i i--sm')}${P.errors.review}</p>` : ''}
   ${locked ? `<p style="color:var(--span)">${f.st === 'aprovado' ? 'Este formulário foi aprovado.' : 'Este formulário voltou para o colaborador corrigir.'}</p>` : `<div class="Actions2"><button class="Btn Btn--primary" data-a="askFinal">Finalizar</button><button class="Btn Btn--outline" data-a="askFix">Pedir correção</button></div>`}`
 }
-const userRows = (rows) => rows.map(([n, rs, ucs, o, e]) => `<tr><td>${esc(n)}</td><td><div class="Tags Tags--col">${rs.map(roleTag).join('')}</div></td><td><div class="Tags">${ucs.length ? ucs.map((x) => tag([x, 'form'])).join('') : tag(['Sem vínculo', 'start'])}</div></td><td>${esc(o)}</td><td>(92) 996325-4816</td><td>${esc(e)}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center">Nenhum usuário encontrado.</td></tr>'
+const userRows = (rows) => rows.map(([n, rs, ucs, o, e]) => `<tr><td>${esc(n)}</td><td><div class="Tags Tags--col">${rs.map(roleTag).join('')}</div></td><td><div class="Tags">${ucs.length ? ucs.map((x) => tag([x, 'form'])).join('') : tag(['Sem vínculo', 'start'])}</div></td><td class="m-hide">${esc(o)}</td><td class="m-hide">(92) 996325-4816</td><td class="m-hide">${esc(e)}</td><td><span class="Dots">${I('dots')}</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center">Nenhum usuário encontrado.</td></tr>'
 const filterUsers = () => USERS.filter((u) => (!P.q || u[0].toLowerCase().includes(P.q.toLowerCase())) && passes('equipe', { Perfil: u[1], 'Organização': [u[3]] }))
 function pEquipe() {
   return `<h1 class="H1">Gestão de equipe</h1>
@@ -945,11 +966,12 @@ function panelAction(a, el, ev) {
     case 'toast': return toast(d.msg)
     case 'ppass': { const s = $('#ps'); s.type = s.type === 'password' ? 'text' : 'password'; return }
     case 'plogin': { const e = $('#pe').value, s = $('#ps').value; if (!/^\S+@\S+\.\S+$/.test(e) || s.length < 6) { P.errors = { login: 'Seu e-mail ou/e senha não foi digitado corretamente.' }; return renderPanel() } P.errors = {}; P.screen = 'app'; return renderPanel() }
-    case 'plogout': P.screen = 'login'; P.wide = false; P.fmenu = false; return renderPanel()
+    case 'plogout': P.screen = 'login'; P.wide = false; P.drawer = false; P.fmenu = false; return renderPanel()
     case 'pwide': P.wide = !P.wide; return renderPanel()
+    case 'pdrawer': P.drawer = !P.drawer; return renderPanel()
     case 'fmenu': P.fmenu = !P.fmenu; return renderPanel()
     case 'fpick': { const f = P.filters[P.view]; P.filters[P.view] = f.includes(d.v) ? f.filter((x) => x !== d.v) : [...f, d.v]; return renderPanel() }
-    case 'pview': syncNotes(); P.fmenu = false; if (matchMedia('(max-width: 760px)').matches) P.wide = false; P.view = d.id; P.q = ''; P.errors = {}; return renderPanel()
+    case 'pview': syncNotes(); P.fmenu = false; P.drawer = false; P.view = d.id; P.q = ''; P.errors = {}; return renderPanel()
     case 'openUc': syncNotes(); P.uc = d.id; P.view = 'uc'; P.ucTab = 'mapa'; P.errors = {}; return renderPanel()
     case 'ucTab': syncNotes(); P.ucTab = d.id; return renderPanel()
     case 'openForm': syncNotes(); P.fid = d.id; P.sel = 0; P.view = 'review'; P.errors = {}; P.accClosed = false; P.forms[d.id].dot = false; return renderPanel()
@@ -1003,7 +1025,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.matches('tr[data-a]')) panelAction(ev.target.dataset.a, ev.target, ev)
   if (ev.key === 'Escape') {
-    if (PERFIL === 'cientista') { if (P.layer || P.fmenu) { P.layer = null; P.fmenu = false; renderPanel() } }
+    if (PERFIL === 'cientista') { if (P.layer || P.fmenu || P.drawer) { P.layer = null; P.fmenu = false; P.drawer = false; renderPanel() } }
     else if (A.layer || A.menu) { A.layer = null; A.menu = false; renderApp() }
   }
 })
