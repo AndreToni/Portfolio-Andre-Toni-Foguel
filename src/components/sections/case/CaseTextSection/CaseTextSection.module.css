@@ -26,6 +26,12 @@
   gap: var(--space-12);
 }
 
+/* ── Área larga abaixo do texto (protótipo) — mesma largura do conteúdo ── */
+.CaseTextSection__Wide {
+  width: 100%;
+  min-width: 0;
+}
+
 /* ── Grid — título sempre à esquerda ── */
 .CaseTextSection__Grid {
   display: grid;

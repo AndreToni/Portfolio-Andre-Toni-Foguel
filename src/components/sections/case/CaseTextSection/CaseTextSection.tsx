@@ -1,4 +1,4 @@
-import { type FC } from 'react'
+import { type FC, type ReactNode } from 'react'
 import type { CaseSectionContent } from '@/content/cases'
 import { SectionReveal } from '@/components/ui/SectionReveal/SectionReveal'
 import styles from './CaseTextSection.module.css'
@@ -8,6 +8,8 @@ interface CaseTextSectionProps {
   data: CaseSectionContent
   /** Índice da seção (0-based) — define tema automaticamente */
   index: number
+  /** Conteúdo largo abaixo do texto (ex.: protótipo navegável) */
+  wide?: ReactNode
 }
 
 /**
@@ -20,7 +22,7 @@ interface CaseTextSectionProps {
  * Layout: título sempre à esquerda · conteúdo à direita.
  * Animação: SectionReveal com stagger entre TitleCol e BodyCol.
  */
-export const CaseTextSection: FC<CaseTextSectionProps> = ({ id, data, index }) => {
+export const CaseTextSection: FC<CaseTextSectionProps> = ({ id, data, index, wide }) => {
   const theme = index % 2 === 0 ? 'dark' : 'light'
 
   return (
@@ -61,6 +63,8 @@ export const CaseTextSection: FC<CaseTextSectionProps> = ({ id, data, index }) =
             </div>
           </div>
         </SectionReveal>
+
+        {wide && <div className={styles.CaseTextSection__Wide}>{wide}</div>}
       </div>
     </section>
   )

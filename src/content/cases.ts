@@ -57,11 +57,6 @@ const NAV_SECTIONS = [
   { id: 'outros-projetos', label: 'Outros trabalhos' },
 ]
 
-/* Balq: mesmo menu, com o protótipo navegável antes dos números */
-const NAV_SECTIONS_BALQ = NAV_SECTIONS.flatMap((item) =>
-  item.id === 'numeros-do-projeto' ? [{ id: 'prototipo', label: 'Protótipo' }, item] : [item]
-)
-
 export const CASES: CaseData[] = [
   /* ─────────────────────────────────────
      Case 01 — Balq · Automação de pátio
@@ -80,7 +75,7 @@ export const CASES: CaseData[] = [
     kpi: 'O contrato com a Braskem foi fechado após o pitch, viabilizado diretamente pela solução construída.',
     tags: ['UX Research', 'Design System', 'Prototipação', 'B2B SaaS', 'Discovery'],
     coverImage: '/works/Banner-1.png',
-    navSections: NAV_SECTIONS_BALQ,
+    navSections: NAV_SECTIONS,
     context: {
       title: 'Contexto',
       paragraphs: [
