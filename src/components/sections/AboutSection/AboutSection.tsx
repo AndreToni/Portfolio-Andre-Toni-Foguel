@@ -61,22 +61,14 @@ export const AboutSection: FC = () => {
 
           <div className={styles.AboutSection__Manifesto}>
             <p>
-              Sou Product Designer há mais de 5 anos, com foco em produtos digitais
-              e sistemas complexos. Formado em Ciência da Computação, com MBA em
-              Inovação Orientada à IA com Experiência do Usuário, trabalho com
-              proximidade técnica e colaboro de forma eficiente com Produto e
-              Engenharia.
+              Sou Product Designer há mais de 5 anos, formado em Ciência da
+              Computação e com MBA em Inovação Orientada à IA. Trabalho perto de
+              Produto e Engenharia em sistemas complexos.
             </p>
             <p>
-              Atuei em contextos B2B, produtos regulados e ambientes
-              institucionais, lidando com regras de negócio complexas,
-              arquitetura da informação e design systems sob restrições reais de
-              tempo, tecnologia e operação.
-            </p>
-            <p>
-              Uso pesquisa, prototipação e validação para reduzir riscos e
-              orientar decisões de produto, tratando o design como ferramenta
-              estratégica, e não apenas como camada visual.
+              Já atuei em contextos B2B, regulados e institucionais. Uso pesquisa,
+              prototipação e IA para reduzir riscos e orientar decisões, não só
+              para desenhar telas.
             </p>
           </div>
 
