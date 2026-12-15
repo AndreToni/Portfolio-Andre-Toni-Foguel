@@ -85,7 +85,9 @@
   color: var(--color-text-on-light);
   text-transform: uppercase;
   letter-spacing: -0.01em;
-  text-wrap: balance; /* evita palavra órfã na última linha */
+  /* "pretty" preenche a linha antes de quebrar e só evita palavra órfã no fim;
+     "balance" igualava as linhas e quebrava o título no meio do card */
+  text-wrap: pretty;
   margin: 0;
 }
 
