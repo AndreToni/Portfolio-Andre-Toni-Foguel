@@ -70,7 +70,7 @@ const SOLUTION_ICONS = [
 ]
 const EVOLUTION_ICONS = [
   <Factory key="balq" size={20} />,
-  <Bot key="codify" size={20} />,
+  <Bot key="cogfy" size={20} />,
   <Warehouse key="levva" size={20} />,
 ]
 
@@ -166,7 +166,7 @@ export default function DesignSystemCasePage() {
         heading="Menos dúvidas, mais conversa sobre produto"
         wide={
           <>
-            <RichCards columns={3} items={DS_METRICS.map((m) => ({ ...m, highlight: true }))} />
+            <RichCards columns={2} items={DS_METRICS.map((m) => ({ ...m, highlight: true }))} />
             <RichNote>
               Observado ao longo do projeto, comparando as dúvidas dos devs antes e depois do
               sistema.

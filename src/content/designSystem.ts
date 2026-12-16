@@ -82,8 +82,7 @@ export const DS_SOLUTIONS = [
 /** Impacto: números do projeto no formato de métricas dos cases em destaque */
 export const DS_METRICS = [
   { value: '50%', text: 'menos dúvidas dos devs sobre componentes.' },
-  { value: '100', text: 'componentes documentados e publicados.' },
-  { value: '8 → 2', text: 'modelos de card.' },
+  { value: '100%', text: 'da biblioteca no código espelhando o Figma.' },
 ]
 
 /** Evolução do projeto */
@@ -93,7 +92,7 @@ export const DS_EVOLUTION = [
     text: 'Design System de um produto industrial, pensado para operadores de fábrica.',
   },
   {
-    title: 'Codify (Indigo Hive)',
+    title: 'Cogfy (Indigo Hive)',
     text: 'Início da estruturação do Design System de um SaaS de agentes de IA.',
   },
   {
