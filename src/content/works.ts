@@ -1,6 +1,7 @@
 import type { Work } from '@/types'
 import { TARS_V2_HERO } from '@/content/tarsV2'
 import { DESIGN_IA_HERO, DESIGN_IA_SLUG } from '@/content/designIA'
+import { PREVER_HERO, PREVER_SLUG } from '@/content/prever'
 
 export const WORKS: Work[] = [
   {
@@ -48,13 +49,13 @@ export const WORKS: Work[] = [
     href: '/trabalhos/automacao-patio',
   },
   {
-    id: 'planosfunerarios-mobile',
-    title: 'Experiência digital para planos funerários multirregionais',
-    description:
-      'Estruturação de hub de acesso considerando regras por plano, estado e ano, com foco em uso mobile.',
-    category: 'PLANOS FUNERÁRIOS · MOBILE',
+    id: PREVER_SLUG,
+    // Mesmo título e subtítulo da página do case
+    title: PREVER_HERO.title,
+    description: PREVER_HERO.subtitle,
+    category: PREVER_HERO.category,
     image: '/works/work-02.png',
-    href: '/trabalhos/planosfunerarios-mobile',
+    href: `/trabalhos/${PREVER_SLUG}`,
   },
   {
     id: 'design-system-plataformas',

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo Prever · Angeplus</title>
+<!--
+  Protótipo navegável da Prever (Angeplus), montado com as telas do Figma.
+  ?linha=hub | contratar | planos | saude | clube  ·  &d=desktop (só o Clube tem painel desktop)
+  Cada tela é o recorte do frame do Figma; as áreas clicáveis seguem as posições dos componentes.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #f3f3f3; }
+  body { overflow: hidden; font-family: system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .Scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+  .Scroll::-webkit-scrollbar { display: none; }
+  .Page { position: relative; }
+  .Page img, .Menu img, .Sheet img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  .Menu { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+  .Hot { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 8px; }
+  .Hot:focus-visible { outline: 2px solid #0a6cff; outline-offset: 2px; }
+  /* Toque fora de uma área clicável: as áreas piscam, como no modo de apresentação do Figma */
+  .hint .Hot { background: rgba(10, 108, 255, .18); box-shadow: inset 0 0 0 2px rgba(10, 108, 255, .55); transition: background .2s; }
+  .Dim { position: absolute; inset: 0; z-index: 3; background: rgba(0, 0, 0, .45); }
+  .Sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; border-radius: 16px 16px 0 0; overflow: hidden; background: #fff; }
+  /* Clube: seletor de cidade (não existe no Figma; segue o estilo do sheet de Categorias) */
+  .Loc { position: absolute; display: flex; align-items: center; gap: 8px; background: #fff; pointer-events: none;
+         font: 400 16px/24px 'Encode Sans', system-ui, sans-serif; color: #4f525a; white-space: nowrap; }
+  .Loc svg { flex: none; }
+  /* Modal "Selecione sua cidade" do Figma (Clube Vantagens | Home) */
+  .CityWrap { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; }
+  .CityModal { position: relative; width: 328px; padding: 12px 16px 16px; border-radius: 8px; background: #f5f5f5; flex: none;
+               box-shadow: 0 2px 6px rgba(17,21,28,.12), 0 4px 24px rgba(17,21,28,.12); font-family: 'Encode Sans', system-ui, sans-serif; color: #11151c;
+               animation: pop .18s ease-out; }
+  @keyframes pop { from { opacity: 0; } }
+  .CityModal h2 { margin: 0 0 12px; font-size: 20px; line-height: 24px; font-weight: 600; }
+  .Field { position: relative; margin-bottom: 36px; }
+  .Field label { display: block; margin-bottom: 4px; font-size: 12px; line-height: 18px; }
+  .Select { display: flex; width: 100%; height: 48px; align-items: center; justify-content: space-between; padding: 0 16px; border: 1px solid #d3d6de;
+            border-radius: 8px; background: transparent; cursor: pointer; font: 400 16px/24px 'Encode Sans', system-ui, sans-serif; color: #11151c; text-align: left; }
+  .Select.empty { color: #adb0ba; }
+  .Select:disabled { cursor: default; }
+  .Select[aria-expanded="true"] { border-color: #0076cb; }
+  .Drop { position: absolute; left: 0; right: 0; top: 74px; z-index: 2; max-height: 176px; overflow-y: auto; padding: 8px; border-radius: 8px; background: #fff;
+          box-shadow: 0 0 8px rgba(17,21,28,.14), 0 8px 26px rgba(17,21,28,.14); }
+  .Opt { display: block; width: 100%; height: 34px; margin-bottom: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+         text-align: left; font: 400 12px/18px 'Encode Sans', system-ui, sans-serif; color: #11151c; }
+  .Opt:last-child { margin-bottom: 0; }
+  .Opt[aria-selected="true"], .Opt:hover { background: #d3d6de; }
+  .Confirm { display: block; width: 100%; height: 40px; margin-top: 8px; border: 0; border-radius: 8px; background: #0076cb; color: #fff; cursor: pointer;
+             font: 600 14px/20px 'Encode Sans', system-ui, sans-serif; }
+  .Confirm:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="flows.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search)
+  var linha = params.get('linha') || 'hub'
+  var key = params.get('d') === 'desktop' ? linha + '-desktop' : linha
+  var flow = window.PREVER_FLOWS[key] || window.PREVER_FLOWS.hub
+  var app = document.getElementById('app')
+  /* ?tela= abre direto numa tela do fluxo (útil para revisar) */
+  var stack = [flow.screens[params.get('tela')] ? params.get('tela') : flow.start]
+
+  /* Estados e cidades do Clube. O Figma traz os 3 estados e as cidades do Paraná; as de SC e RS completam o exemplo */
+  var STATES = [
+    { name: 'Rio Grande do Sul', uf: 'RS', cities: ['Caxias do Sul', 'Passo Fundo', 'Porto Alegre'] },
+    { name: 'Santa Catarina', uf: 'SC', cities: ['Blumenau', 'Florianópolis', 'Joinville'] },
+    { name: 'Paraná', uf: 'PR', cities: ['Apucarana', 'Curitiba', 'Maringá', 'Ponta Grossa'] }
+  ]
+  var loc = { state: 'PR', city: 'Maringá' }
+  var city = 'Maringá - PR'
+  var CHEVRON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="#11151c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+  function cityLabel(s, p, k, interactive) {
+    var l = document.createElement('div')
+    l.className = 'Loc'
+    l.style.left = 20 * k + 'px'
+    l.style.top = (s.loc + 30) * k + 'px'
+    l.style.width = 250 * k + 'px'
+    l.style.height = 24 * k + 'px'
+    l.style.paddingLeft = 4 * k + 'px'
+    l.style.fontSize = 16 * k + 'px'
+    l.style.lineHeight = 24 * k + 'px'
+    l.innerHTML = '<span></span>' + CHEVRON
+    l.firstChild.textContent = city
+    l.lastChild.style.width = l.lastChild.style.height = 16 * k + 'px'
+    p.appendChild(l)
+    if (!interactive) return
+    var b = document.createElement('button')
+    b.className = 'Hot'
+    b.setAttribute('aria-label', 'Trocar cidade')
+    b.style.left = 16 * k + 'px'
+    b.style.top = (s.loc + 4) * k + 'px'
+    b.style.width = 200 * k + 'px'
+    b.style.height = 54 * k + 'px'
+    b.addEventListener('click', function (e) { e.stopPropagation(); openCities() })
+    p.appendChild(b)
+  }
+
+  function openCities() {
+    var draft = { state: loc.state, city: loc.city }
+    var open = null
+    var wrap = document.createElement('div')
+    wrap.className = 'CityWrap'
+    var dim = document.createElement('div')
+    dim.className = 'Dim'
+    var m = document.createElement('div')
+    m.className = 'CityModal'
+    m.setAttribute('role', 'dialog')
+    m.setAttribute('aria-label', 'Selecione sua cidade')
+    m.style.transform = 'scale(' + scale() + ')'
+    wrap.appendChild(m)
+    function close() { dim.remove(); wrap.remove() }
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close() })
+    function state() { return STATES.filter(function (st) { return st.uf === draft.state })[0] }
+
+    function field(label, id, value, placeholder, options, disabled, pick) {
+      var f = document.createElement('div')
+      f.className = 'Field'
+      f.innerHTML = '<label></label><button class="Select" type="button"><span></span>' + CHEVRON + '</button>'
+      f.firstChild.textContent = label
+      var sel = f.lastChild
+      sel.firstChild.textContent = value || placeholder
+      if (!value) sel.classList.add('empty')
+      sel.disabled = disabled
+      sel.setAttribute('aria-expanded', String(open === id))
+      sel.addEventListener('click', function () { open = open === id ? null : id; draw() })
+      if (open === id) {
+        var d = document.createElement('div')
+        d.className = 'Drop'
+        d.setAttribute('role', 'listbox')
+        options.forEach(function (o) {
+          var b = document.createElement('button')
+          b.className = 'Opt'
+          b.type = 'button'
+          b.setAttribute('role', 'option')
+          b.setAttribute('aria-selected', String(o.value === (id === 'state' ? draft.state : draft.city)))
+          b.textContent = o.label
+          b.addEventListener('click', function () { pick(o.value); open = null; draw() })
+          d.appendChild(b)
+        })
+        f.appendChild(d)
+      }
+      return f
+    }
+
+    function draw() {
+      var st = state()
+      m.innerHTML = '<h2>Selecione sua cidade</h2>'
+      m.appendChild(field('Estado', 'state', st && st.name, 'Selecione o seu estado',
+        STATES.map(function (x) { return { value: x.uf, label: x.name } }), false,
+        function (v) { if (v !== draft.state) { draft.state = v; draft.city = null } }))
+      m.appendChild(field('Cidade', 'city', draft.city, 'Selecione a sua cidade',
+        (st ? st.cities : []).map(function (c) { return { value: c, label: c } }), !st,
+        function (v) { draft.city = v }))
+      var ok = document.createElement('button')
+      ok.className = 'Confirm'
+      ok.type = 'button'
+      ok.textContent = 'Confirmar'
+      ok.disabled = !draft.city
+      ok.addEventListener('click', function () {
+        loc = draft
+        city = draft.city + ' - ' + draft.state
+        render()
+      })
+      m.appendChild(ok)
+    }
+    draw()
+    dim.addEventListener('click', close)
+    app.appendChild(dim)
+    app.appendChild(wrap)
+  }
+
+  function scale() { return window.innerWidth / flow.width }
+
+  function hotspots(list, el, k) {
+    list.forEach(function (h) {
+      var b = document.createElement('button')
+      b.className = 'Hot'
+      b.setAttribute('aria-label', h[4] === 'back' ? 'Voltar' : 'Abrir ' + h[4])
+      b.style.left = h[0] * k + 'px'
+      b.style.top = h[1] * k + 'px'
+      b.style.width = h[2] * k + 'px'
+      b.style.height = h[3] * k + 'px'
+      b.addEventListener('click', function (e) { e.stopPropagation(); go(h[4]) })
+      el.appendChild(b)
+    })
+  }
+
+  /* Uma tela: imagem rolável + menu fixo no rodapé (quando a tela tem menu) */
+  function page(s, k, interactive) {
+    var scroll = document.createElement('div')
+    scroll.className = 'Scroll'
+    var p = document.createElement('div')
+    p.className = 'Page'
+    p.style.height = s.h * k + 'px'
+    var img = new Image()
+    img.src = s.img
+    img.alt = ''
+    p.appendChild(img)
+    if (interactive) hotspots(s.hot, p, k)
+    if (s.loc != null) cityLabel(s, p, k, interactive)
+    scroll.appendChild(p)
+    if (s.menu) {
+      p.style.marginBottom = s.menuH * k + 'px'
+      var m = document.createElement('div')
+      m.className = 'Menu'
+      m.style.height = s.menuH * k + 'px'
+      var mi = new Image()
+      mi.src = s.menu
+      mi.alt = ''
+      m.appendChild(mi)
+      if (interactive) hotspots(s.menuHot, m, k)
+      return [scroll, m]
+    }
+    return [scroll]
+  }
+
+  function render() {
+    var k = scale()
+    var id = stack[stack.length - 1]
+    var s = flow.screens[id]
+    app.innerHTML = ''
+    if (s.kind === 'sheet' && stack.length > 1) {
+      /* Bottom sheet sobre a tela anterior */
+      var under = flow.screens[stack[stack.length - 2]]
+      page(under, k, false).forEach(function (n) { app.appendChild(n) })
+      var dim = document.createElement('div')
+      dim.className = 'Dim'
+      dim.addEventListener('click', function () { go('back') })
+      app.appendChild(dim)
+      var sh = document.createElement('div')
+      sh.className = 'Sheet'
+      sh.style.height = s.h * k + 'px'
+      var si = new Image()
+      si.src = s.img
+      si.alt = ''
+      sh.appendChild(si)
+      hotspots(s.hot, sh, k)
+      app.appendChild(sh)
+      return
+    }
+    page(s, k, true).forEach(function (n) { app.appendChild(n) })
+  }
+
+  function go(to) {
+    if (to === 'back') { if (stack.length > 1) stack.pop() }
+    else if (to !== stack[stack.length - 1]) stack.push(to)
+    render()
+  }
+
+  var timer
+  app.addEventListener('click', function (e) {
+    if (!e.target.isConnected || e.target.closest('.Hot') || e.target.closest('.Dim') || e.target.closest('.CityWrap')) return
+    app.classList.add('hint')
+    clearTimeout(timer)
+    timer = setTimeout(function () { if (!app.classList.contains('dbg')) app.classList.remove('hint') }, 600)
+  })
+
+  /* Pré-carrega as telas do fluxo */
+  Object.keys(flow.screens).forEach(function (id) {
+    var s = flow.screens[id]
+    new Image().src = s.img
+    if (s.menu) new Image().src = s.menu
+  })
+
+  var rt
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(render, 80) })
+  if (params.get('debug')) app.classList.add('hint'), app.classList.add('dbg')
+  render()
+})()
+</script>
+</body>
+</html>

@@ -23,7 +23,7 @@ export const AREAS: Area[] = [
     title: 'Sistemas regulados',
     description:
       'Produtos com requisitos rigorosos de auditoria e compliance.',
-    href: '/trabalhos/planosfunerarios-mobile',
+    href: '/trabalhos/planos-funerarios',
   },
   {
     id: '04',

@@ -38,6 +38,8 @@ interface TarsPrototypeProps {
   baseWidth?: Partial<Record<PrototypeDevice, number>>
   /** Aviso exibido no celular de quem visita */
   notice?: string
+  /** Dispositivo aberto de início no desktop — padrão: desktop */
+  defaultDevice?: PrototypeDevice
 }
 
 /** Simulação de tema: o dark segue o layout escuro explorado no Figma */
@@ -71,15 +73,17 @@ export const TarsPrototype: FC<TarsPrototypeProps> = ({
   product = 'TARS',
   baseWidth,
   notice = 'A interface foi pensada para desktop. Aqui você vê a versão mobile; para ver desktop e tablet, acesse pelo computador.',
+  defaultDevice = 'desktop',
 }) => {
   const [native, setNative] = useState<PrototypeDevice>('desktop')
-  const [chosen, setChosen] = useState<PrototypeDevice>('desktop')
+  const [chosen, setChosen] = useState<PrototypeDevice>(defaultDevice)
   const [moduleId, setModuleId] = useState<string>(modules[0].id)
   const [theme, setTheme] = useState<PrototypeTheme>('light')
   const ThemeIcon = THEMES.find((t) => t.id === theme)!.Icon
   const moduleLabel = modules.find((m) => m.id === moduleId)!.label
   const devices = moduleDevices?.[moduleId] ?? allDevices
-  const deviceOptions = DEVICES.filter((d) => devices.includes(d.id))
+  /* Opções na ordem recebida em `devices` (ex.: mobile antes de desktop) */
+  const deviceOptions = devices.map((id) => DEVICES.find((d) => d.id === id)!)
   const widths = { ...BASE_WIDTH, ...baseWidth }
 
   useEffect(() => {

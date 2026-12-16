@@ -313,6 +313,10 @@
   color: var(--color-secondary);
 }
 
+.CaseRichSection__DesktopBreak {
+  display: none;
+}
+
 .CaseRichSection__BannerTitle {
   font-family: var(--font-display);
   font-size: var(--font-size-xl);
@@ -385,6 +389,10 @@
 
 /* ── Tablet ── */
 @media (min-width: 860px) {
+  .CaseRichSection__DesktopBreak {
+    display: inline;
+  }
+
   .CaseRichSection {
     padding: var(--space-24) var(--space-8);
   }

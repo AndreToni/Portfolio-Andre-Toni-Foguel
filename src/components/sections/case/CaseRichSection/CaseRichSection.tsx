@@ -210,12 +210,16 @@ export const RichCards: FC<{
   </ul>
 )
 
+/** Quebra de linha só no desktop — evita viúvas em títulos curtos */
+export const RichDesktopBreak: FC = () => <br className={styles.CaseRichSection__DesktopBreak} />
+
 /**
  * Banner de destaque — mesma anatomia dos cards (ícone, título, texto),
  * em largura total e com fundo de acento, para marcar uma resposta/insight.
  */
 export const RichBanner: FC<{
-  title: string
+  /** Aceita <RichDesktopBreak /> para controlar a quebra de linha no desktop */
+  title: ReactNode
   text: string
   icon?: ReactNode
   label?: string
