@@ -7,6 +7,18 @@ const nextConfig: NextConfig = {
     remotePatterns: [],
   },
 
+  /* ─── Redirecionamentos ─── */
+  async redirects() {
+    return [
+      /* Case antigo da Prever, substituído pela versão nova */
+      {
+        source: '/trabalhos/planosfunerarios-mobile',
+        destination: '/trabalhos/planos-funerarios',
+        permanent: true,
+      },
+    ]
+  },
+
   /* ─── Cabeçalhos de segurança ─── */
   async headers() {
     return [

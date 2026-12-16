@@ -39,10 +39,6 @@ export const PREVER_PROBLEMS = [
   { label: 'Muitas frentes', text: 'funerário, saúde, pets e clube de benefícios.' },
   { label: 'Regras por estado', text: 'produtos, benefícios e termos diferentes no PR, em SC e no RS.' },
   { label: 'Planos por ano', text: 'assinantes antigos e novos com direitos diferentes.' },
-  {
-    label: 'Sem time mobile',
-    text: 'não havia desenvolvedores para apps nativos, então a solução precisava nascer no navegador.',
-  },
 ]
 
 /** Problema: quem usava o produto e as dores de cada um */
@@ -66,16 +62,12 @@ export const PREVER_PROCESS = [
     text: 'Mapeamento dos serviços a partir dos materiais e das informações enviados pela Prever.',
   },
   {
-    title: 'Brainstorm com as lideranças',
-    text: 'Fluxos e ideias de cada serviço fundamentados com o tech lead, a liderança de produto e a de design da Ferreri.',
-  },
-  {
-    title: 'Fluxogramas',
-    text: 'As jornadas foram desenhadas em fluxogramas para alinhar o time técnico e validar as idas e vindas no produto antes de qualquer decisão.',
+    title: 'Lideranças e fluxogramas',
+    text: 'Fluxos de cada serviço fundamentados com o tech lead, a liderança de produto e a de design da Ferreri, e desenhados em fluxogramas para alinhar o time técnico antes de qualquer decisão.',
   },
   {
     title: 'Mobile first, no navegador',
-    text: 'Como a maior parte dos acessos vinha do celular, o produto foi desenhado para o uso mobile, mas pelo navegador.',
+    text: 'Sem desenvolvedores mobile e com a maior parte dos acessos vindo do celular, o produto foi desenhado mobile first, para rodar no navegador.',
   },
   {
     title: 'Validação com o negócio',

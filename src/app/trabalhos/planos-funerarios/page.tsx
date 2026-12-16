@@ -8,7 +8,6 @@ import {
   KeyRound,
   Lightbulb,
   MapPin,
-  MessagesSquare,
   Smartphone,
   Store,
   UserRound,
@@ -63,7 +62,6 @@ export const metadata: Metadata = {
 const PROFILE_ICONS = [<UserRound key="assinante" size={20} />, <UsersRound key="filho" size={20} />]
 const PROCESS_ICONS = [
   <FileSearch key="desk" size={20} />,
-  <MessagesSquare key="brainstorm" size={20} />,
   <Workflow key="fluxogramas" size={20} />,
   <Smartphone key="mobile" size={20} />,
   <UsersRound key="negocio" size={20} />,
@@ -107,10 +105,6 @@ export default function PreverCasePage() {
           ligava para a central.
         </RichP>
         <RichP>
-          Muitas vezes, quem cuidava do plano eram os filhos dos assinantes, sem tempo para ir
-          até lá.
-        </RichP>
-        <RichP>
           Quando entrei na Ferreri, o produto digital existia havia um ano, mas mostrava só os
           tipos de plano e poucas informações sobre o plano atual.
         </RichP>
@@ -143,7 +137,7 @@ export default function PreverCasePage() {
         heading="Redesenhar a jornada do balcão para a tela"
         wide={
           <RichCards
-            columns={3}
+            columns={4}
             items={PREVER_PROCESS.map((p, i) => ({ ...p, icon: PROCESS_ICONS[i] }))}
           />
         }
@@ -176,7 +170,8 @@ export default function PreverCasePage() {
       >
         <RichP>
           Desenhei o hub e a maior parte dos serviços que passaram do atendimento físico para o
-          digital.
+          digital, com uma comunicação pensada para funcionar tanto para os filhos, de 35 a 45
+          anos, quanto para os assinantes com mais de 50.
         </RichP>
       </CaseRichSection>
 
