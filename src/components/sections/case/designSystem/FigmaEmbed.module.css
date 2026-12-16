@@ -1,0 +1,28 @@
+/* ─── Embed do Figma — usa a moldura do protótipo navegável (TarsPrototype) ─── */
+
+.Figma__HeaderText {
+  max-width: 640px;
+}
+
+.Figma__Caption {
+  margin-top: var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* O canvas do Figma ocupa todo o espaço abaixo do cabeçalho */
+.Figma__Stage {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.Figma__Frame {
+  flex: 1;
+  width: 100%;
+  min-height: 480px;
+  border: 0;
+  background: var(--color-neutral-800);
+}

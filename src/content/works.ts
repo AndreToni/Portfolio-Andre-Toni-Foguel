@@ -2,6 +2,7 @@ import type { Work } from '@/types'
 import { TARS_V2_HERO } from '@/content/tarsV2'
 import { DESIGN_IA_HERO, DESIGN_IA_SLUG } from '@/content/designIA'
 import { PREVER_HERO, PREVER_SLUG } from '@/content/prever'
+import { DS_HERO, DS_SLUG } from '@/content/designSystem'
 
 export const WORKS: Work[] = [
   {
@@ -58,13 +59,13 @@ export const WORKS: Work[] = [
     href: `/trabalhos/${PREVER_SLUG}`,
   },
   {
-    id: 'design-system-plataformas',
-    title: 'Criação de Design System para múltiplos produtos digitais',
-    description:
-      'Padronização de tokens, componentes e governança para reduzir retrabalho e acelerar entregas de design e desenvolvimento.',
-    category: 'ESCALA · EFICIÊNCIA',
+    id: DS_SLUG,
+    // Mesmo título e subtítulo da página do case
+    title: DS_HERO.title,
+    description: DS_HERO.subtitle,
+    category: DS_HERO.category,
     image: '/works/work-03.png',
-    href: '/trabalhos/design-system-plataformas',
+    href: `/trabalhos/${DS_SLUG}`,
   },
   {
     id: 'sistemas-institucionais-campo',

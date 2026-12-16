@@ -313,6 +313,10 @@
   color: var(--color-secondary);
 }
 
+.CaseRichSection__Brand {
+  text-transform: none;
+}
+
 .CaseRichSection__DesktopBreak {
   display: none;
 }

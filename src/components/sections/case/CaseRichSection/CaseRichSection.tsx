@@ -138,7 +138,8 @@ export interface RichCardItem {
   value?: string
   /** Complemento do valor (ex.: "de ajuste por alteração") — exibido logo abaixo dele */
   unit?: string
-  title?: string
+  /** Aceita <RichBrand> para nomes que não vão em caixa alta (ex.: "levva") */
+  title?: ReactNode
   text: string
   highlight?: boolean
   icon?: ReactNode
@@ -208,6 +209,11 @@ export const RichCards: FC<{
       )
     })}
   </ul>
+)
+
+/** Nome de marca escrito como é (ex.: "levva"), sem a caixa alta dos títulos */
+export const RichBrand: FC<{ children: ReactNode }> = ({ children }) => (
+  <span className={styles.CaseRichSection__Brand}>{children}</span>
 )
 
 /** Quebra de linha só no desktop — evita viúvas em títulos curtos */
