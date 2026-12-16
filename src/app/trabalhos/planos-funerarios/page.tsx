@@ -7,13 +7,13 @@ import {
   HeartPulse,
   KeyRound,
   Lightbulb,
+  MessagesSquare,
   MapPin,
   Smartphone,
   Store,
   UserRound,
   UsersRound,
   Wallet,
-  Workflow,
   CheckCircle2,
   Combine,
 } from 'lucide-react'
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 const PROFILE_ICONS = [<UserRound key="assinante" size={20} />, <UsersRound key="filho" size={20} />]
 const PROCESS_ICONS = [
   <FileSearch key="desk" size={20} />,
-  <Workflow key="fluxogramas" size={20} />,
+  <MessagesSquare key="brainstorm" size={20} />,
   <Smartphone key="mobile" size={20} />,
   <UsersRound key="negocio" size={20} />,
 ]

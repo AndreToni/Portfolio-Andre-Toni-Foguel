@@ -62,8 +62,8 @@ export const PREVER_PROCESS = [
     text: 'Mapeamento dos serviços a partir dos materiais e das informações enviados pela Prever.',
   },
   {
-    title: 'Lideranças e fluxogramas',
-    text: 'Fluxos de cada serviço fundamentados com o tech lead, a liderança de produto e a de design da Ferreri, e desenhados em fluxogramas para alinhar o time técnico antes de qualquer decisão.',
+    title: 'Brainstorm com as lideranças',
+    text: 'Dentro da Ferreri, as ideias para cada serviço eram construídas com o tech lead, a liderança de produto e a de design.',
   },
   {
     title: 'Mobile first, no navegador',
