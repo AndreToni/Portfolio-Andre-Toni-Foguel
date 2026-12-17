@@ -81,8 +81,8 @@ export const DS_SOLUTIONS = [
 
 /** Impacto: números do projeto no formato de métricas dos cases em destaque */
 export const DS_METRICS = [
-  { value: '50%', text: 'menos dúvidas dos devs sobre componentes.' },
-  { value: '100%', text: 'da biblioteca no código espelhando o Figma.' },
+  { value: '−50%', text: 'dúvidas dos devs sobre componentes.' },
+  { value: '100%', text: 'das telas novas criadas com cerca de 95% de componentes do Design System.' },
 ]
 
 /** Evolução do projeto */

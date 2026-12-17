@@ -111,7 +111,7 @@ export default function DesignSystemCasePage() {
         id="problema"
         index={1}
         title="Problema"
-        heading="Mais de 50 botões para fazer o trabalho de 12"
+        heading="O mesmo objetivo resolvido por múltiplos componentes"
       >
         <RichP>
           Componentes eram recriados com pequenas variações visuais, mesmo resolvendo os mesmos

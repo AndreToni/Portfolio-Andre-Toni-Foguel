@@ -78,6 +78,8 @@
   line-height: var(--line-height-snug);
   color: var(--rich-title);
   margin: 0;
+  /* Equilibra as linhas para não sobrar uma palavra sozinha na última */
+  text-wrap: balance;
 }
 
 .CaseRichSection__Body {
