@@ -6,8 +6,8 @@
   left: 0;
   right: 0;
   z-index: var(--z-overlay);
-  /* Vertical 8px menor que o espaçamento base para um header mais fino */
-  padding: var(--space-2) var(--space-6);
+  /* Mobile: logo menor (60px) com mais respiro, mantendo o header na altura anterior */
+  padding: var(--space-4) var(--space-6);
   transition:
     background var(--transition-base),
     backdrop-filter var(--transition-base),
