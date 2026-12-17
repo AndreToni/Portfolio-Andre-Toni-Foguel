@@ -14,6 +14,8 @@ export type CaseHeroData = Pick<
   kpi?: string
   /** Imagem de capa full-width — opcional */
   coverImage?: string
+  /** Esconde a imagem de capa sem apagá-la (para reativar, remova a opção) */
+  hideCover?: boolean
   /** Rótulo do card de KPI — padrão "Resultado" */
   kpiLabel?: string
   /** Rótulo do campo de segmento — padrão "Segmento" */
@@ -33,6 +35,7 @@ interface CaseHeroProps {
  */
 export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
   /* Empresa, Ano e Papel sempre aparecem; os demais são opcionais */
+  const cover = data.hideCover ? undefined : data.coverImage
   const metaCount = 3 + [data.segment, data.platform, data.duration].filter(Boolean).length
 
   const breadcrumbs = [
@@ -43,7 +46,7 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
 
   return (
     <section
-      className={`${styles.CaseHero} ${data.coverImage ? '' : styles['CaseHero--noCover']}`}
+      className={`${styles.CaseHero} ${cover ? '' : styles['CaseHero--noCover']}`}
       data-header-theme="red"
       aria-label={`Case: ${data.title}`}
     >
@@ -116,10 +119,10 @@ export const CaseHero: FC<CaseHeroProps> = ({ data }) => {
       </div>
 
       {/* Imagem de capa — full-width, altura natural da imagem, focal center */}
-      {data.coverImage && (
-      <ImageLightbox src={data.coverImage} alt={`Capa do case ${data.title}`} className={styles.CaseHero__Cover}>
+      {cover && (
+      <ImageLightbox src={cover} alt={`Capa do case ${data.title}`} className={styles.CaseHero__Cover}>
         <Image
-          src={data.coverImage}
+          src={cover}
           alt={`Capa do case ${data.title}`}
           width={1920}
           height={1080}

@@ -20,6 +20,8 @@ export const DS_HERO: CaseHeroData = {
   role: 'Product Designer',
   kpi: '50% menos dúvidas dos devs sobre componentes, com Figma e código espelhados.',
   coverImage: '/works/Banner-3.png',
+  /* Capa desligada por enquanto: remova esta linha para exibir de novo */
+  hideCover: true,
 }
 
 export const DS_NAV = [

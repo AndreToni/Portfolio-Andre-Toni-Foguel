@@ -19,6 +19,8 @@ export const BALQ_HERO: CaseHeroData = {
   role: 'Product Designer',
   kpi: 'O contrato com a Braskem foi fechado após o pitch, viabilizado diretamente pela solução construída.',
   coverImage: '/works/Banner-1.png',
+  /* Capa desligada por enquanto: remova esta linha para exibir de novo */
+  hideCover: true,
 }
 
 export const BALQ_NAV = [

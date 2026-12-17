@@ -21,6 +21,8 @@ export const PREVER_HERO: CaseHeroData = {
   role: 'Product Designer',
   kpi: '90% dos assinantes ativos passaram a usar o ambiente digital.',
   coverImage: '/works/Banner-2.png',
+  /* Capa desligada por enquanto: remova esta linha para exibir de novo */
+  hideCover: true,
 }
 
 export const PREVER_NAV = [

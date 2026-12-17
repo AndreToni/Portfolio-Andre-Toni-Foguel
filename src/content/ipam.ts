@@ -19,6 +19,8 @@ export const IPAM_HERO: CaseHeroData = {
   role: 'Product Designer',
   kpi: 'O app foi para campo e substituiu 100% da coleta via Google Forms, com cada resposta rastreável até quem a enviou.',
   coverImage: '/works/Banner-4.png',
+  /* Capa desligada por enquanto: remova esta linha para exibir de novo */
+  hideCover: true,
 }
 
 export const IPAM_NAV = [
