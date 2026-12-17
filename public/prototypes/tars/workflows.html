@@ -1647,6 +1647,8 @@ document.addEventListener('keydown', (e) => {
 })
 /* Abre direto na área pedida (?area=ap) */
 if (/[?&]area=ap\b/.test(location.search)) S.area = 'ap'
+/* Abre direto no detalhe de um workflow (?tela=show), usado nas capturas do portfólio */
+if (/[?&]tela=show\b/.test(location.search)) { S.view = 'show'; S.rec = WFS[0] }
 render()
 </script>
 <!-- Barra de rolagem horizontal das listagens fixa no rodapé da área visível -->

@@ -1803,6 +1803,8 @@ document.addEventListener('keydown', (e) => {
   if (S.modal || S.drawer) set({ modal: S.modal && S.modal.back ? S.modal.back : null, drawer: false })
 })
 
+/* Abre direto numa tela (?tela=catalog), usado nas capturas do portfólio */
+{ const TELA = new URLSearchParams(location.search).get('tela'); if (TELA === 'catalog') { S.view = 'catalog'; S.qt = { ...S.qt, lead: 0, movein: '05/01/2027', sub: 'Selfstorage', sel: ['PRD-1283', 'PRD-1290'] } } }
 render()
 </script>
 <!-- Barra de rolagem horizontal das listagens fixa no rodapé da área visível -->

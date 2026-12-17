@@ -1752,6 +1752,9 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && (S.modal || S.drawer || S.dd !== null || S.fopen)) set({ modal: null, drawer: false, dd: null, fopen: false })
 })
 
+/* Abre direto na minuta preenchida (?tela=minuta), usado nas capturas do portfólio */
+{ const TELA = new URLSearchParams(location.search).get('tela')
+  if (TELA === 'minuta' || TELA === 'minuta-doc') Object.assign(S, { view: 'minuta', minutaView: TELA === 'minuta' ? 'build' : 'view', minutaTitle: 'Nova minuta', mvals: { ...MV } }) }
 render()
 </script>
 <!-- Barra de rolagem horizontal das listagens fixa no rodapé da área visível -->

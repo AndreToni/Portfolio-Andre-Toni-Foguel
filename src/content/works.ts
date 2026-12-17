@@ -11,7 +11,7 @@ const PREVIEWS: Record<string, WorkPreview> = {
   tars: {
     device: 'desktop',
     url: 'tars.goodstorage.com.br',
-    screens: ['orcamentos', 'contratos', 'workflows', 'locatarios'].map((n) => ({ src: `${P}/tars/${n}.webp` })),
+    screens: ['orcamento', 'workflow', 'minuta', 'contratos'].map((n) => ({ src: `${P}/tars/${n}.webp` })),
   },
   ia: {
     device: 'desktop',
