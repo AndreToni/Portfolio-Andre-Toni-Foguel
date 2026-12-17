@@ -6,7 +6,8 @@
   left: 0;
   right: 0;
   z-index: var(--z-overlay);
-  padding: var(--space-4) var(--space-6);
+  /* Vertical 8px menor que o espaçamento base para um header mais fino */
+  padding: var(--space-2) var(--space-6);
   transition:
     background var(--transition-base),
     backdrop-filter var(--transition-base),
@@ -53,20 +54,20 @@
 /* Tablet */
 @media (min-width: 860px) {
   .Header {
-    padding: var(--space-6) var(--space-8);
+    padding: var(--space-4) var(--space-8);
   }
 }
 
 /* Desktop */
 @media (min-width: 1200px) {
   .Header {
-    padding: var(--space-6) var(--space-12);
+    padding: var(--space-4) var(--space-12);
   }
 }
 
 /* Wide */
 @media (min-width: 1720px) {
   .Header {
-    padding: var(--space-8) var(--space-16);
+    padding: var(--space-6) var(--space-16);
   }
 }
