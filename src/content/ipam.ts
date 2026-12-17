@@ -8,7 +8,7 @@ import type { CaseHeroData } from '@/components/sections/case/CaseHero/CaseHero'
 export const IPAM_SLUG = 'sistemas-institucionais-campo'
 
 export const IPAM_HERO: CaseHeroData = {
-  title: 'Reestruturação de coleta e gestão de dados em contexto de infraestrutura limitada',
+  title: 'Reestruturação de coleta de dados em contexto de infraestrutura limitada',
   subtitle:
     'Organização da arquitetura da informação e dos fluxos para apoiar a tomada de decisão institucional.',
   category: 'SISTEMA INSTITUCIONAL · CAMPO',

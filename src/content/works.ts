@@ -121,7 +121,7 @@ export const WORKS: Work[] = [
   },
   {
     id: 'sistemas-institucionais-campo',
-    title: 'Reestruturação de coleta e gestão de dados em contexto de infraestrutura limitada',
+    title: 'Reestruturação de coleta de dados em contexto de infraestrutura limitada',
     description:
       'Organização da arquitetura da informação e fluxos de navegação para apoiar tomada de decisão em contexto institucional.',
     category: 'SISTEMA INSTITUCIONAL · CAMPO',
