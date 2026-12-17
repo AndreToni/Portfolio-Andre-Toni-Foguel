@@ -61,7 +61,9 @@
 
 .AreaCard__Title {
   font-family: var(--font-display);
-  font-size: var(--font-size-3xl);
+  /* Mesmos tamanhos do título dos passos do Processo (ProcessStep__Title):
+     a Big Shoulders muda de desenho conforme o tamanho */
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-snug);
   color: var(--color-text-on-dark);
@@ -109,6 +111,6 @@
 /* Tablet */
 @media (min-width: 860px) {
   .AreaCard__Title {
-    font-size: var(--font-size-4xl);
+    font-size: var(--font-size-3xl);
   }
 }

@@ -63,8 +63,14 @@
     padding: var(--space-32) var(--space-12);
   }
 
+  /* 4 colunas: os cases em destaque ocupam metade da linha e os demais, um quarto */
   .PortfolioSection__Grid {
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--space-12) var(--space-8);
+  }
+
+  .PortfolioSection__Featured {
+    grid-column: span 2;
   }
 }
 

@@ -8,6 +8,7 @@ import type { Work } from '@/types'
 import { useCardCursor } from '@/hooks/useCardCursor'
 import { CardCursor } from '@/components/ui/CardCursor/CardCursor'
 import { Tag } from '@/components/ui/Tag/Tag'
+import { WorkCardPreview } from './WorkCardPreview'
 import { keepHyphenated } from '@/utils/keepHyphenated'
 import styles from './WorkCard.module.css'
 
@@ -22,6 +23,7 @@ export const WorkCard: FC<WorkCardProps> = ({
   image,
   href,
   featured,
+  preview,
   index,
 }) => {
   const { cursor, cardHandlers } = useCardCursor()
@@ -46,15 +48,18 @@ export const WorkCard: FC<WorkCardProps> = ({
       {/* Image */}
       <div className={styles.WorkCard__ImageWrap}>
         <div className={styles.WorkCard__ImageInner}>
-          <Image
-            src={image}
-            alt={title}
-            fill
-            sizes={featured ? '(max-width: 860px) 100vw, 60vw' : '(max-width: 860px) 100vw, 50vw'}
-            priority={featured ? true : undefined}
-            className={styles.WorkCard__Image}
-          />
+          {image && !preview && (
+            <Image
+              src={image}
+              alt={title}
+              fill
+              sizes={featured ? '(max-width: 860px) 100vw, 60vw' : '(max-width: 860px) 100vw, 50vw'}
+              priority={featured ? true : undefined}
+              className={styles.WorkCard__Image}
+            />
+          )}
           <div className={styles.WorkCard__Overlay} aria-hidden="true" />
+          {preview && <WorkCardPreview preview={preview} active={cursor.visible} />}
           {featured && (
             <span className={styles.WorkCard__Badge}>
               <Star size={14} aria-hidden="true" />

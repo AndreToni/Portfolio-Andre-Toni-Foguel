@@ -1,0 +1,429 @@
+/* ─── Imagem do card: o produto sobre o preto dos títulos, com névoa roxa ─── */
+
+.Preview {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--color-text-on-light);
+  pointer-events: none;
+  /* Medidas da barra do navegador acompanham a largura do card */
+  container-type: inline-size;
+}
+
+/* Grade de pontos, que some nas bordas */
+.Preview__Grid {
+  position: absolute;
+  inset: -20%;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 70%);
+}
+
+.Preview--active .Preview__Grid {
+  animation: PreviewGrid 14s linear infinite;
+}
+
+@keyframes PreviewGrid {
+  to {
+    transform: translate(14px, 28px);
+  }
+}
+
+/* Névoa: dois brilhos no roxo do sistema */
+.Preview__Glow {
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(48px);
+  transition: opacity 800ms var(--motion-easing);
+}
+
+.Preview__Glow--a {
+  top: -15%;
+  left: -15%;
+  background: radial-gradient(circle, var(--color-primary) 0%, transparent 65%);
+  opacity: 0.45;
+}
+
+.Preview__Glow--b {
+  right: -20%;
+  bottom: -35%;
+  background: radial-gradient(circle, var(--color-primary-300) 0%, transparent 65%);
+  opacity: 0.25;
+}
+
+.Preview--active .Preview__Glow--a {
+  opacity: 0.7;
+  animation: PreviewGlowA 7s ease-in-out infinite alternate;
+}
+
+.Preview--active .Preview__Glow--b {
+  opacity: 0.4;
+  animation: PreviewGlowB 9s ease-in-out infinite alternate;
+}
+
+@keyframes PreviewGlowA {
+  to {
+    transform: translate(35%, 25%) scale(1.15);
+  }
+}
+
+@keyframes PreviewGlowB {
+  to {
+    transform: translate(-30%, -20%) scale(0.9);
+  }
+}
+
+/* Feixe de luz que atravessa o painel ao entrar */
+.Preview__Beam {
+  position: absolute;
+  inset: -50% auto -50% -60%;
+  width: 40%;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transform: translateX(0) rotate(18deg);
+  opacity: 0;
+}
+
+.Preview--active .Preview__Beam {
+  animation: PreviewBeam 1400ms 150ms var(--motion-easing) both;
+}
+
+@keyframes PreviewBeam {
+  0% {
+    opacity: 1;
+    transform: translateX(0) rotate(18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(480%) rotate(18deg);
+  }
+}
+
+/* ─── Dispositivo ─── */
+.Device {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  background: #16161b;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 60px rgba(0, 0, 0, 0.55),
+    0 0 80px -20px var(--color-primary);
+  transition: transform 700ms cubic-bezier(0.2, 0.9, 0.25, 1.1);
+}
+
+.Device__Screen {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-neutral-white);
+}
+
+/* Área onde as telas rolam (abaixo da barra de status, no celular) */
+.Device__View {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ─── Barra de status do iPhone (medidas em % da largura do celular) ─── */
+.StatusBar {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 375 / 50;
+  padding: 0 7cqw 0 9cqw;
+  background: var(--color-neutral-white);
+  color: #000;
+}
+
+.StatusBar__Time {
+  font-family: -apple-system, 'SF Pro Text', var(--font-body), sans-serif;
+  font-size: 4.4cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.StatusBar__Island {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 33%;
+  height: 58%;
+  border-radius: 999px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.StatusBar__Icons {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+}
+
+.StatusBar__Icons svg {
+  height: 3.2cqw;
+  width: auto;
+  fill: currentColor;
+}
+
+.Device__Img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  /* Ao sair, só volta ao topo depois de sumir */
+  transition:
+    opacity 500ms var(--motion-easing),
+    transform 0ms 500ms;
+}
+
+.Device__Img--on {
+  opacity: 1;
+}
+
+/* No hover, a tela atual rola durante o tempo dela (sem zoom) */
+.Device__Img--run {
+  transform: translateY(var(--scroll));
+  transition:
+    opacity 500ms var(--motion-easing),
+    transform var(--step) linear;
+}
+
+/* Celular */
+.Device--phone {
+  top: 12%;
+  height: 190%;
+  aspect-ratio: 375 / 812;
+  padding: 1.6%;
+  border-radius: 9% / 4.2%;
+  transform: translate(-50%, 8%) rotate(-6deg);
+}
+
+.Device--phone .Device__Screen {
+  border-radius: 8% / 3.7%;
+  /* Medidas da barra de status acompanham a largura do celular */
+  container-type: inline-size;
+}
+
+/* Navegador */
+.Device--desktop {
+  top: 14%;
+  width: 80%;
+  border-radius: max(4px, 1cqw);
+  overflow: hidden;
+  transform: translate(-50%, 6%) perspective(1400px) rotateX(10deg) rotate(-3deg);
+}
+
+.Device--desktop .Device__Screen {
+  flex: none;
+  aspect-ratio: 1200 / 750;
+}
+
+/* Barra proporcional ao card: fina nos cards pequenos, sem endereço */
+.Device__Bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  padding: 1cqw 1.4cqw;
+  background: #1d1d23;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.Device__Bar i {
+  width: 1cqw;
+  height: 1cqw;
+  min-width: 3px;
+  min-height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.Device__Url {
+  display: none;
+  margin-left: 1.4cqw;
+  padding: 0.3cqw 1.4cqw;
+  border-radius: 0.6cqw;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-body);
+  font-size: 1.5cqw;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@container (min-width: 480px) {
+  .Device__Url {
+    display: block;
+  }
+}
+
+/* Entrada: o dispositivo sobe */
+.Preview--active .Device--phone {
+  transform: translate(-50%, 0) rotate(-6deg);
+}
+
+.Preview--active .Device--desktop {
+  transform: translate(-50%, 0) perspective(1400px) rotateX(10deg) rotate(-3deg);
+}
+
+/* ─── Design System: camadas empilhadas (ilustração da capa do Figma) ─── */
+.Stack {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 58%;
+  width: 54%;
+  aspect-ratio: 704 / 651;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55));
+}
+
+.Stack__Layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateY(0);
+  transition: transform 700ms calc(var(--i) * 70ms) cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+
+.Preview--active .Stack__Layer {
+  transform: translateY(var(--lift));
+}
+
+/* ─── Indicador das telas ─── */
+.Preview__Dots {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 300ms var(--motion-easing);
+}
+
+.Preview--active .Preview__Dots {
+  opacity: 1;
+}
+
+.Preview__Dot {
+  position: relative;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.Preview__Dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.Preview__Dot--on::after {
+  transform: scaleX(1);
+  transition: transform var(--step) linear;
+}
+
+/* ─── Terminal (case de IA) ─── */
+.Terminal {
+  position: absolute;
+  z-index: 3;
+  left: 6%;
+  bottom: 8%;
+  width: 52%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(14, 14, 18, 0.92);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 20px 40px rgba(0, 0, 0, 0.6);
+  transform: translateY(6%);
+  transition: transform 700ms 100ms cubic-bezier(0.2, 0.9, 0.25, 1.1);
+}
+
+.Preview--active .Terminal {
+  transform: translateY(0);
+}
+
+.Terminal__Bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.Terminal__Bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.Terminal__Bar span {
+  margin-left: 8px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.Terminal__Body {
+  min-height: 7.5em;
+  padding: 8px 12px 10px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: pre-wrap;
+}
+
+.Terminal__Prompt {
+  color: var(--color-primary-300);
+}
+
+.Terminal__Ok {
+  color: #6fdc8c;
+}
+
+.Terminal__Caret {
+  display: inline-block;
+  width: 6px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: rgba(255, 255, 255, 0.8);
+  animation: TerminalCaret 900ms steps(1) infinite;
+}
+
+@keyframes TerminalCaret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Preview *,
+  .Preview *::after {
+    animation: none !important;
+    transition-duration: 0ms !important;
+  }
+}

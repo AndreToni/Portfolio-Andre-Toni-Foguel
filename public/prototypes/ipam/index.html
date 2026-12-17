@@ -1045,6 +1045,17 @@ document.addEventListener('input', (ev) => {
 })
 document.addEventListener('change', (ev) => { if (PERFIL !== 'cientista' && ev.target.dataset.d && A.draft) A.draft[ev.target.dataset.d] = ev.target.value })
 
+/* ?tela= abre direto numa tela, já logado (como nos outros protótipos) */
+const TELA = params.get('tela')
+if (TELA && PERFIL === 'cientista' && ['ucs', 'uc', 'review', 'equipe'].includes(TELA)) {
+  P.screen = 'app'; P.view = TELA
+  if (TELA === 'review') P.fid = 'atores'
+}
+if (TELA && PERFIL !== 'cientista' && ['home', 'notif', 'cover', 'list', 'orgName', 'orgTemas', 'itemForm', 'obs'].includes(TELA)) {
+  A.screen = TELA
+  if (!['home', 'notif'].includes(TELA)) A.fid = 'atores'
+}
+
 if (PERFIL === 'cientista') renderPanel()
 else { renderApp(); setTimeout(() => { if (A.screen === 'splash') { A.screen = 'login'; renderApp() } }, 1400) }
 </script>

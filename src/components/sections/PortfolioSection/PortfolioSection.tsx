@@ -25,7 +25,11 @@ export const PortfolioSection: FC = () => {
 
         <div className={styles.PortfolioSection__Grid}>
           {WORKS.map((work, i) => (
-            <SectionReveal key={work.id} delay={i * 120}>
+            <SectionReveal
+              key={work.id}
+              delay={i * 120}
+              className={work.featured ? styles.PortfolioSection__Featured : undefined}
+            >
               <WorkCard {...work} index={i} />
             </SectionReveal>
           ))}

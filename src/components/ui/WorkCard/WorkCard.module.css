@@ -3,6 +3,8 @@
 .WorkCard {
   display: flex;
   flex-direction: column;
+  /* Ocupa a altura da linha da grade, para alinhar o "Ver mais" entre os cards */
+  height: 100%;
   gap: var(--space-4);
   background: transparent;
   position: relative;
@@ -71,10 +73,16 @@
 .WorkCard__Body {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: var(--space-3);
   padding: var(--space-2) 0;
   position: relative;
   z-index: 1;
+}
+
+/* "Ver mais" na base: na mesma linha, mesmo com títulos de alturas diferentes */
+.WorkCard:not(.WorkCard--featured) .WorkCard__Link {
+  margin-top: auto;
 }
 
 .WorkCard__Title {
