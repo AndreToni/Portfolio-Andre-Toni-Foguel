@@ -1,28 +1,34 @@
 'use client'
 
 import { type FC, useEffect, useState } from 'react'
-import Image from 'next/image'
+import { LegoBuild } from './LegoBuild'
 import styles from './Preloader.module.css'
 
 interface PreloaderProps {
   onComplete?: () => void
 }
 
+/** Momentos da splash (ms): as peças montam, seguram, desmontam e a tela sobe */
+const EXIT_AT = 2300
+const DONE_AT = 2900
+
+/**
+ * Preloader — splash com um lego que se monta peça por peça (cada tijolo encaixa
+ * nos pinos do de baixo), se desmonta e então a tela sobe.
+ */
 export const Preloader: FC<PreloaderProps> = ({ onComplete }) => {
-  const [phase, setPhase] = useState<'entering' | 'visible' | 'exiting' | 'done'>('entering')
+  const [phase, setPhase] = useState<'visible' | 'exiting' | 'done'>('visible')
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase('visible'), 100)
-    const t2 = setTimeout(() => setPhase('exiting'), 1400)
-    const t3 = setTimeout(() => {
+    const t1 = setTimeout(() => setPhase('exiting'), EXIT_AT)
+    const t2 = setTimeout(() => {
       setPhase('done')
       onComplete?.()
-    }, 2000)
+    }, DONE_AT)
 
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
-      clearTimeout(t3)
     }
   }, [onComplete])
 
@@ -36,15 +42,8 @@ export const Preloader: FC<PreloaderProps> = ({ onComplete }) => {
       aria-label="Carregando"
       aria-live="polite"
     >
-      {/* Requires: copy LogoLight.svg to /public/brand/LogoLight.svg */}
-      <div className={styles.Preloader__Logo} aria-hidden="true">
-        <Image
-          src="/brand/LogoDark.svg"
-          alt=""
-          width={160}
-          height={98}
-          priority
-        />
+      <div className={styles.Preloader__Stack} aria-hidden="true">
+        <LegoBuild />
       </div>
     </div>
   )
