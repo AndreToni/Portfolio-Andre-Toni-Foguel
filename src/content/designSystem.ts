@@ -18,7 +18,7 @@ export const DS_HERO: CaseHeroData = {
   platform: 'Figma · Web · Mobile',
   year: '2022–2023',
   role: 'Product Designer',
-  kpi: '50% menos dúvidas dos devs sobre componentes, com Figma e código espelhados.',
+  kpi: '−50% de dúvidas dos devs sobre componentes e 100% das telas novas feitas com o Design System.',
   coverImage: '/works/Banner-3.png',
   /* Capa desligada por enquanto: remova esta linha para exibir de novo */
   hideCover: true,
