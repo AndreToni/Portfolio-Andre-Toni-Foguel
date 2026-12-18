@@ -2,13 +2,13 @@
 
 /**
  * Mobile Sheet requires: npx shadcn@latest add sheet
- * Icons require: npm install lucide-react
+ * Ícones: @/components/ui/Icon (estilo Sharp)
  */
 
 import { type FC, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Menu, X } from 'lucide-react'
+import { Menu, X } from '@/components/ui/Icon/Icon'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { CTAButton } from '@/components/ui/CTAButton/CTAButton'
 import styles from './Navigation.module.css'

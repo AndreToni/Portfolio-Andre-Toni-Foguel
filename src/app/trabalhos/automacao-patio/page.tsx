@@ -13,7 +13,7 @@ import {
   Users,
   Volume2,
   Cog,
-} from 'lucide-react'
+} from '@/components/ui/Icon/Icon'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import { CaseRichSection, RichCards, RichBanner, RichP } from '@/components/sections/case/CaseRichSection/CaseRichSection'
 import { CaseExplore } from '@/components/sections/case/CaseExplore/CaseExplore'

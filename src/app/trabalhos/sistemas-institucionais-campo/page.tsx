@@ -15,7 +15,7 @@ import {
   Microscope,
   Network,
   Users,
-} from 'lucide-react'
+} from '@/components/ui/Icon/Icon'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import {
   CaseRichSection,

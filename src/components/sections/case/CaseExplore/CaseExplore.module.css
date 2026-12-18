@@ -41,6 +41,8 @@
 
 /* ── Grid de cards — 1 col abaixo de 860px ── */
 .CaseExplore__Grid {
+  /* Títulos menores que os da home: aqui os cards dividem 960px em 3 colunas */
+  --work-card-title-size: var(--font-size-lg);
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-12);
@@ -56,6 +58,7 @@
   }
 
   .CaseExplore__Grid {
+    --work-card-title-size: var(--font-size-md);
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-8) var(--space-6);
   }

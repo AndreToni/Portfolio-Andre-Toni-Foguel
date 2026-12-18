@@ -115,6 +115,17 @@ export const Footer: FC = () => {
             © {currentYear} Toni Foguel — Design e desenvolvimento próprio
           </p>
           <p className={styles.Footer__Credits}>
+            {/* Crédito exigido pela licença CC BY 4.0 dos ícones Streamline */}
+            Ícones:{' '}
+            <a
+              href="https://www.streamlinehq.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.Footer__PrivacyLink}
+            >
+              Streamline
+            </a>
+            {' · '}
             <Link href="/privacidade" className={styles.Footer__PrivacyLink}>
               Política de privacidade
             </Link>

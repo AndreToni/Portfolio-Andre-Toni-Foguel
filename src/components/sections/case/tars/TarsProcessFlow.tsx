@@ -1,7 +1,7 @@
 'use client'
 
 import { type FC, type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Eye, Maximize2, Monitor, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, Maximize2, Monitor, Sparkles, ZoomIn, ZoomOut } from '@/components/ui/Icon/Icon'
 import { TARS_FLOW_MACRO, TARS_FLOW_NODES, TARS_FLOW_PHASES, type FlowNode } from '@/content/tars'
 import { Select } from './TarsPrototype'
 import styles from './TarsFigure.module.css'

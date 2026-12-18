@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FC, type ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Maximize2, Minus, Plus, RotateCcw, X } from 'lucide-react'
+import { Maximize2, Minus, Plus, RotateCcw, X } from '@/components/ui/Icon/Icon'
 import styles from './ImageLightbox.module.css'
 
 const MIN = 1

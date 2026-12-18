@@ -1,6 +1,6 @@
 import { type FC } from 'react'
 import Image from 'next/image'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '@/components/ui/Icon/Icon'
 import { CTAButton } from '@/components/ui/CTAButton/CTAButton'
 import { GhostButton } from '@/components/ui/GhostButton/GhostButton'
 import { SectionReveal } from '@/components/ui/SectionReveal/SectionReveal'

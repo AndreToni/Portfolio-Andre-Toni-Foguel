@@ -8,7 +8,7 @@ import {
   Unplug,
   UserRoundX,
   Workflow,
-} from 'lucide-react'
+} from '@/components/ui/Icon/Icon'
 import { SHARE_IMAGE } from '@/content/share'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import {

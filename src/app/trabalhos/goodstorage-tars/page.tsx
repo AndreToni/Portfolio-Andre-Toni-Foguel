@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/content/share'
-import { CalendarClock, CircleCheck, Compass, FileSearch, Handshake, LayoutTemplate, Lightbulb, MessagesSquare, PenTool, RotateCcw, UserX } from 'lucide-react'
+import { CalendarClock, CircleCheck, Compass, FileSearch, Handshake, LayoutTemplate, Lightbulb, MessagesSquare, PenTool, RotateCcw, UserX } from '@/components/ui/Icon/Icon'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import {
   CaseRichSection,

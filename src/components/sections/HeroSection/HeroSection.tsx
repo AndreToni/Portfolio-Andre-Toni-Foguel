@@ -1,11 +1,11 @@
 'use client'
 
 /**
- * Icons require: npm install lucide-react
+ * Ícones: @/components/ui/Icon (estilo Sharp)
  */
 
 import { type FC, useEffect } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '@/components/ui/Icon/Icon'
 import { CTAButton } from '@/components/ui/CTAButton/CTAButton'
 import { GhostButton } from '@/components/ui/GhostButton/GhostButton'
 import { ParticleCanvas } from '@/components/ui/ParticleCanvas/ParticleCanvas'

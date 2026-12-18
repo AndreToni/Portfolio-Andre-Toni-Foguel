@@ -1,6 +1,6 @@
 import { Children, Fragment, isValidElement, type FC, type ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Info } from 'lucide-react'
+import { ArrowRight, Info } from '@/components/ui/Icon/Icon'
 import { SectionReveal } from '@/components/ui/SectionReveal/SectionReveal'
 import styles from './CaseRichSection.module.css'
 

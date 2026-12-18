@@ -1,16 +1,16 @@
 'use client'
 
 import { type FC } from 'react'
-import { CheckCheck, Compass, Hand, PenTool, Search, Target } from 'lucide-react'
 import { PROCESS_STEPS } from '@/content/process'
 import { CardStack, type CardStackItem } from '@/components/ui/CardStack/CardStack'
 import { ProcessCard, type ProcessCardTone } from '@/components/ui/ProcessCard/ProcessCard'
 import { SectionReveal } from '@/components/ui/SectionReveal/SectionReveal'
+import { Check, Compass, Hand, PenTool, Search, Target } from '@/components/ui/Icon/Icon'
 import styles from './ProcessSection.module.css'
 
 /* Uma cor cheia e um ícone por etapa, na ordem do processo */
 const TONES: ProcessCardTone[] = ['purple', 'black', 'white', 'orange', 'lilac']
-const ICONS = [Search, Target, Compass, PenTool, CheckCheck]
+const ICONS = [Search, Target, Compass, PenTool, Check]
 
 const ITEMS: CardStackItem[] = PROCESS_STEPS.map((step, i) => {
   const Icon = ICONS[i % ICONS.length]
@@ -23,7 +23,7 @@ const ITEMS: CardStackItem[] = PROCESS_STEPS.map((step, i) => {
         title={step.title}
         description={step.description}
         tone={TONES[i % TONES.length]}
-        icon={<Icon size={22} strokeWidth={1.75} />}
+        icon={<Icon size={22} />}
       />
     ),
   }
@@ -50,7 +50,7 @@ export const ProcessSection: FC = () => {
           {/* Instrução da interação, à direita no desktop */}
           <div className={styles.ProcessSection__Hint}>
             <span className={styles.ProcessSection__HintIcon} aria-hidden="true">
-              <Hand size={20} strokeWidth={1.75} />
+              <Hand size={22} />
             </span>
             <p className={styles.ProcessSection__HintText}>
               <strong>Arraste o card para o lado</strong>

@@ -1,7 +1,7 @@
 'use client'
 
 import { type FC, type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { Check, ChevronDown, Layers, Monitor, Moon, Smartphone, Sun, Tablet } from 'lucide-react'
+import { Check, ChevronDown, Layers, Monitor, Moon, Smartphone, Sun, Tablet } from '@/components/ui/Icon/Icon'
 import styles from './TarsPrototype.module.css'
 
 export type PrototypeDevice = 'desktop' | 'tablet' | 'mobile'

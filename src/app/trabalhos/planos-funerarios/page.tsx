@@ -16,7 +16,7 @@ import {
   Wallet,
   CheckCircle2,
   Combine,
-} from 'lucide-react'
+} from '@/components/ui/Icon/Icon'
 import { CaseHero } from '@/components/sections/case/CaseHero/CaseHero'
 import {
   CaseRichSection,

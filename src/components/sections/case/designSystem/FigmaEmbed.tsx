@@ -1,7 +1,7 @@
 'use client'
 
 import { type FC, useState } from 'react'
-import { FileText, Layers } from 'lucide-react'
+import { FileText, Layers } from '@/components/ui/Icon/Icon'
 import { Select } from '@/components/sections/case/tars/TarsPrototype'
 import proto from '@/components/sections/case/tars/TarsPrototype.module.css'
 import styles from './FigmaEmbed.module.css'

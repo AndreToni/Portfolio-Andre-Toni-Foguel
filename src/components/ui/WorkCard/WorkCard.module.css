@@ -151,7 +151,8 @@
 }
 
 .WorkCard__Title {
-  font-size: var(--font-size-xl);
+  /* Seções com cards menores (ex.: "Outros trabalhos") podem reduzir via variável */
+  font-size: var(--work-card-title-size, var(--font-size-xl));
 }
 
 /* Tablet+: mais respiro; a descrição sempre ocupa as 3 linhas do limite, então o

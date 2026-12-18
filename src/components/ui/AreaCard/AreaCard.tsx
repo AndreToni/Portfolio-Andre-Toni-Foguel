@@ -2,13 +2,13 @@
 
 import { type FC } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Factory, Landmark, Layers, ShieldCheck, Sparkles, Warehouse, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Factory, Landmark, Layers, ShieldCheck, Sparkles, Warehouse, type IconComponent } from '@/components/ui/Icon/Icon'
 import type { Area } from '@/types'
 import { useCardCursor } from '@/hooks/useCardCursor'
 import { CardCursor } from '@/components/ui/CardCursor/CardCursor'
 import styles from './AreaCard.module.css'
 
-const ICON_MAP: Record<string, LucideIcon> = {
+const ICON_MAP: Record<string, IconComponent> = {
   Factory,
   Landmark,
   Layers,
