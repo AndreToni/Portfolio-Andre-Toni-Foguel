@@ -1,0 +1,123 @@
+/*
+ * Card de etapa do processo: cor cheia, cantos retos.
+ * Cada tom define fundo, texto, texto secundário e linhas (via variáveis).
+ */
+.ProcessCard {
+  --card-bg: var(--color-primary-500);
+  --card-text: var(--color-neutral-white);
+  --card-muted: rgba(255, 255, 255, 0.82);
+  --card-line: rgba(255, 255, 255, 0.28);
+  --card-chip: rgba(255, 255, 255, 0.14);
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  background: var(--card-bg);
+  color: var(--card-text);
+  border-radius: 0;
+}
+
+.ProcessCard--purple {
+  --card-bg: var(--color-primary-500);
+}
+
+.ProcessCard--black {
+  --card-bg: var(--color-neutral-900);
+  --card-text: var(--color-text-on-dark);
+  --card-muted: var(--color-muted-on-dark);
+  --card-line: rgba(255, 255, 255, 0.16);
+  --card-chip: rgba(255, 255, 255, 0.1);
+}
+
+.ProcessCard--white {
+  --card-bg: var(--color-neutral-white);
+  --card-text: var(--color-text-on-light);
+  --card-muted: var(--color-muted-on-light);
+  --card-line: rgba(10, 10, 10, 0.12);
+  --card-chip: var(--color-primary-100);
+}
+
+/* Texto escuro no laranja e no lilás: branco não teria contraste suficiente */
+.ProcessCard--orange {
+  --card-bg: var(--color-secondary-500);
+  --card-text: var(--color-text-on-light);
+  --card-muted: rgba(10, 10, 10, 0.78);
+  --card-line: rgba(10, 10, 10, 0.2);
+  --card-chip: rgba(10, 10, 10, 0.1);
+}
+
+.ProcessCard--lilac {
+  --card-bg: var(--color-primary-300);
+  --card-text: var(--color-text-on-light);
+  --card-muted: rgba(10, 10, 10, 0.78);
+  --card-line: rgba(10, 10, 10, 0.2);
+  --card-chip: rgba(10, 10, 10, 0.1);
+}
+
+.ProcessCard__Top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.ProcessCard__Icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--card-chip);
+  color: var(--card-text);
+}
+
+.ProcessCard__Number {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.08em;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--card-line);
+}
+
+/* Título e texto no meio do card, como na referência */
+.ProcessCard__Body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: auto 0;
+  padding: var(--space-6) 0;
+}
+
+.ProcessCard__Title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.ProcessCard__Description {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--card-muted);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.ProcessCard__Rule {
+  display: block;
+  height: 1px;
+  background: var(--card-line);
+}
+
+@media (min-width: 860px) {
+  .ProcessCard {
+    padding: var(--space-8);
+  }
+}

@@ -16,6 +16,12 @@
 .ProcessSection__Header {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ProcessSection__Heading {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
@@ -37,21 +43,75 @@
   text-transform: uppercase;
   letter-spacing: -0.01em;
   margin: 0;
+  max-width: 18ch;
+  text-wrap: balance;
 }
 
-.ProcessSection__Steps {
+/* Bloco de instrução: ícone + texto curto */
+.ProcessSection__Hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 280px;
+}
+
+.ProcessSection__HintIcon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(10, 10, 10, 0.16);
+  color: var(--color-primary);
+}
+
+.ProcessSection__HintText {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+  color: var(--color-muted-on-light);
 }
 
-.ProcessSection__StepWrap {
-  width: 100%;
+.ProcessSection__HintText strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-on-light);
+}
+
+/* Pilha centralizada; o respiro em cima acomoda os cards de trás, que sobem */
+.ProcessSection__StackWrap {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-16);
+}
+
+.ProcessSection__Stack {
+  width: min(100%, 320px);
+  height: 440px;
 }
 
 /* Tablet */
+@media (min-width: 600px) {
+  .ProcessSection__Stack {
+    width: 400px;
+    height: 480px;
+  }
+}
+
 @media (min-width: 860px) {
   .ProcessSection {
     padding: var(--space-24) var(--space-8);
+  }
+
+  /* Título à esquerda e instrução à direita, centralizados na vertical */
+  .ProcessSection__Header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 
