@@ -46,10 +46,10 @@
   flex-shrink: 0;
 }
 
-/* Second copy gets 50% opacity — contrast between idle and hover */
+/* Cópia que sobe no hover: a cor vem do tema do header (abaixo) para sempre
+   contrastar com o fundo e com a cor do texto em repouso */
 .Navigation__LinkText:last-child {
-  color: var(--color-text-on-light);
-
+  color: var(--nav-hover-color, var(--color-text-on-light));
 }
 
 .Navigation__Link:hover .Navigation__LinkSlider {
@@ -62,10 +62,14 @@
 
 .Navigation__Link--dark {
   color: var(--color-text-on-dark);
+  /* Fundo escuro: laranja da marca no hover */
+  --nav-hover-color: var(--color-secondary-500);
 }
 
 .Navigation__Link--light {
   color: var(--color-text-on-light);
+  /* Fundo claro: roxo da marca no hover */
+  --nav-hover-color: var(--color-primary-500);
 }
 
 /* Desktop CTA — hidden on mobile */
