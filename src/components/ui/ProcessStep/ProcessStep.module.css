@@ -46,6 +46,8 @@
   line-height: var(--line-height-relaxed);
   color: var(--color-muted-on-light);
   margin: 0;
+  /* Redistribui as linhas para evitar viúvas (palavra sozinha na última linha) */
+  text-wrap: pretty;
 }
 
 /* Tablet — volta ao layout horizontal (número alinhado com título/texto) */
