@@ -53,7 +53,7 @@ export const ProcessSection: FC = () => {
               <Hand size={22} />
             </span>
             <p className={styles.ProcessSection__HintText}>
-              <strong>Arraste o card para o lado</strong>
+              <strong>Clique ou arraste o card</strong>
               <span>para ver a próxima etapa do processo.</span>
             </p>
           </div>

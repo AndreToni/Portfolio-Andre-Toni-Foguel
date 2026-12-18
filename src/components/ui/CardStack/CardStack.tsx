@@ -5,11 +5,11 @@
  * para o fim da pilha. Adaptado do InteractiveCardStack (Framer Motion) para o
  * sistema do portfólio: cantos retos, rotações fixas (sem Math.random, que
  * quebraria a hidratação do SSR), arraste só na horizontal (no toque, o scroll
- * vertical da página continua livre) e teclado/clique como alternativa ao arraste.
+ * vertical da página continua livre). Clique e teclado também passam o card.
  */
 
-import { type FC, type KeyboardEvent, type ReactNode, useState } from 'react'
-import { motion, useMotionValue, useTransform, useReducedMotion, type PanInfo } from 'framer-motion'
+import { type FC, type KeyboardEvent, type ReactNode, useRef, useState } from 'react'
+import { animate, motion, useMotionValue, useTransform, useReducedMotion, type PanInfo } from 'framer-motion'
 import styles from './CardStack.module.css'
 
 export interface CardStackItem {
@@ -72,10 +72,38 @@ const StackCard: FC<StackCardProps> = ({
     if (farEnough || fastEnough) onSendToBack()
   }
 
+  /* Evita que cliques repetidos durante a animação pulem vários cards */
+  const busy = useRef(false)
+  /* Onde o ponteiro desceu: se ele andou, foi arraste, e o arraste já passa o card */
+  const downX = useRef(0)
+
+  const handleTap = (e: MouseEvent | TouchEvent | PointerEvent) => {
+    const upX = 'clientX' in e ? e.clientX : e.changedTouches[0]?.clientX ?? downX.current
+    if (Math.abs(upX - downX.current) > 6) return
+    sendWithMotion()
+  }
+
+  /*
+   * Clique ou teclado: o card sai um pouco para o lado, vai para o fim da pilha
+   * e volta ao centro já atrás dos outros, como se fosse jogado para trás.
+   */
+  const sendWithMotion = async () => {
+    if (busy.current) return
+    if (reduceMotion) {
+      onSendToBack()
+      return
+    }
+    busy.current = true
+    await animate(x, 180, { duration: 0.18, ease: 'easeIn' })
+    onSendToBack()
+    await animate(x, 0, SPRING)
+    busy.current = false
+  }
+
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (['Enter', ' ', 'ArrowRight', 'ArrowLeft'].includes(e.key)) {
       e.preventDefault()
-      onSendToBack()
+      sendWithMotion()
     }
   }
 
@@ -90,13 +118,17 @@ const StackCard: FC<StackCardProps> = ({
       dragElastic={0.7}
       dragSnapToOrigin
       onDragEnd={handleDragEnd}
+      onPointerDown={(e) => {
+        downX.current = e.clientX
+      }}
+      onTap={isTop ? handleTap : undefined}
       aria-hidden={isTop ? undefined : true}
       {...(isTop
         ? {
             role: 'button',
             tabIndex: 0,
             'aria-roledescription': 'card arrastável',
-            'aria-label': `${label}, ${position}. Pressione Enter para ver a próxima etapa.`,
+            'aria-label': `${label}, ${position}. Clique, arraste ou pressione Enter para ver a próxima etapa.`,
             onKeyDown: handleKeyDown,
           }
         : {})}
