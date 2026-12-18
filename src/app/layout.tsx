@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer/Footer'
 import { VLibras } from '@/components/ui/VLibras/VLibras'
 import { CookieConsent } from '@/components/ui/CookieConsent/CookieConsent'
 import { ChromeVisibilityProvider } from '@/contexts/ChromeVisibilityContext'
+import { SHARE_IMAGE } from '@/content/share'
 import '@/styles/globals.css'
 
 /* ─── Google Fonts via next/font (zero layout shift) ─── */
@@ -51,14 +52,14 @@ export const metadata: Metadata = {
     description:
       'Product Designer especializado em sistemas de design, produtos digitais e aplicação de IA no processo de Design.',
     siteName: 'Toni Foguel',
-    // imagem gerada por src/app/opengraph-image.tsx
+    images: [SHARE_IMAGE], // banner em public/brand/og-banner.png
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Toni Foguel — Product Designer & Design Engineer',
     description:
       'Product Designer especializado em sistemas de design, produtos digitais e aplicação de IA no processo de Design',
-    // imagem gerada por src/app/opengraph-image.tsx
+    images: [SHARE_IMAGE], // banner em public/brand/og-banner.png
   },
   robots: {
     index: true,

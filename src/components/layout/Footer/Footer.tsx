@@ -50,8 +50,8 @@ export const Footer: FC = () => {
               <Image
                 src="/brand/LogoLight.svg"
                 alt="Toni Foguel"
-                width={90}
-                height={55}
+                width={160}
+                height={36}
               />
             </Link>
             <p className={styles.Footer__Tagline}>

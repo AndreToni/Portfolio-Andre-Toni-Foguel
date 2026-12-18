@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: `${data.title} | Toni Foguel`,
       description: data.subtitle,
-      // Sempre o banner do portfólio (src/app/opengraph-image.tsx), nunca a imagem do cliente
+      // Sempre o banner do portfólio (public/brand/og-banner.png), nunca a imagem do cliente
       images: [SHARE_IMAGE],
     },
     twitter: {

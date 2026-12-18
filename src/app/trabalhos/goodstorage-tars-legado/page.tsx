@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${TARS_HERO.title} | Toni Foguel`,
     description: TARS_HERO.subtitle,
-    // Sempre o banner do portfólio (src/app/opengraph-image.tsx), nunca a imagem do cliente
+    // Sempre o banner do portfólio (public/brand/og-banner.png), nunca a imagem do cliente
     images: [SHARE_IMAGE],
   },
   twitter: {

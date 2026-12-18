@@ -71,8 +71,8 @@ export const Header: FC = () => {
           <Image
             src={logoSrc}
             alt="Toni Foguel"
-            width={90}
-            height={55}
+            width={389}
+            height={87}
             priority
           />
         </Link>

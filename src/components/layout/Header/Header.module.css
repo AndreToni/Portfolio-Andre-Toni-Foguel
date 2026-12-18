@@ -31,9 +31,9 @@
   opacity: 0.8;
 }
 
-/* Mobile: logo 1/3 menor (90px → 60px de largura) */
+/* Logo horizontal (389 × 87): 120px de largura no mobile, 156px a partir do tablet */
 .Header__Logo img {
-  width: 60px;
+  width: 120px;
   height: auto;
 }
 
@@ -68,7 +68,7 @@
   }
 
   .Header__Logo img {
-    width: 90px;
+    width: 156px;
   }
 }
 
