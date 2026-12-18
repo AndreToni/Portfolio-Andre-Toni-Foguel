@@ -1,6 +1,11 @@
 /* Mobile first — 320px base */
 
-.SectionReveal {
+/*
+ * :where() zera a especificidade: a largura padrão sempre perde para a classe que
+ * a seção passa (ex.: cards da galeria). Sem isso, quando o Next carrega este CSS
+ * de novo ao trocar de página, ele vinha depois e esticava esses elementos.
+ */
+:where(.SectionReveal) {
   width: 100%;
 }
 

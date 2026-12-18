@@ -45,6 +45,9 @@
 
 .WorkCard__ImageInner {
   position: relative;
+  /* Sempre a largura do card: com altura fixa, o aspect-ratio sozinho derivaria a
+     largura da altura e a imagem vazaria ou sobraria dentro do card */
+  width: 100%;
   aspect-ratio: 16 / 10;
   /* A galeria horizontal da home fixa a altura da imagem para o card caber na tela */
   height: var(--work-card-image-height, auto);
