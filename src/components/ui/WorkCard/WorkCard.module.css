@@ -5,8 +5,9 @@
   flex-direction: column;
   /* Ocupa a altura da linha da grade, para alinhar o "Ver mais" entre os cards */
   height: 100%;
-  gap: var(--space-4);
-  background: transparent;
+  gap: 0;
+  /* Todos os cards no mesmo formato: fundo branco, imagem no topo e texto com respiro */
+  background: var(--color-neutral-white);
   position: relative;
   /* Hide native cursor — replaced by custom circle */
   cursor: none;
@@ -45,6 +46,8 @@
 .WorkCard__ImageInner {
   position: relative;
   aspect-ratio: 16 / 10;
+  /* A galeria horizontal da home fixa a altura da imagem para o card caber na tela */
+  height: var(--work-card-image-height, auto);
   overflow: hidden;
   background: var(--color-neutral-100);
 }
@@ -81,7 +84,7 @@
 }
 
 /* "Ver mais" na base: na mesma linha, mesmo com títulos de alturas diferentes */
-.WorkCard:not(.WorkCard--featured) .WorkCard__Link {
+.WorkCard__Link {
   margin-top: auto;
 }
 
@@ -136,109 +139,30 @@
 
 /* Title mantém --font-size-lg em todos os breakpoints */
 
-/* ─── Case em destaque ─────────────────────────────────── */
-/* Fundo branco, sem borda de destaque */
-.WorkCard--featured {
-  gap: 0;
-  background: var(--color-neutral-white);
-  /* Ocupa a altura da linha do grid: os dois destaques ficam sempre do mesmo tamanho */
-  height: 100%;
-}
-
-.WorkCard--featured .WorkCard__Body {
+/* ─── Corpo do card ────────────────────────────────────── */
+.WorkCard__Body {
   padding: var(--space-6);
-  flex: 1;
 }
 
-.WorkCard--featured .WorkCard__Description {
+.WorkCard__Description {
   -webkit-line-clamp: 3;
   /* Usa toda a largura do card; "pretty" só evita palavra viúva na última linha */
   text-wrap: pretty;
 }
 
-.WorkCard--featured .WorkCard__Title {
+.WorkCard__Title {
   font-size: var(--font-size-xl);
-  /* "balance" encurtava as linhas e deixava sobra à direita */
-  text-wrap: pretty;
 }
 
-/* Selo fixo sobre a imagem, no canto superior esquerdo */
-.WorkCard__Badge {
-  position: absolute;
-  top: var(--space-4);
-  left: 0;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-secondary);
-  color: var(--color-neutral-white);
-  font-family: var(--font-body);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.WorkCard__Metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-2) 0;
-  padding: var(--space-4) 0;
-  border-top: 1px solid rgba(10, 10, 10, 0.1);
-  border-bottom: 1px solid rgba(10, 10, 10, 0.1);
-  /* Números longos (ex.: "4–6h → 1–2h") se ajustam à largura do card */
-  container-type: inline-size;
-}
-
-.WorkCard__Metric {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: var(--space-1);
-}
-
-.WorkCard__MetricValue {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.125rem, 5.5cqi, var(--font-size-2xl));
-  font-weight: var(--font-weight-bold);
-  line-height: 1.1;
-  color: var(--color-secondary-700);
-}
-
-.WorkCard__MetricPart {
-  white-space: nowrap;
-}
-
-/* A partir do tablet há espaço para o número inteiro numa linha */
-@media (min-width: 600px) {
-  .WorkCard__MetricValue {
-    white-space: nowrap;
-  }
-}
-
-.WorkCard__MetricLabel {
-  font-family: var(--font-body);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-snug);
-  color: var(--color-muted-on-light);
-}
-
-/* Tablet+: destaque vertical como os demais cards, com mais respiro */
+/* Tablet+: mais respiro; a descrição sempre ocupa as 3 linhas do limite, então o
+   "Ver mais" fica na mesma altura em todos os cards, mesmo com títulos diferentes */
 @media (min-width: 860px) {
-  .WorkCard--featured .WorkCard__Body {
+  .WorkCard__Body {
     padding: var(--space-8);
     gap: var(--space-4);
   }
 
-  /* Lado a lado: a descrição sempre ocupa as 3 linhas do limite, e o que vem
-     depois (métricas e "Ver mais") vai para a base. Assim as métricas dos dois
-     destaques ficam na mesma altura, mesmo com títulos de tamanhos diferentes. */
-  .WorkCard--featured .WorkCard__Description {
+  .WorkCard__Description {
     min-height: 3lh;
-    margin-bottom: auto;
   }
 }

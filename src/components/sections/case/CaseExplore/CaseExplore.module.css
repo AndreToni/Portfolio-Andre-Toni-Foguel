@@ -56,7 +56,7 @@
   }
 
   .CaseExplore__Grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-8) var(--space-6);
   }
 }
@@ -68,7 +68,7 @@
   }
 
   .CaseExplore__Grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-12) var(--space-8);
   }
 }

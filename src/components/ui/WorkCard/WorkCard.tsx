@@ -1,9 +1,9 @@
 'use client'
 
-import { Fragment, type FC } from 'react'
+import { type FC } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Star } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import type { Work } from '@/types'
 import { useCardCursor } from '@/hooks/useCardCursor'
 import { CardCursor } from '@/components/ui/CardCursor/CardCursor'
@@ -22,7 +22,6 @@ export const WorkCard: FC<WorkCardProps> = ({
   category,
   image,
   href,
-  featured,
   preview,
   index,
 }) => {
@@ -30,7 +29,7 @@ export const WorkCard: FC<WorkCardProps> = ({
 
   return (
     <article
-      className={`${styles.WorkCard} ${featured ? styles['WorkCard--featured'] : ''}`}
+      className={styles.WorkCard}
       data-analytics={`portfolio_card_${index + 1}`}
       {...cardHandlers}
     >
@@ -53,19 +52,13 @@ export const WorkCard: FC<WorkCardProps> = ({
               src={image}
               alt={title}
               fill
-              sizes={featured ? '(max-width: 860px) 100vw, 60vw' : '(max-width: 860px) 100vw, 50vw'}
-              priority={featured ? true : undefined}
+              sizes="(max-width: 860px) 100vw, 40vw"
+              priority={index < 2 ? true : undefined}
               className={styles.WorkCard__Image}
             />
           )}
           <div className={styles.WorkCard__Overlay} aria-hidden="true" />
           {preview && <WorkCardPreview preview={preview} active={cursor.visible} />}
-          {featured && (
-            <span className={styles.WorkCard__Badge}>
-              <Star size={14} aria-hidden="true" />
-              {featured.label}
-            </span>
-          )}
         </div>
       </div>
 
@@ -75,24 +68,6 @@ export const WorkCard: FC<WorkCardProps> = ({
         <h3 className={styles.WorkCard__Title}>{keepHyphenated(title)}</h3>
         <p className={styles.WorkCard__Description}>{keepHyphenated(description)}</p>
 
-        {featured && (
-          <dl className={styles.WorkCard__Metrics}>
-            {featured.metrics.map((m) => (
-              <div key={m.label} className={styles.WorkCard__Metric}>
-                <dt className={styles.WorkCard__MetricLabel}>{m.label}</dt>
-                <dd className={styles.WorkCard__MetricValue}>
-                  {/* Só quebra nos espaços (ex.: depois da seta), nunca dentro de "1–2h" */}
-                  {m.value.split(' ').map((part, i) => (
-                    <Fragment key={i}>
-                      {i > 0 && ' '}
-                      <span className={styles.WorkCard__MetricPart}>{part}</span>
-                    </Fragment>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
 
         {/* Visual indicator only — card link handles navigation */}
         <span className={styles.WorkCard__Link} aria-hidden="true">

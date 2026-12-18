@@ -5,7 +5,7 @@
   padding: var(--space-16) var(--space-6);
 }
 
-.PortfolioSection__Inner {
+.PortfolioSection__Track {
   max-width: 1440px;
   margin: 0 auto;
   display: flex;
@@ -37,6 +37,17 @@
   text-transform: uppercase;
   letter-spacing: -0.01em;
   margin: 0;
+  text-wrap: balance;
+}
+
+.PortfolioSection__Description {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-muted-on-light);
+  max-width: 560px;
+  margin: var(--space-2) 0 0;
+  text-wrap: pretty;
 }
 
 .PortfolioSection__Grid {
@@ -63,14 +74,10 @@
     padding: var(--space-32) var(--space-12);
   }
 
-  /* 4 colunas: os cases em destaque ocupam metade da linha e os demais, um quarto */
+  /* 3 colunas de cards iguais: os 6 cases formam duas linhas completas */
   .PortfolioSection__Grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-12) var(--space-8);
-  }
-
-  .PortfolioSection__Featured {
-    grid-column: span 2;
   }
 }
 
@@ -78,5 +85,167 @@
 @media (min-width: 1720px) {
   .PortfolioSection {
     padding: var(--space-32) var(--space-16);
+  }
+}
+
+/* Bloco final (aparece só no fim da galeria horizontal) */
+.PortfolioSection__End {
+  display: none;
+}
+
+/*
+ * Galeria horizontal em todas as larguras (mobile, tablet e desktop): a seção fica
+ * fixa na tela e a faixa desliza para o lado conforme o scroll vertical (GSAP
+ * ScrollTrigger no .tsx). Com movimento reduzido ou tela muito baixa (celular
+ * deitado), vale a grade vertical acima.
+ */
+@media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .PortfolioSection {
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .PortfolioSection__Track {
+    max-width: none;
+    margin: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-12);
+    /* Desconta a altura do header para os cards não ficarem atrás dele */
+    padding: 88px var(--space-6) var(--space-6);
+    width: max-content;
+    will-change: transform;
+  }
+
+  /* Mobile: abertura e cards quase da largura da tela, com uma ponta do próximo visível */
+  .PortfolioSection__Header {
+    flex: 0 0 auto;
+    width: 82vw;
+  }
+
+  .PortfolioSection__Grid {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  /*
+   * Todos os cards com a mesma largura. A altura da imagem acompanha a altura da
+   * tela (o texto ocupa cerca de 340px, mais o espaço do header), então o card
+   * inteiro cabe sem cortar.
+   */
+  .PortfolioSection__Item {
+    flex: 0 0 auto;
+    width: 82vw;
+    --work-card-image-height: clamp(160px, calc(100svh - 500px), 300px);
+  }
+
+  .PortfolioSection__End {
+    flex: 0 0 auto;
+    width: 82vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Texto próximo da ilustração */
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  /* O SVG foi recortado rente ao desenho, então o espaçamento abaixo é real */
+  .PortfolioSection__EndArt {
+    display: block;
+    width: min(52vw, 30svh, 240px);
+    height: auto;
+  }
+
+  .PortfolioSection__EndCopy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .PortfolioSection__EndTitle {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-on-light);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .PortfolioSection__EndText {
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-muted-on-light);
+    max-width: 34ch;
+    margin: 0;
+    text-wrap: pretty;
+  }
+}
+
+/* Tablet */
+@media (min-width: 600px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .PortfolioSection__Track {
+    padding: 96px var(--space-8) var(--space-6);
+    gap: var(--space-16);
+  }
+
+  .PortfolioSection__Header {
+    width: min(60vw, 520px);
+  }
+
+  .PortfolioSection__Grid {
+    gap: var(--space-6);
+  }
+
+  .PortfolioSection__Item {
+    width: min(56vw, 440px);
+    --work-card-image-height: clamp(200px, calc(100svh - 480px), 300px);
+  }
+
+  .PortfolioSection__End {
+    width: min(56vw, 440px);
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .PortfolioSection__Track {
+    padding: 96px var(--space-12) var(--space-6);
+  }
+
+  .PortfolioSection__Header {
+    width: min(34vw, 520px);
+  }
+
+  .PortfolioSection__Title {
+    font-size: clamp(3rem, 5vw, 5rem);
+  }
+
+  .PortfolioSection__Grid {
+    gap: var(--space-8);
+  }
+
+  .PortfolioSection__Item {
+    width: min(34vw, 480px);
+  }
+
+  .PortfolioSection__End {
+    width: min(34vw, 480px);
+  }
+}
+
+@media (min-width: 1720px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .PortfolioSection__Track {
+    padding-left: var(--space-16);
+    padding-right: var(--space-16);
   }
 }
