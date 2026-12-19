@@ -45,6 +45,7 @@ export const CaseRichSection: FC<CaseRichSectionProps> = ({
     <section
       id={id}
       className={`${styles.CaseRichSection} ${styles[`CaseRichSection--${theme}`]}`}
+      data-header-theme={theme}
       aria-labelledby={`${id}-title`}
     >
       <div className={styles.CaseRichSection__Inner}>

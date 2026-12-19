@@ -29,6 +29,7 @@ export const CaseTextSection: FC<CaseTextSectionProps> = ({ id, data, index, wid
     <section
       id={id}
       className={`${styles.CaseTextSection} ${styles[`CaseTextSection--${theme}`]}`}
+      data-header-theme={theme}
       aria-labelledby={`${id}-title`}
     >
       <div className={styles.CaseTextSection__Inner}>

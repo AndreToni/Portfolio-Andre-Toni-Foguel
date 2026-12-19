@@ -115,8 +115,12 @@
     flex-direction: row;
     align-items: center;
     gap: var(--space-12);
-    /* Desconta a altura do header para os cards não ficarem atrás dele */
-    padding: 88px var(--space-6) var(--space-6);
+    /*
+     * Topo = altura real do header (--header-h, publicada pelo Header) + o mesmo
+     * respiro de baixo: o conteúdo fica centralizado no espaço visível, com o
+     * mesmo espaço acima e abaixo em qualquer tela.
+     */
+    padding: calc(var(--header-h, 72px) + var(--space-6)) var(--space-6) var(--space-6);
     width: max-content;
     will-change: transform;
   }
@@ -194,7 +198,7 @@
 /* Tablet */
 @media (min-width: 600px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   .PortfolioSection__Track {
-    padding: 96px var(--space-8) var(--space-6);
+    padding: calc(var(--header-h, 72px) + var(--space-6)) var(--space-8) var(--space-6);
     gap: var(--space-16);
   }
 
@@ -219,7 +223,7 @@
 /* Desktop */
 @media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   .PortfolioSection__Track {
-    padding: 96px var(--space-12) var(--space-6);
+    padding: calc(var(--header-h, 72px) + var(--space-6)) var(--space-12) var(--space-6);
   }
 
   .PortfolioSection__Header {

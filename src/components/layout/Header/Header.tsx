@@ -6,7 +6,7 @@
  * - /public/brand/LogoLight.svg (copy from /Desktop/Brand Portifólio/LogoLight.svg)
  */
 
-import { type FC, useEffect, useState } from 'react'
+import { type FC, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -19,6 +19,23 @@ export const Header: FC = () => {
   const [theme, setTheme] = useState<HeaderTheme>('red')
   const [isScrolled, setIsScrolled] = useState(false)
   const pathname = usePathname()
+
+  /*
+   * Publica a altura real do header em --header-h (no <html>): a galeria fixa da
+   * home desconta esse valor para centralizar o conteúdo no espaço visível.
+   * A altura muda com a largura da tela (padding e tamanho da logo).
+   */
+  const headerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const publish = () =>
+      document.documentElement.style.setProperty('--header-h', `${Math.round(el.offsetHeight)}px`)
+    publish()
+    const ro = new ResizeObserver(publish)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   // Detect scroll to apply backdrop
   useEffect(() => {
@@ -101,6 +118,7 @@ export const Header: FC = () => {
 
   return (
     <header
+      ref={headerRef}
       className={[
         styles.Header,
         styles[`Header--${theme}`],

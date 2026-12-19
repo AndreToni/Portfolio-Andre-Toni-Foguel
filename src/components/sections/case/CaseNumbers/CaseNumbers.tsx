@@ -15,6 +15,7 @@ export const CaseNumbers: FC<CaseNumbersProps> = ({ numbers, company }) => (
   <section
     id="numeros-do-projeto"
     className={styles.CaseNumbers}
+    data-header-theme="red"
     aria-label={`Números do projeto ${company}`}
   >
     <div className={styles.CaseNumbers__Inner}>
